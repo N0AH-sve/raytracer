@@ -32,10 +32,12 @@ namespace Raytracer {
     }
 
     bool Core::handleArgs() {
+        std::string helpMsg = "USAGE: ./raytracer <SCENE_FILE>\n\tSCENE_FILE: scene configuration";
+
         if (_arg.empty()) {
-            throw exception::InvalidArgument("No argument provided");
+            throw exception::InvalidArgument(helpMsg);
         } else if (_arg == "--help") {
-            std::cout << "USAGE: ./raytracer <SCENE_FILE>\n\tSCENE_FILE: scene configuration" << std::endl;
+            std::cout << helpMsg << std::endl;
             return false;
         } else if (!std::filesystem::exists(_arg)) {
             throw exception::InvalidArgument("File does not exist: " + _arg);

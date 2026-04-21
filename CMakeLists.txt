@@ -7,7 +7,6 @@ project(
   VERSION 1.0.0
   LANGUAGES CXX)
 
-# config CPP
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -15,7 +14,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_SHARED_LIBRARY_PREFIX "")
 
-# Les fonctions du core
 set(SOURCES
         src/main.cpp
         src/Core.cpp
@@ -24,7 +22,6 @@ set(SOURCES
         src/exception/Exception.cpp
 )
 
-# Creation de l'exec arcade
 add_executable(${NAME} ${SOURCES})
 
 target_include_directories(${NAME} PRIVATE
@@ -32,10 +29,8 @@ target_include_directories(${NAME} PRIVATE
                             ${CMAKE_SOURCE_DIR}/src
 )
 
-
 target_link_libraries(${NAME} PRIVATE config++)
 
-# Copy binary to root repository after build
 add_custom_command(
   TARGET ${NAME}
   POST_BUILD
