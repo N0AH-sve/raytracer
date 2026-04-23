@@ -15,8 +15,8 @@ namespace Raytracer::plugin {
         APrimitives();
         ~APrimitives();
 
-        [[nodiscard]] Color color() const;
-        void setColor(const Color &color);
+        [[nodiscard]] Color color() const { return _color; }
+        void setColor(const Color &color) { _color = color; }
 
     protected:
     private:

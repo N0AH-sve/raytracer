@@ -50,6 +50,9 @@ namespace Raytracer {
             if (!plugin) {
                 throw exception::InvalidLibrary("Failed to load plugin from: " + path);
             }
+            if (std::filesystem::path(path).stem().string().size() <= 10) {
+                throw exception::InvalidLibrary("Invalid plugin name: " + path + " (must start with 'raytracer_')");
+            }
             std::string pluginName = std::filesystem::path(path).stem().string().substr(10);
             _plugins[pluginName] = std::move(plugin);
             _loaders.push_back(std::move(loader));
