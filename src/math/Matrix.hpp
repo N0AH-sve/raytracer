@@ -13,7 +13,7 @@
 #include <iostream>
 #include <stdexcept>
 
-namespace RayTracer::math {
+namespace Raytracer::math {
 
     template <typename T, std::size_t Rows, std::size_t Cols>
     class Matrix {
@@ -168,6 +168,26 @@ namespace RayTracer::math {
             return result;
         }
 
+        /// Formule pour les reflets: v - 2*(v·n)*n
+        Matrix reflect(const Matrix &normal) const {
+            static_assert(Cols == 1, "reflect() is only valid on column vectors");
+            return *this - normal * (T{2} * dot(normal));
+        }
+
+        /// Refract this (unit) incident vector through a surface with the given
+        /// (unit) normal, using Snell's law.
+        /// eta = n1/n2 (ratio of refractive indices).
+        /// Returns the zero vector if total internal reflection occurs.
+        Matrix refract(const Matrix &normal, T eta) const {
+            static_assert(Rows == 3 && Cols == 1, "refract() is only valid on 3-component column vectors");
+            T cosI = -dot(normal);
+            T sinT2 = eta * eta * (T{1} - cosI * cosI);
+            if (sinT2 > T{1})
+                return Matrix{}; // total internal reflection
+            T cosT = std::sqrt(T{1} - sinT2);
+            return *this * eta + normal * (eta * cosI - cosT);
+        }
+
         std::strong_ordering operator<=>(const Matrix &) const = default;
         bool operator==(const Matrix &) const = default;
     };
@@ -237,4 +257,4 @@ namespace RayTracer::math {
     using Mat4f = Matrix<float, 4, 4>;
     using Mat4d = Matrix<double, 4, 4>;
 
-} // namespace RayTracer::math
+} // namespace Raytracer::math
