@@ -13,27 +13,41 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_SHARED_LIBRARY_PREFIX "")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../plugins/")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+add_library(raytracer_primitives SHARED
+    src/plugins/primitives/PrimitivesPlugin.cpp
+    src/plugins/primitives/PrimitivesFactory.cpp
+    src/plugins/primitives/Sphere.cpp
+)
+
+target_include_directories(raytracer_primitives PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
 
 set(SOURCES
-        src/main.cpp
-        src/Core.cpp
-        src/FileParsing.cpp
-        src/LibData.cpp
-        src/exception/Exception.cpp
+    src/main.cpp
+    src/Core.cpp
+    src/FileParsing.cpp
+    src/LibData.cpp
+    src/exception/Exception.cpp
 )
 
 add_executable(${NAME} ${SOURCES})
 
-target_include_directories(${NAME} PRIVATE
-                            ${CMAKE_SOURCE_DIR}/include
-                            ${CMAKE_SOURCE_DIR}/src
-)
+target_link_libraries(${NAME} PRIVATE dl config++)
 
-target_link_libraries(${NAME} PRIVATE config++)
+target_include_directories(${NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
 
 add_custom_command(
   TARGET ${NAME}
   POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${NAME}>
           ${CMAKE_SOURCE_DIR}/${NAME}
-  COMMENT "Copying ${NAME} binary to root repository...")
+  COMMENT "Copying ${NAME} binary to root repository..."
+)
