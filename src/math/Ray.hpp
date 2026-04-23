@@ -9,7 +9,7 @@
 #include "Matrix.hpp"
 #include <array>
 
-namespace RayTracer {
+namespace Raytracer {
 
     template <typename T, std::size_t D = 3>
     class Ray {
@@ -45,4 +45,4 @@ namespace RayTracer {
     using Ray3f = Ray<float, 3>;
     using Ray3d = Ray<double, 3>;
 
-} // namespace RayTracer
+} // namespace Raytracer

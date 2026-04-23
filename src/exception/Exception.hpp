@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** RayTracer
+** Raytracer
 ** File description:
 ** Exception
 */
@@ -15,16 +15,16 @@ namespace Raytracer::exception {
     class Exception : public std::exception {
     public:
         explicit Exception(std::string_view message);
-        Exception(const Exception&) = default;
-        Exception(Exception&&) = default;
+        Exception(const Exception &) = default;
+        Exception(Exception &&) = default;
         ~Exception() override = default;
 
-        Exception& operator=(const Exception&) = default;
-        Exception& operator=(Exception&&) = default;
+        Exception &operator=(const Exception &) = default;
+        Exception &operator=(Exception &&) = default;
 
-        [[nodiscard]] const char* what() const noexcept override;
+        [[nodiscard]] const char *what() const noexcept override;
 
     private:
         std::string _message;
     };
-}  // namespace Raytracer::exception
+} // namespace Raytracer::exception
