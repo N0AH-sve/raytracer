@@ -6,9 +6,13 @@
 */
 
 #pragma once
+#include <memory>
 #include <string>
 #include <vector>
+#include <map>
 #include "LibData.hpp"
+#include "plugins/IPlugin.hpp"
+#include "loader/DLLoader.hpp"
 
 namespace Raytracer {
     class Core {
@@ -20,7 +24,10 @@ namespace Raytracer {
         protected:
         private:
             bool handleArgs();
+            void openingPlugins();
             std::string _arg;
             std::vector<data::LibData> _libData;
+            std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
+            std::map<std::string, std::unique_ptr<plugin::IPlugin>> _plugins;
     };
 }

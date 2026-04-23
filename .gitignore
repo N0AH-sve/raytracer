@@ -3,5 +3,5 @@ out/
 raytracer
 compile_commands.json
 .cache
-/lib/
 .vscode/
+/plugins/

@@ -8,8 +8,13 @@
 #include "Core.hpp"
 #include <iostream>
 #include "exception/InvalidArgument.hpp"
+#include "exception/InvalidLibrary.hpp"
 #include <filesystem>
+#include "loader/DLLoader.hpp"
 #include "FileParsing.hpp"
+#include <filesystem>
+#include <memory>
+#include <string>
 
 namespace Raytracer {
     Core::Core(int ac, char **av) {
@@ -23,12 +28,35 @@ namespace Raytracer {
             if (!handleArgs()) {
                 return 0;
             }
+            openingPlugins();
             _libData = data::FileParsing(_arg).parseFile();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;
         }
         return 0;
+    }
+
+    void Core::openingPlugins(){
+        std::string dirPath = "plugins";
+
+        for (const auto &entry : std::filesystem::directory_iterator(dirPath)) {
+            std::string path = entry.path().string();
+            auto loader = std::make_unique<DLLoader<plugin::IPlugin>>(path);
+            if (!loader->hasSymbol("myEntryPoint")) {
+                throw exception::InvalidLibrary("Symbol 'myEntryPoint' not found in: " + path);
+            }
+            auto plugin = std::unique_ptr<plugin::IPlugin>(loader->getInstance("myEntryPoint"));
+            if (!plugin) {
+                throw exception::InvalidLibrary("Failed to load plugin from: " + path);
+            }
+            if (std::filesystem::path(path).stem().string().size() <= 10) {
+                throw exception::InvalidLibrary("Invalid plugin name: " + path + " (must start with 'raytracer_')");
+            }
+            std::string pluginName = std::filesystem::path(path).stem().string().substr(10);
+            _plugins[pluginName] = std::move(plugin);
+            _loaders.push_back(std::move(loader));
+        }
     }
 
     bool Core::handleArgs() {
