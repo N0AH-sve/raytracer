@@ -168,24 +168,12 @@ namespace Raytracer::math {
             return result;
         }
 
-        /// Formule pour les reflets: v - 2*(v·n)*n
-        Matrix reflect(const Matrix &normal) const {
-            static_assert(Cols == 1, "reflect() is only valid on column vectors");
-            return *this - normal * (T{2} * dot(normal));
-        }
-
-        /// Refract this (unit) incident vector through a surface with the given
-        /// (unit) normal, using Snell's law.
-        /// eta = n1/n2 (ratio of refractive indices).
-        /// Returns the zero vector if total internal reflection occurs.
-        Matrix refract(const Matrix &normal, T eta) const {
-            static_assert(Rows == 3 && Cols == 1, "refract() is only valid on 3-component column vectors");
-            T cosI = -dot(normal);
-            T sinT2 = eta * eta * (T{1} - cosI * cosI);
-            if (sinT2 > T{1})
-                return Matrix{}; // total internal reflection
-            T cosT = std::sqrt(T{1} - sinT2);
-            return *this * eta + normal * (eta * cosI - cosT);
+        Matrix<T, 3, 1> toVec3() const {
+            static_assert(Rows >= 3, "Matrix must have at least 3 rows to convert to Vec3");
+            Matrix<T, 3, 1> out;
+            for (std::size_t i = 0; i < 3; ++i)
+                out.data[i] = data[i];
+            return out;
         }
 
         std::strong_ordering operator<=>(const Matrix &) const = default;
