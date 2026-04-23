@@ -6,15 +6,16 @@
 */
 
 #pragma once
-#include <memory>
-#include "LibData.hpp"
+
+#include "math/Ray.hpp"
+#include "IObject.hpp"
 
 namespace Raytracer::plugin {
-    class IPrimitives {
+    class IPrimitives : public virtual IObject {
     public:
         virtual ~IPrimitives() = default;
 
-        virtual std::unique_ptr<IPrimitives> init(data::LibData &_libData) = 0;
+        virtual double hit(const math::Ray3d &ray) const = 0;
     protected:
     private:
     };

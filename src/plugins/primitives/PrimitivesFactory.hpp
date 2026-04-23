@@ -6,13 +6,17 @@
 */
 
 #pragma once
+#include "IPrimitives.hpp"
+#include "LibData.hpp"
+#include <map>
+#include <memory>
 
 namespace Raytracer::plugin {
     class PrimitivesFactory {
     public:
-        PrimitivesFactory() = default;
+        PrimitivesFactory();
         ~PrimitivesFactory() = default;
-
+        std::map<std::string, std::unique_ptr<IPrimitives>(*)(data::LibData &)> _creators;
     protected:
     private:
     };

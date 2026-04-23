@@ -6,7 +6,10 @@
 */
 
 #include "PrimitivesFactory.hpp"
+#include "Sphere.hpp"
 
 namespace Raytracer::plugin {
-
+    PrimitivesFactory::PrimitivesFactory() {
+        _creators["sphere"] = [](data::LibData &libData) -> std::unique_ptr<IPrimitives> { return std::make_unique<Sphere>(libData); };
+    }
 }
