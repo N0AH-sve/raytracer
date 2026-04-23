@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.28)
+
+set(NAME "raytracer")
+
+project(
+  ${NAME}
+  VERSION 1.0.0
+  LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(CMAKE_SHARED_LIBRARY_PREFIX "")
+
+set(SOURCES
+        src/main.cpp
+        src/Core.cpp
+        src/FileParsing.cpp
+        src/LibData.cpp
+        src/exception/Exception.cpp
+)
+
+add_executable(${NAME} ${SOURCES})
+
+target_include_directories(${NAME} PRIVATE
+                            ${CMAKE_SOURCE_DIR}/include
+                            ${CMAKE_SOURCE_DIR}/src
+)
+
+target_link_libraries(${NAME} PRIVATE config++)
+
+add_custom_command(
+  TARGET ${NAME}
+  POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${NAME}>
+          ${CMAKE_SOURCE_DIR}/${NAME}
+  COMMENT "Copying ${NAME} binary to root repository...")
