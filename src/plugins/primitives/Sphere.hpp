@@ -7,15 +7,17 @@
 
 #pragma once
 #include "APrimitives.hpp"
+#include "LibData.hpp"
 
 namespace Raytracer::plugin {
     class Sphere : public APrimitives {
     public:
-        Sphere() = default;
+        Sphere(data::LibData::Data<utils::RawValue> &data);
         ~Sphere() = default;
 
-        
+        double hit(const math::Ray3d &ray) const override;
     protected:
     private:
+        double _radius = 0.0;
     };
 }

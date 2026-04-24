@@ -7,14 +7,17 @@
 
 #pragma once
 
+#include "IObject.hpp"
 #include "LibData.hpp"
+#include <vector>
+#include <memory>
 
 namespace Raytracer::plugin {
     class IPlugin {
     public:
         virtual ~IPlugin() = default;
 
-        virtual void create(data::LibData &_libData) = 0;
+        virtual std::vector<std::unique_ptr<IObject>> create(data::LibData &_libData) = 0;
 
     protected:
     private:

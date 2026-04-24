@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include "IObject.hpp"
 #include "LibData.hpp"
 #include "plugins/IPlugin.hpp"
 #include "loader/DLLoader.hpp"
@@ -20,14 +21,20 @@ namespace Raytracer {
             Core(int ac, char **av);
             ~Core() = default;
 
+            struct Plugin {
+                std::vector<std::unique_ptr<IObject>> object;
+                std::unique_ptr<plugin::IPlugin> plugin;
+                data::LibData libData;
+            };
             int run();
         protected:
         private:
             bool handleArgs();
             void openingPlugins();
+            void getObjectsFromPlugins();
+            void getLibDataFromPlugins();
             std::string _arg;
-            std::vector<data::LibData> _libData;
             std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
-            std::map<std::string, std::unique_ptr<plugin::IPlugin>> _plugins;
+            std::map<std::string, Plugin> _plugins;
     };
 }

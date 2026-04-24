@@ -8,8 +8,16 @@
 #include "PrimitivesPlugin.hpp"
 
 namespace Raytracer::plugin {
-    void PrimitivesPlugin::create(data::LibData &_libData){
-
+    std::vector<std::unique_ptr<Raytracer::IObject>> PrimitivesPlugin::create(data::LibData &_libData){
+        auto data = _libData.data();
+        std::vector<std::unique_ptr<Raytracer::IObject>> primitives;
+        for (auto &param : data.parameters) {
+            auto primitive = _factory.create(param.name, param);
+            if (primitive) {
+                primitives.push_back(std::move(primitive));
+            }
+        }
+        return primitives;
     }
 }
 
