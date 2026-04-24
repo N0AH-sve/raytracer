@@ -34,6 +34,7 @@ set(SOURCES
     src/FileParsing.cpp
     src/LibData.cpp
     src/exception/Exception.cpp
+        src/plugins/lights/LightPlugin.hpp
 )
 
 add_executable(${NAME} ${SOURCES})

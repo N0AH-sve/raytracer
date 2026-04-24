@@ -4,7 +4,8 @@
 
 #include "ALight.hpp"
 
-namespace Raytracer {
-namespace plugin {
-} // plugin
-} // Raytracer
+namespace Raytracer::plugin {
+
+
+
+} // namespace Raytracer::plugin
