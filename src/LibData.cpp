@@ -18,8 +18,8 @@ namespace Raytracer::data {
         return name ? name : "";
     }
 
-    LibData::Data<LibData::RawValue> LibData::parseData(const libconfig::Setting &setting) {
-        Data<LibData::RawValue> data;
+    LibData::Data<utils::RawValue> LibData::parseData(const libconfig::Setting &setting) {
+        Data<utils::RawValue> data;
         data.name = safeName(setting);
 
         switch (setting.getType()) {

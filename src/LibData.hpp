@@ -9,7 +9,7 @@
 
 #include <string>
 #include <vector>
-#include <variant>
+#include "utils/RawValue.hpp"
 #include <libconfig.h++>
 
 namespace Raytracer::data {
@@ -17,7 +17,6 @@ namespace Raytracer::data {
     public:
         LibData() = default;
         ~LibData() = default;
-        using RawValue = std::variant<std::monostate, int, double, std::string>;
 
         template <typename T>
         struct Data {
@@ -26,13 +25,13 @@ namespace Raytracer::data {
             std::vector<Data<T>> parameters;
         };
 
-        Data<RawValue> parseData(const libconfig::Setting &setting);
-        Data<RawValue> &data() { return _data; }
-        void setData(const Data<RawValue> &data) { _data = data; }
+        Data<utils::RawValue> parseData(const libconfig::Setting &setting);
+        Data<utils::RawValue> &data() { return _data; }
+        void setData(const Data<utils::RawValue> &data) { _data = data; }
 
     protected:
     private:
         std::string safeName(const libconfig::Setting &setting);
-        Data<RawValue> _data;
+        Data<utils::RawValue> _data;
     };
 }

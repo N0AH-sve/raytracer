@@ -12,7 +12,7 @@
 namespace Raytracer::plugin {
     class Sphere : public APrimitives {
     public:
-        Sphere(data::LibData &_libData);
+        Sphere(data::LibData::Data<utils::RawValue> &data);
         ~Sphere() = default;
 
         double hit(const math::Ray3d &ray) const override;

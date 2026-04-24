@@ -16,8 +16,15 @@ namespace Raytracer::plugin {
     public:
         PrimitivesFactory();
         ~PrimitivesFactory() = default;
-        std::map<std::string, std::unique_ptr<IPrimitives>(*)(data::LibData &)> _creators;
+
+        [[nodiscard]] std::unique_ptr<IPrimitives> create(const std::string &name, data::LibData::Data<utils::RawValue> &data) const {
+            if (_creators.find(name) != _creators.end()) {
+                return _creators.at(name)(data);
+            }
+            return nullptr;
+        }
     protected:
     private:
+            std::map<std::string, std::unique_ptr<IPrimitives>(*)(data::LibData::Data<utils::RawValue> &)> _creators;
     };
 }

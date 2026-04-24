@@ -19,11 +19,10 @@ namespace Raytracer::plugin {
         APrimitives() = default;
         virtual ~APrimitives() = default;
 
-        using RawValue = std::variant<std::monostate, int, double, std::string>;
-
         [[nodiscard]] Color color() const { return _color; }
         void setColor(const Color &color) { _color = color; }
 
+        [[nodiscard]] math::Matrix<double, 3, 1> pos() const { return _pos; }
         [[nodiscard]] double x() const { return _pos.data[0][0]; }
         [[nodiscard]] double y() const { return _pos.data[1][0]; }
         [[nodiscard]] double z() const { return _pos.data[2][0]; }
@@ -32,8 +31,8 @@ namespace Raytracer::plugin {
         void setZ(double z) { _pos.data[2][0] = z; }
         virtual double hit(const math::Ray3d &ray) const = 0;
 
-        void setPos(const data::LibData::Data<RawValue> &data);
-        void setColor(const data::LibData::Data<RawValue> &data);
+        void setPos(const data::LibData::Data<utils::RawValue> &data);
+        void setColor(const data::LibData::Data<utils::RawValue> &data);
     protected:
     private:
         Color _color = {0, 0, 0};
