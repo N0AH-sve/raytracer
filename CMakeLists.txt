@@ -38,6 +38,10 @@ set(SOURCES
     src/LibData.cpp
     src/exception/Exception.cpp
         src/plugins/lights/LightPlugin.hpp
+        src/plugins/lights/LightType/DirectionnalLight.cpp
+        src/plugins/lights/LightType/DirectionnalLight.hpp
+        src/plugins/lights/LightType/PointLight.cpp
+        src/plugins/lights/LightType/PointLight.hpp
 )
 
 add_executable(${NAME} ${SOURCES})
