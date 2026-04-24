@@ -7,6 +7,7 @@
 
 #include "Sphere.hpp"
 #include "LibData.hpp"
+#include <cmath>
 
 namespace Raytracer::plugin {
     Sphere::Sphere(data::LibData::Data<utils::RawValue> &data) {

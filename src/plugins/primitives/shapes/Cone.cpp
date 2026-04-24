@@ -6,6 +6,7 @@
 */
 
 #include "Cone.hpp"
+#include <cmath>
 
 namespace Raytracer::plugin {
     Cone::Cone(data::LibData::Data<utils::RawValue> &data) {
@@ -14,7 +15,7 @@ namespace Raytracer::plugin {
                 setPos(param);
             } else if (param.name == "r") {
                 _radius = std::get<double>(param.value);
-            } else if (param.name == "h") {
+            } else if (param.name == "h" && std::get<double>(param.value) > 0.0) {
                 _height = std::get<double>(param.value);
             } else if (param.name == "color") {
                 setColor(param);
