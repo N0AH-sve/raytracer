@@ -17,7 +17,7 @@
 #include <string>
 
 namespace Raytracer {
-    Core::Core(int ac, char **av) {
+    Core::Core(int ac, const char **av) {
         if (ac == 2) {
             _arg = std::string(av[1]);
         }

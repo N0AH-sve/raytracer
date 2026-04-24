@@ -5,7 +5,10 @@ set(NAME "raytracer")
 project(
   ${NAME}
   VERSION 1.0.0
-  LANGUAGES CXX)
+  LANGUAGES CXX
+)
+
+option(ENABLE_COVERAGE "Enable coverage reporting" OFF)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,7 +42,10 @@ set(SOURCES
 
 add_executable(${NAME} ${SOURCES})
 
-target_link_libraries(${NAME} PRIVATE dl config++)
+target_link_libraries(${NAME} PRIVATE
+    dl
+    config++
+)
 
 target_include_directories(${NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/include
@@ -52,4 +58,48 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${NAME}>
           ${CMAKE_SOURCE_DIR}/${NAME}
   COMMENT "Copying ${NAME} binary to root repository..."
+)
+
+enable_testing()
+
+find_library(CRITERION_LIB criterion REQUIRED)
+
+add_executable(unit_tests
+    tests/tests_LibData.cpp
+    tests/tests_core.cpp
+    src/Core.cpp
+    src/FileParsing.cpp
+    src/LibData.cpp
+    src/exception/Exception.cpp
+)
+
+target_include_directories(unit_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+target_link_libraries(unit_tests PRIVATE
+    ${CRITERION_LIB}
+    config++
+)
+
+find_program(GCOVR_PATH gcovr)
+
+if(ENABLE_COVERAGE)
+    target_compile_options(unit_tests PRIVATE --coverage -O0 -g)
+    target_link_options(unit_tests PRIVATE --coverage)
+endif()
+
+if(ENABLE_COVERAGE AND GCOVR_PATH)
+    add_custom_target(coverage
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        COMMAND ${GCOVR_PATH} -r ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR}
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        DEPENDS unit_tests
+    )
+endif()
+
+add_test(NAME unit_tests COMMAND unit_tests)
+set_tests_properties(unit_tests PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )

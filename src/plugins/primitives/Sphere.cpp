@@ -10,7 +10,6 @@
 
 namespace Raytracer::plugin {
     Sphere::Sphere(data::LibData::Data<utils::RawValue> &data) {
-        std::cout << "Initializing Sphere with data: " << data.parameters.size() << std::endl;
         for (const auto &sphere : data.parameters) {
             for (const auto &param : sphere.parameters) {
                 if (param.name == "pos") {

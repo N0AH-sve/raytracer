@@ -6,3 +6,5 @@ compile_commands.json
 .vscode/
 /plugins/
 .idea/
+
+Testing/

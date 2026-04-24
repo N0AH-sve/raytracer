@@ -18,7 +18,7 @@
 namespace Raytracer {
     class Core {
         public:
-            Core(int ac, char **av);
+            Core(int ac, const char **av);
             ~Core() = default;
 
             struct Plugin {
