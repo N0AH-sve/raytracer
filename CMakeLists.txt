@@ -30,7 +30,8 @@ set(COMMON_SOURCES
 set(PRIMITIVES_CLASS_SOURCES
     src/plugins/primitives/PrimitivesFactory.cpp
     src/plugins/primitives/PrimitivesPlugin.cpp
-    src/plugins/primitives/Sphere.cpp
+    src/plugins/primitives/shapes/Sphere.cpp
+    src/plugins/primitives/shapes/Cone.cpp
 )
 
 set(CAMERA_CLASS_SOURCES
@@ -90,7 +91,9 @@ find_library(CRITERION_LIB criterion REQUIRED)
 add_executable(unit_tests
     tests/tests_LibData.cpp
     tests/tests_core.cpp
-    tests/tests_primitives.cpp
+    tests/primitives/tests_primitives.cpp
+    tests/primitives/tests_cone.cpp
+    tests/primitives/tests_sphere.cpp
     tests/tests_camera.cpp
     ${COMMON_SOURCES}
     ${PRIMITIVES_CLASS_SOURCES}

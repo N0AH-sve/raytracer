@@ -19,10 +19,13 @@ namespace Raytracer::plugin {
 
         [[nodiscard]] std::pair<int, int> resolution() const { return _resolution; }
         [[nodiscard]] double fov() const { return _fov; }
+        [[nodiscard]] math::Matrix<double, 3, 1> rotation() const { return _rotation; }
         void setResolution(const data::LibData::Data<utils::RawValue> &data);
+        void setRotation(const data::LibData::Data<utils::RawValue> &data);
     protected:
     private:
         std::pair<int, int> _resolution = {800, 600};
         double _fov = 90.0;
+        math::Matrix<double, 3, 1> _rotation = math::Matrix<double, 3, 1>{{{{0.0}, {0.0}, {0.0}}}};
     };
 }

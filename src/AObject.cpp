@@ -34,14 +34,14 @@ namespace Raytracer {
         setColor({r, g, b});
     }
 
-    void AObject::setRot(const data::LibData::Data<utils::RawValue> &data) {
+    void AObject::setDir(const data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
             if (param.name == "x") {
-                setRot_x(std::get<double>(param.value));
+                setDir_x(std::get<double>(param.value));
             } else if (param.name == "y") {
-                setRot_y(std::get<double>(param.value));
+                setDir_y(std::get<double>(param.value));
             } else if (param.name == "z") {
-                setRot_z(std::get<double>(param.value));
+                setDir_z(std::get<double>(param.value));
             }
         }
     }

@@ -64,5 +64,5 @@ Test (camera, create_camera_object)
     cr_assert_eq(camera.fov(), 72.0);
     cr_assert_eq(camera.resolution().first, 1920);
     cr_assert_eq(camera.resolution().second, 1080);
-    cr_assert_eq(camera.rot().data[0][0], 0.0);
+    cr_assert_eq(camera.rotation().data[0][0], 0.0);
 }

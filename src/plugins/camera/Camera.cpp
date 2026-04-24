@@ -18,19 +18,33 @@ namespace Raytracer::plugin {
         }
     }
 
+    void Camera::setRotation(const data::LibData::Data<utils::RawValue> &data) {
+        for (const auto &param : data.parameters) {
+            if (param.name == "x") {
+                _rotation.data[0][0] = std::get<double>(param.value);
+            } else if (param.name == "y") {
+                _rotation.data[1][0] = std::get<double>(param.value);
+            } else if (param.name == "z") {
+                _rotation.data[2][0] = std::get<double>(param.value);
+            }
+        }
+    }
+
     Camera::Camera(data::LibData &libData) {
         auto data = libData.data();
         for (const auto &cameraData : data.parameters) {
             if (cameraData.name == "pos") {
                 setPos(cameraData);
             } else if (cameraData.name == "rotation") {
-                setRot(cameraData);
+                setRotation(cameraData);
             } else if (cameraData.name == "resolution") {
                 setResolution(cameraData);
             } else if (cameraData.name == "fieldOfView") {
                 _fov = std::get<double>(cameraData.value);
             } else if (cameraData.name == "color") {
                 setColor(cameraData);
+            } else if (cameraData.name == "dir") {
+                setDir(cameraData);
             }
         }
     }
