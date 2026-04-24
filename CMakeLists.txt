@@ -31,7 +31,6 @@ set(PRIMITIVES_CLASS_SOURCES
     src/plugins/primitives/PrimitivesFactory.cpp
     src/plugins/primitives/PrimitivesPlugin.cpp
     src/plugins/primitives/Sphere.cpp
-    src/plugins/primitives/PrimitivesPlugin.cpp
 )
 
 set(CAMERA_CLASS_SOURCES
