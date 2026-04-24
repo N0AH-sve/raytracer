@@ -8,16 +8,17 @@
 #pragma once
 
 #include "plugins/IPlugin.hpp"
+#include "PrimitivesFactory.hpp"
 
 namespace Raytracer::plugin {
     class PrimitivesPlugin : public IPlugin {
     public:
         PrimitivesPlugin() = default;
         ~PrimitivesPlugin() = default;
-        void create(data::LibData &_libData) override;
+        std::vector<std::unique_ptr<Raytracer::IObject>> create(data::LibData &_libData) override;
 
     protected:
     private:
-        
+        PrimitivesFactory _factory;
     };
 }

@@ -7,15 +7,14 @@
 
 #pragma once
 #include "Matrix.hpp"
-#include <array>
 
-namespace Raytracer {
+namespace Raytracer::math {
 
     template <typename T, std::size_t D = 3>
     class Ray {
     public:
-        using Point = math::Matrix<T, D + 1, 1>;
-        using Dir = math::Matrix<T, D, 1>;
+        using Point = Matrix<T, D + 1, 1>;
+        using Dir = Matrix<T, D, 1>;
 
         Point origin;
         Dir direction;
@@ -37,12 +36,12 @@ namespace Raytracer {
             return result;
         }
         Ray normalized() const { return Ray(origin, direction.normalized()); }
-        Ray transformed(const math::Matrix<T, D + 1, D + 1> &mat) const {
-            return Ray(math::transformPoint<T, D>(mat, origin), math::transformDir<T, D>(mat, direction));
+        Ray transformed(const Matrix<T, D + 1, D + 1> &mat) const {
+            return Ray(transformPoint<T, D>(mat, origin), transformDir<T, D>(mat, direction));
         }
     };
 
     using Ray3f = Ray<float, 3>;
     using Ray3d = Ray<double, 3>;
 
-} // namespace Raytracer
+} // namespace Raytracer::math

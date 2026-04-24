@@ -20,6 +20,7 @@ add_library(raytracer_primitives SHARED
     src/plugins/primitives/PrimitivesPlugin.cpp
     src/plugins/primitives/PrimitivesFactory.cpp
     src/plugins/primitives/Sphere.cpp
+    src/plugins/primitives/APrimitives.cpp
 )
 
 target_include_directories(raytracer_primitives PRIVATE

@@ -23,20 +23,6 @@ namespace Raytracer {
         }
     }
 
-    int Core::run() {
-        try {
-            if (!handleArgs()) {
-                return 0;
-            }
-            openingPlugins();
-            _libData = data::FileParsing(_arg).parseFile();
-        } catch (const std::exception &e) {
-            std::cerr << "Error: " << e.what() << std::endl;
-            return 84;
-        }
-        return 0;
-    }
-
     void Core::openingPlugins(){
         std::string dirPath = "plugins";
 
@@ -54,7 +40,7 @@ namespace Raytracer {
                 throw exception::InvalidLibrary("Invalid plugin name: " + path + " (must start with 'raytracer_')");
             }
             std::string pluginName = std::filesystem::path(path).stem().string().substr(10);
-            _plugins[pluginName] = std::move(plugin);
+            _plugins[pluginName].plugin = std::move(plugin);
             _loaders.push_back(std::move(loader));
         }
     }
@@ -71,5 +57,41 @@ namespace Raytracer {
             throw exception::InvalidArgument("File does not exist: " + _arg);
         }
         return true;
+    }
+
+    void Core::getObjectsFromPlugins() {
+        for (auto &[name, pluginObj] : _plugins) {
+            if (pluginObj.plugin) {
+                auto objects = pluginObj.plugin->create(pluginObj.libData);
+                pluginObj.object = std::move(objects);
+            }
+        }
+    }
+
+    void Core::getLibDataFromPlugins() {
+        auto fileParser = data::FileParsing(_arg);
+        auto libDataList = fileParser.parseFile();
+
+        for (auto &libData : libDataList) {
+            std::string pluginName = libData.data().name;
+            if (_plugins.find(pluginName) != _plugins.end()) {
+                _plugins[pluginName].libData = libData;
+            }
+        }
+    }
+
+    int Core::run() {
+        try {
+            if (!handleArgs()) {
+                return 0;
+            }
+            openingPlugins();
+            getLibDataFromPlugins();
+            getObjectsFromPlugins();
+        } catch (const std::exception &e) {
+            std::cerr << "Error: " << e.what() << std::endl;
+            return 84;
+        }
+        return 0;
     }
 }
