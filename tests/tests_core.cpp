@@ -18,23 +18,14 @@ Test (Core, handleArgs) {
 }
 
 Test (Core, handleArgsNoFile) {
-    try {
-        const char *av[] = {arg.c_str()};
-        Raytracer::Core core(1, av);
-        cr_assert_eq(core.run(), 84);
-    } catch (const std::exception &e) {
-        std::string errorMsg = "Failed to run Core: " + std::string(e.what());
-        cr_assert(false, "%s", errorMsg.c_str());
-    }
+    const char *av[] = {arg.c_str()};
+    Raytracer::Core core(1, av);
+    cr_assert_eq(core.run(), 84);
 }
 
 Test (Core, handleArgsHelp) {
-    try {
-        const char *av[] = {arg.c_str(), "--help"};
-        Raytracer::Core core(2, av);
-        cr_assert_eq(core.run(), 0);
-    } catch (const std::exception &e) {
-        std::string errorMsg = "Failed to run Core: " + std::string(e.what());
-        cr_assert(false, "%s", errorMsg.c_str());
-    }
+    const char *av[] = {arg.c_str(), "--help"};
+    Raytracer::Core core(2, av);
+    cr_assert_eq(core.run(), 0);
+
 }
