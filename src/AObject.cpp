@@ -2,25 +2,25 @@
 ** EPITECH PROJECT, 2026
 ** G-OOP-400-NAN-4-1-raytracer-2
 ** File description:
-** APrimitives
+** AObject
 */
 
-#include "APrimitives.hpp"
+#include "AObject.hpp"
 
-namespace Raytracer::plugin {
-   void APrimitives::setPos(const data::LibData::Data<utils::RawValue> &data) {
+namespace Raytracer {
+   void AObject::setPos(const data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
             if (param.name == "x") {
-                setX(std::get<double>(param.value));
+                setPos_x(std::get<double>(param.value));
             } else if (param.name == "y") {
-                setY(std::get<double>(param.value));
+                setPos_y(std::get<double>(param.value));
             } else if (param.name == "z") {
-                setZ(std::get<double>(param.value));
+                setPos_z(std::get<double>(param.value));
             }
         }
     }
 
-    void APrimitives::setColor(const data::LibData::Data<utils::RawValue> &data) {
+    void AObject::setColor(const data::LibData::Data<utils::RawValue> &data) {
         uint8_t r = 0, g = 0, b = 0;
         for (const auto &colorParam : data.parameters) {
             if (colorParam.name == "r" && std::get<int>(colorParam.value ) >= 0 && std::get<int>(colorParam.value) <= 255) {
@@ -32,5 +32,17 @@ namespace Raytracer::plugin {
             }
         }
         setColor({r, g, b});
+    }
+
+    void AObject::setRot(const data::LibData::Data<utils::RawValue> &data) {
+        for (const auto &param : data.parameters) {
+            if (param.name == "x") {
+                setRot_x(std::get<double>(param.value));
+            } else if (param.name == "y") {
+                setRot_y(std::get<double>(param.value));
+            } else if (param.name == "z") {
+                setRot_z(std::get<double>(param.value));
+            }
+        }
     }
 }

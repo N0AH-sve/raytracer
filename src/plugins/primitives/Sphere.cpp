@@ -10,15 +10,15 @@
 
 namespace Raytracer::plugin {
     Sphere::Sphere(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &sphere : data.parameters) {
-            for (const auto &param : sphere.parameters) {
-                if (param.name == "pos") {
-                    setPos(param);
-                } else if (param.name == "r") {
-                    _radius = std::get<double>(param.value);
-                } else if (param.name == "color") {
-                    setColor(param);
-                }
+        for (const auto &param : data.parameters) {
+            if (param.name == "pos") {
+                setPos(param);
+            } else if (param.name == "r") {
+                _radius = std::get<double>(param.value);
+            } else if (param.name == "color") {
+                setColor(param);
+            } else if (param.name == "rotation") {
+                setRot(param);
             }
         }
     }

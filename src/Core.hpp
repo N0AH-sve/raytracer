@@ -31,7 +31,7 @@ namespace Raytracer {
         private:
             bool handleArgs();
             void openingPlugins();
-            void getObjectsFromPlugins();
+            void getObjectsFromData();
             void getLibDataFromPlugins();
             std::string _arg;
             std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;

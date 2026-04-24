@@ -59,7 +59,7 @@ namespace Raytracer {
         return true;
     }
 
-    void Core::getObjectsFromPlugins() {
+    void Core::getObjectsFromData() {
         for (auto &[name, pluginObj] : _plugins) {
             if (pluginObj.plugin) {
                 auto objects = pluginObj.plugin->create(pluginObj.libData);
@@ -87,7 +87,7 @@ namespace Raytracer {
             }
             openingPlugins();
             getLibDataFromPlugins();
-            getObjectsFromPlugins();
+            getObjectsFromData();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;

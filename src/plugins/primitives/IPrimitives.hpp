@@ -8,10 +8,10 @@
 #pragma once
 
 #include "math/Ray.hpp"
-#include "IObject.hpp"
+#include "AObject.hpp"
 
 namespace Raytracer::plugin {
-    class IPrimitives : public virtual IObject {
+    class IPrimitives : public virtual AObject {
     public:
         virtual ~IPrimitives() = default;
 

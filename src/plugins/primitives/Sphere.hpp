@@ -6,11 +6,11 @@
 */
 
 #pragma once
-#include "APrimitives.hpp"
 #include "LibData.hpp"
+#include "plugins/primitives/IPrimitives.hpp"
 
 namespace Raytracer::plugin {
-    class Sphere : public APrimitives {
+    class Sphere : public IPrimitives {
     public:
         Sphere(data::LibData::Data<utils::RawValue> &data);
         ~Sphere() = default;

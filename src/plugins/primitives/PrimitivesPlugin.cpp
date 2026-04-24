@@ -12,17 +12,13 @@ namespace Raytracer::plugin {
         auto data = _libData.data();
         std::vector<std::unique_ptr<Raytracer::IObject>> primitives;
         for (auto &param : data.parameters) {
-            auto primitive = _factory.create(param.name, param);
-            if (primitive) {
-                primitives.push_back(std::move(primitive));
+            for (auto &primitiveData : param.parameters) {
+                auto primitive = _factory.create(param.name, primitiveData);
+                if (primitive) {
+                    primitives.push_back(std::move(primitive));
+                }
             }
         }
         return primitives;
-    }
-}
-
-extern "C" {
-    Raytracer::plugin::IPlugin *myEntryPoint() {
-        return new Raytracer::plugin::PrimitivesPlugin();
     }
 }
