@@ -4,7 +4,20 @@
 
 #include "DirectionalLight.hpp"
 
+#include "plugins/IPlugin.hpp"
+#include "plugins/lights/ILight.hpp"
+
 namespace Raytracer::plugin {
 
+    Color DirectionalLight::computeLight(const math::Matrix<float, 3, 1> &hit_point,
+                                         const math::Matrix<float, 3, 1> &normal) const {
+        float dot = hit_point.dot(normal);
+        Color color(0,0,0);
 
-}
+        if (dot == 1) {
+            return color += _color * dot;
+        }
+        return color;
+    }
+
+} // namespace Raytracer::plugin
