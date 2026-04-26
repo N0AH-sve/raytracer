@@ -1,15 +1,21 @@
 #pragma once
-#include "../IPlugin.hpp"
+#include "IObject.hpp"
 #include "math/Matrix.hpp"
+#include "utils/Color.hpp"
+
+#include <vector>
 
 namespace Raytracer::plugin {
 
-    class ILight : public AObject {
+    class ILight /*: public AObject */ { // en attente pr eliott
     public:
         virtual ~ILight() = default;
-        virtual bool IsPointInLightVolume() const = 0;
 
-    protected:
+        virtual Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
+                                   const math::Matrix<float, 3, 1> &normal) const = 0;
+
     private:
+        math::Matrix<float, 3, 1> _light_direction;
+
     };
 } // namespace Raytracer::plugin

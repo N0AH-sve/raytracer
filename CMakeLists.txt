@@ -26,9 +26,26 @@ add_library(raytracer_primitives SHARED
     src/plugins/primitives/APrimitives.cpp
 )
 
+add_library(raytracer_light SHARED
+        src/plugins/lights/ILight.hpp
+        src/plugins/lights/LightPlugin.hpp
+        src/plugins/lights/LightPlugin.cpp
+        src/plugins/lights/LightFactory.hpp
+        src/plugins/lights/LightFactory.cpp
+        src/plugins/lights/LightType/DirectionalLight.cpp
+        src/plugins/lights/LightType/DirectionalLight.hpp
+        src/plugins/lights/LightType/PointLight.cpp
+        src/plugins/lights/LightType/PointLight.hpp
+)
+
 target_include_directories(raytracer_primitives PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/src
+)
+
+target_include_directories(raytracer_light PRIVATE
+        ${CMAKE_SOURCE_DIR}/include
+        ${CMAKE_SOURCE_DIR}/src
 )
 
 set(SOURCES
@@ -37,11 +54,6 @@ set(SOURCES
     src/FileParsing.cpp
     src/LibData.cpp
     src/exception/Exception.cpp
-        src/plugins/lights/LightPlugin.hpp
-        src/plugins/lights/LightType/DirectionnalLight.cpp
-        src/plugins/lights/LightType/DirectionnalLight.hpp
-        src/plugins/lights/LightType/PointLight.cpp
-        src/plugins/lights/LightType/PointLight.hpp
 )
 
 add_executable(${NAME} ${SOURCES})

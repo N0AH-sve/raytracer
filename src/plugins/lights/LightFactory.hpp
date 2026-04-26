@@ -1,8 +1,10 @@
 #pragma once
 #include "ILight.hpp"
+#include "LibData.hpp"
 #include "utils/RawValue.hpp"
 
 #include <map>
+#include <memory>
 
 namespace Raytracer::plugin {
 
@@ -10,7 +12,7 @@ namespace Raytracer::plugin {
     public:
         [[nodiscard]] std::unique_ptr<ILight> create(const std::string &name,
                                                      data::LibData::Data<utils::RawValue> &data) const {
-            if (_creators.find(name) != _creators.end()) {
+            if (_creators.contains(name)) {
                 return _creators.at(name)(data);
             }
             return nullptr;
