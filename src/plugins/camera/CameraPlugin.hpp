@@ -14,7 +14,8 @@ namespace Raytracer::plugin {
         CameraPlugin() = default;
         ~CameraPlugin() = default;
         std::vector<std::unique_ptr<Raytracer::IObject>> create(data::LibData &_libData) override;
+
     protected:
     private:
     };
-}
+} // namespace Raytracer::plugin

@@ -6,13 +6,12 @@
 */
 
 #include "Core.hpp"
-#include <iostream>
+#include "FileParsing.hpp"
 #include "exception/InvalidArgument.hpp"
 #include "exception/InvalidLibrary.hpp"
-#include <filesystem>
 #include "loader/DLLoader.hpp"
-#include "FileParsing.hpp"
 #include <filesystem>
+#include <iostream>
 #include <memory>
 #include <string>
 
@@ -23,7 +22,7 @@ namespace Raytracer {
         }
     }
 
-    void Core::openingPlugins(){
+    void Core::openingPlugins() {
         std::string dirPath = "plugins";
 
         for (const auto &entry : std::filesystem::directory_iterator(dirPath)) {
@@ -94,4 +93,4 @@ namespace Raytracer {
         }
         return 0;
     }
-}
+} // namespace Raytracer

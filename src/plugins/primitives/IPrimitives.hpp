@@ -7,8 +7,8 @@
 
 #pragma once
 
-#include "math/Ray.hpp"
 #include "AObject.hpp"
+#include "math/Ray.hpp"
 
 namespace Raytracer::plugin {
     class IPrimitives : public virtual AObject {
@@ -16,7 +16,8 @@ namespace Raytracer::plugin {
         virtual ~IPrimitives() = default;
 
         virtual double hit(const math::Ray3d &ray) const = 0;
+
     protected:
     private:
     };
-}
+} // namespace Raytracer::plugin

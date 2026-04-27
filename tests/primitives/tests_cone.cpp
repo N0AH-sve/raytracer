@@ -5,15 +5,14 @@
 ** tests_cone
 */
 
-#include <criterion/criterion.h>
 #include "FileParsing.hpp"
+#include "math/Matrix.hpp"
+#include "math/Ray.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/shapes/Cone.hpp"
-#include "math/Ray.hpp"
-#include "math/Matrix.hpp"
+#include <criterion/criterion.h>
 
-Test (cone, create_cone)
-{
+Test(cone, create_cone) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -22,8 +21,7 @@ Test (cone, create_cone)
     cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(primitives.at(0).get()) != nullptr);
 }
 
-Test (cone, cone_parameters)
-{
+Test(cone, cone_parameters) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -40,8 +38,7 @@ Test (cone, cone_parameters)
     cr_assert_eq(cone->height(), 50.0);
 }
 
-Test (cone, cone_hit)
-{
+Test(cone, cone_hit) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -54,8 +51,7 @@ Test (cone, cone_hit)
     cr_assert(t > 0);
 }
 
-Test(cone, cone_hit_near_epsilon_limit)
-{
+Test(cone, cone_hit_near_epsilon_limit) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 

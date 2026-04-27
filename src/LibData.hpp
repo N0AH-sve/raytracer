@@ -7,10 +7,10 @@
 
 #pragma once
 
-#include <string>
-#include <vector>
 #include "utils/RawValue.hpp"
 #include <libconfig.h++>
+#include <string>
+#include <vector>
 
 namespace Raytracer::data {
     class LibData {
@@ -34,4 +34,4 @@ namespace Raytracer::data {
         std::string safeName(const libconfig::Setting &setting);
         Data<utils::RawValue> _data;
     };
-}
+} // namespace Raytracer::data

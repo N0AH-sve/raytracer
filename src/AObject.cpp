@@ -8,7 +8,7 @@
 #include "AObject.hpp"
 
 namespace Raytracer {
-   void AObject::setPos(const data::LibData::Data<utils::RawValue> &data) {
+    void AObject::setPos(const data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
             if (param.name == "x") {
                 setPos_x(std::get<double>(param.value));
@@ -23,11 +23,14 @@ namespace Raytracer {
     void AObject::setColor(const data::LibData::Data<utils::RawValue> &data) {
         uint8_t r = 0, g = 0, b = 0;
         for (const auto &colorParam : data.parameters) {
-            if (colorParam.name == "r" && std::get<int>(colorParam.value ) >= 0 && std::get<int>(colorParam.value) <= 255) {
+            if (colorParam.name == "r" && std::get<int>(colorParam.value) >= 0 &&
+                std::get<int>(colorParam.value) <= 255) {
                 r = static_cast<uint8_t>(std::get<int>(colorParam.value));
-            } else if (colorParam.name == "g" && std::get<int>(colorParam.value ) >= 0 && std::get<int>(colorParam.value) <= 255) {
+            } else if (colorParam.name == "g" && std::get<int>(colorParam.value) >= 0 &&
+                       std::get<int>(colorParam.value) <= 255) {
                 g = static_cast<uint8_t>(std::get<int>(colorParam.value));
-            } else if (colorParam.name == "b" && std::get<int>(colorParam.value ) >= 0 && std::get<int>(colorParam.value) <= 255) {
+            } else if (colorParam.name == "b" && std::get<int>(colorParam.value) >= 0 &&
+                       std::get<int>(colorParam.value) <= 255) {
                 b = static_cast<uint8_t>(std::get<int>(colorParam.value));
             }
         }
@@ -45,4 +48,4 @@ namespace Raytracer {
             }
         }
     }
-}
+} // namespace Raytracer

@@ -7,9 +7,9 @@
 
 #pragma once
 #include "IObject.hpp"
+#include "LibData.hpp"
 #include "math/Matrix.hpp"
 #include "utils/Color.hpp"
-#include "LibData.hpp"
 #include <array>
 
 namespace Raytracer {
@@ -32,10 +32,11 @@ namespace Raytracer {
         void setPos(const data::LibData::Data<utils::RawValue> &data);
         void setColor(const data::LibData::Data<utils::RawValue> &data);
         void setDir(const data::LibData::Data<utils::RawValue> &data);
+
     protected:
     private:
         Color _color = {0, 0, 0};
         math::Matrix<double, 3, 1> _pos{{{{0.0}, {0.0}, {0.0}}}};
         math::Matrix<double, 3, 1> _dir{{{{0}, {1.0}, {0}}}};
     };
-}
+} // namespace Raytracer

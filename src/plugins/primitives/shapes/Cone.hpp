@@ -18,8 +18,9 @@ namespace Raytracer::plugin {
         double radius() const { return _radius; }
         double height() const { return _height; }
         double hit(const math::Ray3d &ray) const override;
+
     private:
         double _radius = 0.0;
         double _height = 0.0;
     };
-}
+} // namespace Raytracer::plugin

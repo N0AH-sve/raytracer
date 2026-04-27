@@ -35,7 +35,8 @@ set(PRIMITIVES_CLASS_SOURCES
 )
 
 set(CAMERA_CLASS_SOURCES
-    src/plugins/camera/Camera.cpp
+    src/plugins/camera/OriginPOV.cpp
+    src/plugins/camera/Screen.cpp
     src/plugins/camera/CameraPlugin.cpp
 )
 

@@ -5,15 +5,14 @@
 ** tests_primitives
 */
 
-#include <criterion/criterion.h>
 #include "FileParsing.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/shapes/Sphere.hpp"
+#include <criterion/criterion.h>
 
 std::string filepath4 = "tests/scenes_tests/test.cfg";
 
-Test (primitives, create_primitives)
-{
+Test(primitives, create_primitives) {
     auto libData = Raytracer::data::FileParsing(filepath4).parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -21,8 +20,7 @@ Test (primitives, create_primitives)
     cr_assert(primitives.size() > 0);
 }
 
-Test (primitives, create_sphere)
-{
+Test(primitives, create_sphere) {
     auto libData = Raytracer::data::FileParsing(filepath4).parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -31,8 +29,7 @@ Test (primitives, create_sphere)
     cr_assert(dynamic_cast<Raytracer::plugin::Sphere *>(primitives.at(0).get()) != nullptr);
 }
 
-Test (primitives, sphere_parameters)
-{
+Test(primitives, sphere_parameters) {
     auto libData = Raytracer::data::FileParsing(filepath4).parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 

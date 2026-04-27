@@ -12,15 +12,14 @@
 namespace Raytracer::plugin {
     Sphere::Sphere(data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
-            if (param.name == "pos") {
+            if (param.name == "pos")
                 setPos(param);
-            } else if (param.name == "r") {
+            else if (param.name == "r")
                 _radius = std::get<double>(param.value);
-            } else if (param.name == "color") {
+            else if (param.name == "color")
                 setColor(param);
-            } else if (param.name == "dir") {
+            else if (param.name == "dir")
                 setDir(param);
-            }
         }
     }
     double Sphere::hit(const math::Ray3d &ray) const {
@@ -30,9 +29,8 @@ namespace Raytracer::plugin {
         auto c = oc.dot(oc) - _radius * _radius;
         auto discriminant = b * b - 4.0 * a * c;
 
-        if (discriminant < 0.0 || a == 0.0) {
+        if (discriminant < 0.0 || a == 0.0)
             return -1.0;
-        }
         auto sqrt_discriminant = sqrt(discriminant);
         auto t1 = (-b - sqrt_discriminant) / (2.0 * a);
         auto t2 = (-b + sqrt_discriminant) / (2.0 * a);
@@ -45,4 +43,4 @@ namespace Raytracer::plugin {
         }
         return -1.0;
     }
-}
+} // namespace Raytracer::plugin

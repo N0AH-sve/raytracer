@@ -7,8 +7,8 @@
 
 #pragma once
 
-#include "plugins/IPlugin.hpp"
 #include "PrimitivesFactory.hpp"
+#include "plugins/IPlugin.hpp"
 
 namespace Raytracer::plugin {
     class PrimitivesPlugin : public IPlugin {
@@ -21,4 +21,4 @@ namespace Raytracer::plugin {
     private:
         PrimitivesFactory _factory;
     };
-}
+} // namespace Raytracer::plugin

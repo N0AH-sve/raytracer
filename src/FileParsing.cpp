@@ -23,4 +23,4 @@ namespace Raytracer::data {
         }
         return _libData;
     }
-}
+} // namespace Raytracer::data

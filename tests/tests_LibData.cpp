@@ -5,13 +5,12 @@
 ** tests_LibData
 */
 
-#include <criterion/criterion.h>
-#include <string>
 #include "FileParsing.hpp"
 #include "LibData.hpp"
+#include <criterion/criterion.h>
+#include <string>
 
 std::string filePath = "tests/scenes_tests/test.cfg";
-
 
 Test(LibData, parseDataSize) {
     auto libData = Raytracer::data::FileParsing(filePath).parseFile();

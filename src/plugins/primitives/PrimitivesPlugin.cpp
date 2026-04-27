@@ -8,7 +8,7 @@
 #include "PrimitivesPlugin.hpp"
 
 namespace Raytracer::plugin {
-    std::vector<std::unique_ptr<Raytracer::IObject>> PrimitivesPlugin::create(data::LibData &_libData){
+    std::vector<std::unique_ptr<Raytracer::IObject>> PrimitivesPlugin::create(data::LibData &_libData) {
         auto data = _libData.data();
         std::vector<std::unique_ptr<Raytracer::IObject>> primitives;
         for (auto &param : data.parameters) {
@@ -21,4 +21,4 @@ namespace Raytracer::plugin {
         }
         return primitives;
     }
-}
+} // namespace Raytracer::plugin

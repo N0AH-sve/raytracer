@@ -8,9 +8,9 @@
 #pragma once
 
 #include "LibData.hpp"
-#include <vector>
 #include <filesystem>
 #include <libconfig.h++>
+#include <vector>
 
 namespace Raytracer::data {
     class FileParsing {
@@ -19,10 +19,11 @@ namespace Raytracer::data {
         ~FileParsing() = default;
 
         std::vector<LibData> parseFile();
+
     protected:
     private:
         std::filesystem::path _filePath;
         libconfig::Config _file;
         std::vector<LibData> _libData;
     };
-}
+} // namespace Raytracer::data

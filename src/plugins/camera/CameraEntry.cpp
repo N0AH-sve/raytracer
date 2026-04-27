@@ -8,7 +8,7 @@
 #include "CameraPlugin.hpp"
 
 extern "C" {
-    Raytracer::plugin::IPlugin *myEntryPoint() {
-        return new Raytracer::plugin::CameraPlugin();
-    }
+Raytracer::plugin::IPlugin *myEntryPoint() {
+    return new Raytracer::plugin::CameraPlugin();
+}
 }

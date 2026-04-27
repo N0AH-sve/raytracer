@@ -10,7 +10,7 @@
 
 namespace Raytracer::exception {
     class InvalidLibrary : public Exception {
-  public:
-    using Exception::Exception;
-};
-}  // namespace Raytracer::exception
+    public:
+        using Exception::Exception;
+    };
+} // namespace Raytracer::exception

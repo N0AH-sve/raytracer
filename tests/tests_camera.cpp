@@ -5,25 +5,24 @@
 ** tests_camera
 */
 
-#include <criterion/criterion.h>
-#include "LibData.hpp"
 #include "FileParsing.hpp"
-#include "plugins/camera/Camera.hpp"
+#include "LibData.hpp"
+#include "plugins/camera/OriginPOV.hpp"
+#include "plugins/camera/Screen.hpp"
+#include <criterion/criterion.h>
 
 std::string filepath3 = "tests/scenes_tests/test.cfg";
 
-Test (camera, create_camera)
-{
+Test(camera, create_camera) {
     auto libData = Raytracer::data::FileParsing(filepath3).parseFile();
     auto cameraData = libData.at(0).data();
 
     cr_assert_eq(cameraData.name, "camera");
 }
 
-Test (camera, camera_parameters)
-{
+Test(camera, camera_parameters) {
     auto libData = Raytracer::data::FileParsing(filepath3).parseFile();
-    auto cameraData = libData.at(0).data();
+    auto cameraData = libData.at(0).data().parameters.at(0);
 
     cr_assert_eq(cameraData.parameters.size(), 4);
     cr_assert_eq(cameraData.parameters.at(0).name, "resolution");
@@ -32,10 +31,9 @@ Test (camera, camera_parameters)
     cr_assert_eq(cameraData.parameters.at(3).name, "fieldOfView");
 }
 
-Test (camera, camera_parameters_values)
-{
+Test(camera, camera_parameters_values) {
     auto libData = Raytracer::data::FileParsing(filepath3).parseFile();
-    auto cameraData = libData.at(0).data();
+    auto cameraData = libData.at(0).data().parameters.at(0);
 
     auto position = cameraData.parameters.at(1);
     auto rotation = cameraData.parameters.at(2);
@@ -54,13 +52,13 @@ Test (camera, camera_parameters_values)
     cr_assert_eq(std::get<double>(fov.value), 72.0);
 }
 
-Test (camera, create_camera_object)
-{
+Test(camera, create_camera_object) {
     auto libData = Raytracer::data::FileParsing(filepath3).parseFile();
     auto cameraData = libData.at(0).data();
-    Raytracer::plugin::Camera camera(libData.at(0));
+    Raytracer::plugin::Screen camera(libData.at(0).data().parameters.at(0));
+    Raytracer::plugin::OriginPOV origin(libData.at(0).data().parameters.at(1));
 
-    cr_assert_eq(camera.pos().data[0][0], 0.0);
+    cr_assert_eq(origin.pos().data[0][0], 0.0);
     cr_assert_eq(camera.fov(), 72.0);
     cr_assert_eq(camera.resolution().first, 1920);
     cr_assert_eq(camera.resolution().second, 1080);

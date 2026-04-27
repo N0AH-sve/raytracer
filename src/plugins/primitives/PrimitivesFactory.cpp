@@ -6,14 +6,16 @@
 */
 
 #include "PrimitivesFactory.hpp"
-#include "shapes/Sphere.hpp"
 #include "shapes/Cone.hpp"
+#include "shapes/Sphere.hpp"
 
 namespace Raytracer::plugin {
     PrimitivesFactory::PrimitivesFactory() {
-        _creators["spheres"] = [](data::LibData::Data<utils::RawValue> &data)
-            -> std::unique_ptr<IPrimitives> { return std::make_unique<Sphere>(data); };
-        _creators["cones"] = [](data::LibData::Data<utils::RawValue> &data)
-            -> std::unique_ptr<IPrimitives> { return std::make_unique<Cone>(data); };
+        _creators["spheres"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<IPrimitives> {
+            return std::make_unique<Sphere>(data);
+        };
+        _creators["cones"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<IPrimitives> {
+            return std::make_unique<Cone>(data);
+        };
     }
-}
+} // namespace Raytracer::plugin

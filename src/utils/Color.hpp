@@ -9,7 +9,7 @@
 #include <cstdint>
 
 namespace Raytracer {
-class Color {
+    class Color {
     public:
         Color() = default;
         Color(uint8_t r, uint8_t g, uint8_t b) : _r(r), _g(g), _b(b) {}
@@ -29,4 +29,4 @@ class Color {
         uint8_t _g = 0;
         uint8_t _b = 0;
     };
-}
+} // namespace Raytracer

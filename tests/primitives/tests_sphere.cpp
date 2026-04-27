@@ -5,15 +5,14 @@
 ** tests_sphere
 */
 
-#include <criterion/criterion.h>
 #include "FileParsing.hpp"
+#include "math/Matrix.hpp"
+#include "math/Ray.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/shapes/Sphere.hpp"
-#include "math/Ray.hpp"
-#include "math/Matrix.hpp"
+#include <criterion/criterion.h>
 
-Test (sphere, sphere_hit)
-{
+Test(sphere, sphere_hit) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/sphere.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 
@@ -26,8 +25,7 @@ Test (sphere, sphere_hit)
     cr_assert(t > 0);
 }
 
-Test(sphere, sphere_hit_tangent_limit)
-{
+Test(sphere, sphere_hit_tangent_limit) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/sphere.cfg").parseFile();
     Raytracer::plugin::PrimitivesPlugin plugin;
 

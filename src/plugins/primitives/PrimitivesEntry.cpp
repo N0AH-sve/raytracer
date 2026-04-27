@@ -8,7 +8,7 @@
 #include "PrimitivesPlugin.hpp"
 
 extern "C" {
-    Raytracer::plugin::IPlugin *myEntryPoint() {
-        return new Raytracer::plugin::PrimitivesPlugin();
-    }
+Raytracer::plugin::IPlugin *myEntryPoint() {
+    return new Raytracer::plugin::PrimitivesPlugin();
+}
 }
