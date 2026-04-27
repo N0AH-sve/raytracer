@@ -36,6 +36,10 @@ add_library(raytracer_light SHARED
         src/plugins/lights/LightType/DirectionalLight.hpp
         src/plugins/lights/LightType/PointLight.cpp
         src/plugins/lights/LightType/PointLight.hpp
+        src/plugins/lights/LightType/SpotLight.cpp
+        src/plugins/lights/LightType/SpotLight.hpp
+        src/plugins/lights/LightType/SquareSpotLight.cpp
+        src/plugins/lights/LightType/SquareSpotLight.hpp
 )
 
 target_include_directories(raytracer_primitives PRIVATE

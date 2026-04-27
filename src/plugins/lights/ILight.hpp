@@ -14,7 +14,7 @@ namespace Raytracer::plugin {
         virtual Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
                                    const math::Matrix<float, 3, 1> &normal) const = 0;
 
-    private:
+    protected:
         math::Matrix<float, 3, 1> _light_direction;
 
     };

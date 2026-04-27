@@ -1,12 +1,13 @@
 #pragma once
 #include "math/Matrix.hpp"
+#include "plugins/lights/ILight.hpp"
 #include "utils/Color.hpp"
 
 namespace Raytracer::plugin {
-    class DirectionalLight {
+    class DirectionalLight : public ILight {
 
     public:
-        virtual Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
-                                   const math::Matrix<float, 3, 1> &normal) const = 0;
+        Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
+                                   const math::Matrix<float, 3, 1> &normal) const ;
     };
 } // namespace Raytracer::plugin

@@ -11,10 +11,10 @@ namespace Raytracer::plugin {
 
     Color DirectionalLight::computeLight(const math::Matrix<float, 3, 1> &hit_point,
                                          const math::Matrix<float, 3, 1> &normal) const {
-        float dot = hit_point.dot(normal);
-        Color color(0,0,0);
+        float dot = _light_direction.dot(normal);
+        Color color(0, 0, 0);
 
-        if (dot == 1) {
+        if (dot >= 0.95) {
             return color += _color * dot;
         }
         return color;
