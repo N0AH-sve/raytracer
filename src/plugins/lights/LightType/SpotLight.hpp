@@ -1,14 +1,15 @@
 #pragma once
 
 #include "math/Matrix.hpp"
+#include "plugins/lights/ILight.hpp"
 #include "utils/Color.hpp"
 
 namespace Raytracer::plugin {
 
-    class SpotLight {
+    class SpotLight : public ILight {
         public:
-        Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
-                               const math::Matrix<float, 3, 1> &normal) const;
+        [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
+                               const math::Matrix<float, 3, 1> &normal) const override;
 
         private:
             math::Matrix<float, 3, 1> _light_direction;
