@@ -11,19 +11,19 @@
 
 namespace Raytracer::plugin {
     LightFactory::LightFactory() {
-        _creators["ambient_light"] = [](data::LibData::Data<utils::RawValue>& data) -> std::unique_ptr<ILight> {
+        _creators["ambient_light"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<AmbientLight>(data);
         };
-        _creators["directional_light"] = [](data::LibData::Data<utils::RawValue>& data) -> std::unique_ptr<ILight> {
+        _creators["directional_light"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<DirectionalLight>(data);
         };
-        _creators["point_light"] = [](data::LibData::Data<utils::RawValue>& data) -> std::unique_ptr<ILight> {
+        _creators["point_light"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<PointLight>(data);
         };
-        _creators["circle_spot_light"] = [](data::LibData::Data<utils::RawValue>& data) -> std::unique_ptr<ILight> {
+        _creators["circle_spot_light"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<CircleSpotLight>(data);
         };
-        _creators["square_spot_light"]  = [](data::LibData::Data<utils::RawValue>& data) {
+        _creators["square_spot_light"] = [](data::LibData::Data<utils::RawValue> &data) {
             return std::make_unique<SquareSpotLight>(data);
         };
     }

@@ -20,7 +20,7 @@ namespace Raytracer::plugin {
 } // namespace Raytracer::plugin
 
 extern "C" {
-Raytracer::plugin::IPlugin *myEntryPoint() {
+Raytracer::plugin::LightPlugin *myEntryPoint() {
     return new Raytracer::plugin::LightPlugin();
 }
 }
