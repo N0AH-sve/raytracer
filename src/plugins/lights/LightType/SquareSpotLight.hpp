@@ -10,15 +10,15 @@ namespace Raytracer::plugin {
                            const math::Matrix<double, 3, 1> &normal,
                            Color colorObj) const override;
 
-        void setX(double x, math::Matrix<double, 3, 1>& a) { a.data[0][0] = (double)x; }
-        void setY(double y, math::Matrix<double, 3, 1>& a) { a.data[1][0] = (double)y; }
-        void setZ(double z, math::Matrix<double, 3, 1>& a) { a.data[2][0] = (double)z; }
+        static void setX(double x, math::Matrix<double, 3, 1>& a) { a.data[0][0] = (double)x; }
+        static void setY(double y, math::Matrix<double, 3, 1>& a) { a.data[1][0] = (double)y; }
+        static void setZ(double z, math::Matrix<double, 3, 1>& a) { a.data[2][0] = (double)z; }
         void setLine(const data::LibData::Data<utils::RawValue> &data, math::Matrix<double, 3, 1> &a);
 
     private:
-        double _light_angle{0};
-        math::Matrix<double, 2, 1> _u;
-        math::Matrix<double, 2, 1> _v;
+        double _light_angle{33};
+        math::Matrix<double, 3, 1> _u;
+        math::Matrix<double, 3, 1> _v;
     };
 
 } // namespace Raytracer::plugin

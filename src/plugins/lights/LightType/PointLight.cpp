@@ -21,10 +21,11 @@ namespace Raytracer::plugin {
     {
         auto dir = (pos() - hit_point).normalized();
         double dot = dir.dot(normal);
+        Color res = {0,0,0};
         if (dot > 0) {
-            return colorObj * color() * dot;
+            return colorObj * color() * dot * _light_intensity;
         }
-        return Color(0, 0, 0);
+        return res;
     }
 
 } // namespace Raytracer::plugin

@@ -22,16 +22,12 @@ namespace Raytracer::plugin {
     Color DirectionalLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                          const math::Matrix<double, 3, 1> &normal,
                                          Color colorObj) const {
-        double dot = _light_direction.dot(normal);
-        Color c(0, 0, 0);
+        double dot = _light_direction.normalized().dot(normal);
 
-        if (dot > 0) {
-            c.setColor((colorObj.r() * static_cast<uint8_t>(_light_intensity) * dot + color().r()),
-                       (colorObj.g() * static_cast<uint8_t>(_light_intensity) * dot + color().g()),
-                       (colorObj.b() * static_cast<uint8_t>(_light_intensity) * dot + color().b()));
-            return c;
-        }
-        return Color{0, 0, 0};
+
+        if (dot > 0)
+            return colorObj * color() * (_light_intensity * dot);
+        return Color(0, 0, 0);
     }
 
 } // namespace Raytracer::plugin
