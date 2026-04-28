@@ -7,6 +7,7 @@ namespace Raytracer::plugin {
     class DirectionalLight : public ILight {
 
     public:
+        DirectionalLight(data::LibData::Data<utils::RawValue> &data);
         Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
                                    const math::Matrix<float, 3, 1> &normal) const ;
     };

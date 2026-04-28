@@ -8,6 +8,7 @@ namespace Raytracer::plugin {
 
     class CircleSpotLight : public ILight {
         public:
+        CircleSpotLight(data::LibData::Data<utils::RawValue> &data);
         [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
                                const math::Matrix<float, 3, 1> &normal) const override;
 

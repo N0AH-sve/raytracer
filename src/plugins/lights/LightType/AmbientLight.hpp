@@ -1,13 +1,15 @@
 #pragma once
+#include "LibData.hpp"
 #include "plugins/lights/ILight.hpp"
+#include "utils/RawValue.hpp"
 
 namespace Raytracer::plugin {
 
     class AmbientLight : public ILight {
-        public:
+    public:
+        AmbientLight(data::LibData::Data<utils::RawValue> &data);
         [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point, const math::Matrix<float, 3, 1> &normal) const override;
     private:
-        float _intensity{1.0};
     };
 
 } // namespace Raytracer

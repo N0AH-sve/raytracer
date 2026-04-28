@@ -1,5 +1,6 @@
 #pragma once
 #include "IObject.hpp"
+#include "LibData.hpp"
 #include "math/Matrix.hpp"
 #include "utils/Color.hpp"
 
@@ -16,6 +17,7 @@ namespace Raytracer::plugin {
 
     protected:
         math::Matrix<float, 3, 1> _light_direction;
+        float _light_intensity{1.0};
 
     };
 } // namespace Raytracer::plugin

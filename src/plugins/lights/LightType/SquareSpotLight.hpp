@@ -5,6 +5,7 @@ namespace Raytracer::plugin {
 
     class SquareSpotLight : public ILight {
     public:
+        SquareSpotLight(data::LibData::Data<utils::RawValue> &data);
         [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point,
                                          const math::Matrix<float, 3, 1> &normal) const override;
 
