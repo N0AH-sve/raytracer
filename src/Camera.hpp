@@ -1,0 +1,38 @@
+/*
+** EPITECH PROJECT, 2026
+** Raytracer
+** File description:
+** Camera
+*/
+
+#pragma once
+#include "IObject.hpp"
+#include "math/Matrix.hpp"
+#include "math/Ray.hpp"
+#include "plugins/camera/OriginPOV.hpp"
+#include "plugins/camera/Screen.hpp"
+#include "utils/Color.hpp"
+#include <memory>
+#include <vector>
+
+namespace Raytracer {
+    class Camera {
+    public:
+        using ObjectList = std::vector<std::shared_ptr<IObject>>;
+        Camera(const plugin::OriginPOV &, const plugin::Screen &);
+        Camera() = default;
+        ~Camera() = default;
+
+        const plugin::OriginPOV &origin() const;
+        const plugin::Screen &screen() const;
+
+        [[nodiscard]] std::pair<int, int> resolution() const;
+        [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
+        [[nodiscard]] double fov() const;
+        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &) const;
+
+    private:
+        plugin::OriginPOV _origin;
+        plugin::Screen _screen;
+    };
+} // namespace Raytracer
