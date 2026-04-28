@@ -6,22 +6,16 @@
 
 namespace Raytracer::plugin {
 
-    void LightPlugin::create(data::LibData &libData) {
-        _facto.registerCreator("directional",
-            [](data::LibData::Data<utils::RawValue> &data) {
-                return std::make_unique<DirectionalLight>(data);
+    std::vector<std::unique_ptr<IObject>> LightPlugin::create(data::LibData &_libData) {
+        auto data = _libData.data();
+        std::vector<std::unique_ptr<Raytracer::IObject>> lights;
+        for (auto &param : data.parameters) {
+            auto light = _facto.create(param.name, param);
+            if (light) {
+                lights.push_back(std::move(light));
             }
-        );
-        _facto.registerCreator("point",
-            [](data::LibData::Data<utils::RawValue> &data) {
-                return std::make_unique<PointLight>(data);
-            }
-        );
-        _facto.registerCreator("ambient",
-            [](data::LibData::Data<utils::RawValue> &data) {
-                return std::make_unique<AmbientLight>(data);
-            }
-        );
+        }
+        return lights;
     }
 } // namespace Raytracer::plugin
 

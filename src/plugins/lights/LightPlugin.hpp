@@ -11,7 +11,7 @@ namespace Raytracer::plugin {
     public:
         LightPlugin() = default;
         ~LightPlugin() override = default;
-
+        std::vector<std::unique_ptr<IObject>> create(data::LibData &_libData) override;
 
     protected:
     private:

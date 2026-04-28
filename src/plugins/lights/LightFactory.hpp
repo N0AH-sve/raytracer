@@ -10,6 +10,7 @@ namespace Raytracer::plugin {
 
     class LightFactory {
     public:
+        LightFactory();
         [[nodiscard]] std::unique_ptr<ILight> create(const std::string &name,
                                                      data::LibData::Data<utils::RawValue> &data) const {
             if (_creators.contains(name)) {
