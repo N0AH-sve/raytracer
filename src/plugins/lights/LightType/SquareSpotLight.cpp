@@ -10,8 +10,10 @@ namespace Raytracer::plugin {
         for (const auto &param : data.parameters) {
             if (param.name == "x") {
                 setX(std::get<double>(param.value), a);
+                return;
             } else if (param.name == "y") {
                 setY(std::get<double>(param.value), a);
+                return;
             }
         }
     }
@@ -47,11 +49,11 @@ namespace Raytracer::plugin {
         }
         double x = 1 / z * (light_dir.dot(_u));
         double y = 1 / z * (light_dir.dot(_v));
-        double s = std::tan(_light_angle);
+        double s = std::tan(_light_angle * M_PI / 180.0);
         if (s < std::abs(x) || s < std::abs(y)) {
             return Color{0, 0, 0};
         }
-        res = color() * z * colorObj;
+        res = color() * z * colorObj * _light_intensity;
         return res;
     }
 } // namespace Raytracer::plugin

@@ -20,7 +20,8 @@ namespace Raytracer::plugin {
     }
 
     Color CircleSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                  const math::Matrix<double, 3, 1> &normal, Color colorObj) const {
+                                        const math::Matrix<double, 3, 1> &normal,
+                                        Color colorObj) const {
         math::Matrix<double, 3, 1> to_point = (hit_point - pos()).normalized();
         double cone_dot = to_point.dot(_light_direction.normalized());
         double diffuse_dot = (-to_point).dot(normal);
