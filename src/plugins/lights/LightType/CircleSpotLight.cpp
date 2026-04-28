@@ -19,16 +19,19 @@ namespace Raytracer::plugin {
         }
     }
 
-    Color CircleSpotLight::computeLight(const math::Matrix<float, 3, 1> &hit_point,
-                                  const math::Matrix<float, 3, 1> &normal) const {
-        math::Matrix<float, 3, 1> to_point = (hit_point - _position).normalize();
-        float dot = to_point.dot(_light_direction);
-        Color color(0, 0, 0);
+    Color CircleSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
+                                  const math::Matrix<double, 3, 1> &normal, Color colorObj) const {
+        math::Matrix<double, 3, 1> to_point = (hit_point - pos()).normalized();
+        double dot = to_point.dot(_light_direction);
+        Color c(0, 0, 0);
 
         if (dot < cos(_light_angle)) {
-            return color;
+            return Color{0,0,0};
         } else {
-            return color += _color * dot;
+            c.setColor((colorObj.r() * static_cast<uint8_t>(_light_intensity) * dot + color().r()),
+                   (colorObj.g() * static_cast<uint8_t>(_light_intensity) * dot + color().g()),
+                   (colorObj.b() * static_cast<uint8_t>(_light_intensity) * dot + color().b()));
+            return c;
         }
     }
 

@@ -6,15 +6,12 @@
 
 namespace Raytracer::plugin {
 
-    void SquareSpotLight::setLine(const data::LibData::Data<utils::RawValue> &data, math::Matrix<float, 3, 1> &a) {
+    void SquareSpotLight::setLine(const data::LibData::Data<utils::RawValue> &data, math::Matrix<double, 3, 1> &a) {
         for (const auto &param : data.parameters) {
             if (param.name == "x") {
                 setX(std::get<double>(param.value), a);
             } else if (param.name == "y") {
                 setY(std::get<double>(param.value), a);
-            } else if (param.name == "z") {
-                setZ(std::get<double>(param.value), a);
-            }
         }
     }
 
@@ -36,22 +33,23 @@ namespace Raytracer::plugin {
             }
         }
     }
-    Color SquareSpotLight::computeLight(const math::Matrix<float, 3, 1> &hit_point,
-                                        const math::Matrix<float, 3, 1> &normal) const {
-        _light_direction = (_position - hit_point).normalize();
+        Color SquareSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
+                               const math::Matrix<double, 3, 1> &normal,
+                               Color colorObj) const {
+        _light_direction = (pos() - hit_point).normalized();
         Color color(0, 0, 0);
-        float z = _light_direction.dot(normal);
+        double z = _light_direction.dot(normal);
 
         if (z <= 0) {
-            return color;
+            return Color{0,0,0};;
         }
-        float x = 1 / z * (_light_direction.dot(_u));
-        float y = 1 / z * (_light_direction.dot(_v));
+        double x = 1 / z * (_light_direction.dot(_u));
+        double y = 1 / z * (_light_direction.dot(_v));
         double s = std::tan(_light_angle);
         if (s < std::abs(x) || s < std::abs(y)) {
             return color = _color * z;
         }
-        return color;
+        return Color{0,0,0};
     }
 
 } // namespace Raytracer::plugin

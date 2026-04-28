@@ -8,7 +8,7 @@ namespace Raytracer::plugin {
     class AmbientLight : public ILight {
     public:
         AmbientLight(data::LibData::Data<utils::RawValue> &data);
-        [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point, const math::Matrix<float, 3, 1> &normal) const override;
+        [[nodiscard]] Color computeLight(const math::Matrix<double, 3, 1> &hit_point, const math::Matrix<double, 3, 1> &normal, Color colorObj) const override;
     private:
     };
 

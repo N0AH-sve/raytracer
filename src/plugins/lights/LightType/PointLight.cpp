@@ -15,16 +15,16 @@ namespace Raytracer::plugin {
         }
     }
 
-    Color PointLight::computeLight(const math::Matrix<float, 3, 1> &hit_point,
-                                   const math::Matrix<float, 3, 1> &normal) const  {
-        auto light_dir = (_position - hit_point).normalize();
-        float dot = light_dir.dot(normal);
-        Color color(0, 0, 0);
-
-        if (dot >= 0) {
-            return color += _color * dot;
+    Color PointLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
+                                   const math::Matrix<double, 3, 1> &normal,
+                                   Color colorObj) const
+    {
+        auto dir = (pos() - hit_point).normalized();
+        double dot = dir.dot(normal);
+        if (dot > 0) {
+            return colorObj * color() * dot;
         }
-        return color;
+        return Color(0, 0, 0);
     }
 
 } // namespace Raytracer::plugin
