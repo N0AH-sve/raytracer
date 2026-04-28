@@ -40,6 +40,8 @@ add_library(raytracer_light SHARED
         src/plugins/lights/LightType/SpotLight.hpp
         src/plugins/lights/LightType/SquareSpotLight.cpp
         src/plugins/lights/LightType/SquareSpotLight.hpp
+        src/plugins/lights/LightType/AmbiantLight.cpp
+        src/plugins/lights/LightType/AmbiantLight.hpp
 )
 
 target_include_directories(raytracer_primitives PRIVATE

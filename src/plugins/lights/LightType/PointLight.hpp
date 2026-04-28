@@ -7,6 +7,6 @@ namespace Raytracer::plugin {
         //PointLight();
         ~PointLight() override = default;
 
-        Color computeLight(const math::Matrix<float, 3, 1> &hit_point, const math::Matrix<float, 3, 1> &normal);
+        [[nodiscard]] Color computeLight(const math::Matrix<float, 3, 1> &hit_point, const math::Matrix<float, 3, 1> &normal) const override;
     };
 } // namespace Raytracer::plugin

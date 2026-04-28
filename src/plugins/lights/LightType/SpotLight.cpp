@@ -13,9 +13,9 @@ namespace Raytracer::plugin {
         Color color(0, 0, 0);
 
         if (dot < cos(_light_angle)) {
-            return color += _color * dot;
-        } else {
             return color;
+        } else {
+            return color += _color * dot;
         }
     }
 

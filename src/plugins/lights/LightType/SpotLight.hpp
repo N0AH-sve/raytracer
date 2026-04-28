@@ -12,8 +12,7 @@ namespace Raytracer::plugin {
                                const math::Matrix<float, 3, 1> &normal) const override;
 
         private:
-            math::Matrix<float, 3, 1> _light_direction;
-            std::uint32_t _light_angle{0};
+            float _light_angle{0.0};
 
     };
 

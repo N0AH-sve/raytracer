@@ -2,7 +2,7 @@
 #include "ILight.hpp"
 #include "LibData.hpp"
 #include "utils/RawValue.hpp"
-
+#include <functional>
 #include <map>
 #include <memory>
 
@@ -19,6 +19,6 @@ namespace Raytracer::plugin {
         }
 
     private:
-        std::map<std::string, std::unique_ptr<ILight> (*)(data::LibData::Data<utils::RawValue> &)> _creators;
+        std::map<std::string, std::function<std::unique_ptr<ILight>(data::LibData::Data<utils::RawValue> &)>> _creators;
     };
 }; // namespace Raytracer::plugin

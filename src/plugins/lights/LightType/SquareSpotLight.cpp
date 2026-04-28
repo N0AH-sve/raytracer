@@ -17,7 +17,7 @@ namespace Raytracer::plugin {
         float x = 1 / z * (_light_direction.dot(_u));
         float y = 1 / z * (_light_direction.dot(_v));
         double s = std::tan(_light_angle);
-        if (s < x || s < y) {
+        if (s < std::abs(x) || s < std::abs(y)) {
             return color = _color * z;
         }
         return color;
