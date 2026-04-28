@@ -27,6 +27,18 @@ namespace Raytracer {
         [[nodiscard]] uint8_t g() const { return _g; }
         [[nodiscard]] uint8_t b() const { return _b; }
 
+        Color operator*(double x) const {
+            return Color(_r * x, _g * x, _b * x);
+        }
+
+        Color operator*(const Color &other) const {
+            return Color(
+                static_cast<uint8_t>((_r / 255.0) * other._r),
+                static_cast<uint8_t>((_g / 255.0) * other._g),
+                static_cast<uint8_t>((_b / 255.0) * other._b)
+            );
+        }
+
     private:
         uint8_t _r = 0;
         uint8_t _g = 0;
