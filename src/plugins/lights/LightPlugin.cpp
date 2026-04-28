@@ -10,17 +10,18 @@ namespace Raytracer::plugin {
         auto data = _libData.data();
         std::vector<std::unique_ptr<Raytracer::IObject>> lights;
         for (auto &param : data.parameters) {
-            auto light = _facto.create(param.name, param);
-            if (light) {
-                lights.push_back(std::move(light));
-            }
+            for (auto &entry : param.parameters) {
+                auto light = _facto.create(param.name, entry);
+                if (light) {
+                    lights.push_back(std::move(light));
+                }
         }
         return lights;
     }
 } // namespace Raytracer::plugin
 
 extern "C" {
-Raytracer::plugin::LightPlugin *myEntryPoint() {
+Raytracer::plugin::IPlugin *myEntryPoint() {
     return new Raytracer::plugin::LightPlugin();
 }
 }

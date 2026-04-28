@@ -6,7 +6,7 @@
 
 namespace Raytracer::plugin {
 
-    class LightPlugin : IPlugin {
+    class LightPlugin : public IPlugin {
     public:
         LightPlugin() = default;
         ~LightPlugin() override = default;

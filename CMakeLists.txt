@@ -46,7 +46,7 @@ add_library(raytracer_primitives SHARED
     src/plugins/primitives/PrimitivesEntry.cpp
 )
 
-add_library(raytracer_light SHARED
+add_library(raytracer_lights SHARED
         src/plugins/lights/ILight.hpp
         src/plugins/lights/LightPlugin.hpp
         src/plugins/lights/LightPlugin.cpp
@@ -62,8 +62,6 @@ add_library(raytracer_light SHARED
         src/plugins/lights/LightType/SquareSpotLight.hpp
         src/plugins/lights/LightType/AmbientLight.cpp
         src/plugins/lights/LightType/AmbientLight.hpp
-        src/plugins/lights/LightType/CircleSpotLight.cpp
-
 )
 
 target_include_directories(raytracer_primitives PRIVATE
@@ -71,7 +69,7 @@ target_include_directories(raytracer_primitives PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
-target_include_directories(raytracer_light PRIVATE
+target_include_directories(raytracer_lights PRIVATE
         ${CMAKE_SOURCE_DIR}/include
         ${CMAKE_SOURCE_DIR}/src
 )

@@ -16,6 +16,7 @@ namespace Raytracer::plugin {
                     _light_intensity = std::get<double>(param.value);
                 }
             }
+            return;
         }
     }
 
@@ -23,7 +24,6 @@ namespace Raytracer::plugin {
                                          const math::Matrix<double, 3, 1> &normal,
                                          Color colorObj) const {
         double dot = _light_direction.normalized().dot(normal);
-
 
         if (dot > 0)
             return colorObj * color() * (_light_intensity * dot);
