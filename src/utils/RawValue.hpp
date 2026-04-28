@@ -6,8 +6,8 @@
 */
 
 #pragma once
-#include <variant>
 #include <string>
+#include <variant>
 
 namespace Raytracer::utils {
     using RawValue = std::variant<std::monostate, int, double, std::string>;

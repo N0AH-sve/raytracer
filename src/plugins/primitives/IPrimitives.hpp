@@ -7,16 +7,17 @@
 
 #pragma once
 
+#include "AObject.hpp"
 #include "math/Ray.hpp"
-#include "IObject.hpp"
 
 namespace Raytracer::plugin {
-    class IPrimitives : public virtual IObject {
+    class IPrimitives : public virtual AObject {
     public:
         virtual ~IPrimitives() = default;
 
         virtual double hit(const math::Ray3d &ray) const = 0;
+
     protected:
     private:
     };
-}
+} // namespace Raytracer::plugin
