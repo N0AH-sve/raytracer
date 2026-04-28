@@ -8,26 +8,26 @@
 #include "Camera.hpp"
 
 namespace Raytracer {
-    Camera::Camera(const plugin::OriginPOV &origin, const plugin::Screen &screen) : _origin(origin), _screen(screen) {}
+    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen) : _origin(origin), _screen(screen) {}
 
     const plugin::OriginPOV &Camera::origin() const {
-        return _origin;
+        return _origin.get();
     }
 
     const plugin::Screen &Camera::screen() const {
-        return _screen;
+        return _screen.get();
     }
 
     std::pair<int, int> Camera::resolution() const {
-        return _screen.resolution();
+        return screen().resolution();
     }
 
     math::Matrix<double, 3, 1> Camera::rotation() const {
-        return _screen.rotation();
+        return screen().rotation();
     }
 
     double Camera::fov() const {
-        return _screen.fov();
+        return screen().fov();
     }
 
     Color Camera::rayAt(int x, int y, const ObjectList &objects) const {
@@ -35,4 +35,15 @@ namespace Raytracer {
         return Color{255, 0, 0};
     }
 
+    const std::vector<Color> Camera::compute(const ObjectList &objects) const {
+        std::vector<Color> pixels;
+
+        auto [width, height] = resolution();
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                pixels.push_back(rayAt(x, y, objects));
+            }
+        }
+        return pixels;
+    }
 } // namespace Raytracer
