@@ -8,6 +8,8 @@
 #pragma once
 #include "AObject.hpp"
 #include "LibData.hpp"
+#include "utils/FuncObject.hpp"
+#include <map>
 
 namespace Raytracer::plugin {
     class Screen : public AObject {
@@ -24,6 +26,13 @@ namespace Raytracer::plugin {
 
     protected:
     private:
+        std::map<std::string, utils::FuncObject> _setters = {
+            {"pos", [this](const data::LibData::Data<utils::RawValue> &data) { setPos(data); }},
+            {"color", [this](const data::LibData::Data<utils::RawValue> &data) { setColor(data); }},
+            {"dir", [this](const data::LibData::Data<utils::RawValue> &data) { setDir(data); }},
+            {"resolution", [this](const data::LibData::Data<utils::RawValue> &data) { setResolution(data); }},
+            {"rotation", [this](const data::LibData::Data<utils::RawValue> &data) { setRotation(data); }},
+            {"fov", [this](const data::LibData::Data<utils::RawValue> &data) { _fov = std::get<double>(data.value); }}};
         std::pair<int, int> _resolution = {800, 600};
         double _fov = 90.0;
         math::Matrix<double, 3, 1> _rotation = math::Matrix<double, 3, 1>{{{{0.0}, {0.0}, {0.0}}}};

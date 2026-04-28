@@ -8,6 +8,8 @@
 #pragma once
 #include "LibData.hpp"
 #include "plugins/primitives/IPrimitives.hpp"
+#include "utils/FuncObject.hpp"
+#include <map>
 
 namespace Raytracer::plugin {
     class Cone : public IPrimitives {
@@ -20,6 +22,13 @@ namespace Raytracer::plugin {
         double hit(const math::Ray3d &ray) const override;
 
     private:
+        std::map<std::string, utils::FuncObject> _setters = {
+            {"pos", [this](const data::LibData::Data<utils::RawValue> &data) { setPos(data); }},
+            {"color", [this](const data::LibData::Data<utils::RawValue> &data) { setColor(data); }},
+            {"dir", [this](const data::LibData::Data<utils::RawValue> &data) { setDir(data); }},
+            {"r", [this](const data::LibData::Data<utils::RawValue> &data) { _radius = std::get<double>(data.value); }},
+            {"h",
+             [this](const data::LibData::Data<utils::RawValue> &data) { _height = std::get<double>(data.value); }}};
         double _radius = 0.0;
         double _height = 0.0;
     };

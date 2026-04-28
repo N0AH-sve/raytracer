@@ -10,16 +10,10 @@
 namespace Raytracer::plugin {
     Screen::Screen(const data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
-            if (param.name == "resolution")
-                setResolution(param);
-            else if (param.name == "rotation")
-                setRotation(param);
-            else if (param.name == "pos")
-                setPos(param);
-            else if (param.name == "color")
-                setColor(param);
-            else if (param.name == "fieldOfView")
-                _fov = std::get<double>(param.value);
+            auto it = _setters.find(param.name);
+            if (it != _setters.end()) {
+                it->second(param);
+            }
         }
     }
 

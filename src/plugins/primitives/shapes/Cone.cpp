@@ -11,16 +11,10 @@
 namespace Raytracer::plugin {
     Cone::Cone(data::LibData::Data<utils::RawValue> &data) {
         for (const auto &param : data.parameters) {
-            if (param.name == "pos")
-                setPos(param);
-            else if (param.name == "r")
-                _radius = std::get<double>(param.value);
-            else if (param.name == "h" && std::get<double>(param.value) > 0.0)
-                _height = std::get<double>(param.value);
-            else if (param.name == "color")
-                setColor(param);
-            else if (param.name == "dir")
-                setDir(param);
+            auto it = _setters.find(param.name);
+            if (it != _setters.end()) {
+                it->second(param);
+            }
         }
     }
 
