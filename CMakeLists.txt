@@ -19,11 +19,31 @@ set(CMAKE_SHARED_LIBRARY_PREFIX "")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../plugins/")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
-add_library(raytracer_primitives SHARED
-    src/plugins/primitives/PrimitivesPlugin.cpp
+set(COMMON_SOURCES
+    src/AObject.cpp
+    src/Core.cpp
+    src/FileParsing.cpp
+    src/LibData.cpp
+    src/exception/Exception.cpp
+)
+
+set(PRIMITIVES_CLASS_SOURCES
     src/plugins/primitives/PrimitivesFactory.cpp
-    src/plugins/primitives/Sphere.cpp
-    src/plugins/primitives/APrimitives.cpp
+    src/plugins/primitives/PrimitivesPlugin.cpp
+    src/plugins/primitives/shapes/Sphere.cpp
+    src/plugins/primitives/shapes/Cone.cpp
+)
+
+set(CAMERA_CLASS_SOURCES
+    src/plugins/camera/OriginPOV.cpp
+    src/plugins/camera/Screen.cpp
+    src/plugins/camera/CameraPlugin.cpp
+)
+
+add_library(raytracer_primitives SHARED
+    ${PRIMITIVES_CLASS_SOURCES}
+    src/AObject.cpp
+    src/plugins/primitives/PrimitivesEntry.cpp
 )
 
 target_include_directories(raytracer_primitives PRIVATE
@@ -31,15 +51,21 @@ target_include_directories(raytracer_primitives PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
-set(SOURCES
-    src/main.cpp
-    src/Core.cpp
-    src/FileParsing.cpp
-    src/LibData.cpp
-    src/exception/Exception.cpp
+add_library(raytracer_camera SHARED
+    ${CAMERA_CLASS_SOURCES}
+    src/AObject.cpp
+    src/plugins/camera/CameraEntry.cpp
 )
 
-add_executable(${NAME} ${SOURCES})
+target_include_directories(raytracer_camera PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+add_executable(${NAME}
+    src/main.cpp
+    ${COMMON_SOURCES}
+)
 
 target_link_libraries(${NAME} PRIVATE
     dl
@@ -66,10 +92,13 @@ find_library(CRITERION_LIB criterion REQUIRED)
 add_executable(unit_tests
     tests/tests_LibData.cpp
     tests/tests_core.cpp
-    src/Core.cpp
-    src/FileParsing.cpp
-    src/LibData.cpp
-    src/exception/Exception.cpp
+    tests/primitives/tests_primitives.cpp
+    tests/primitives/tests_cone.cpp
+    tests/primitives/tests_sphere.cpp
+    tests/tests_camera.cpp
+    ${COMMON_SOURCES}
+    ${PRIMITIVES_CLASS_SOURCES}
+    ${CAMERA_CLASS_SOURCES}
 )
 
 target_include_directories(unit_tests PRIVATE
@@ -80,14 +109,15 @@ target_include_directories(unit_tests PRIVATE
 target_link_libraries(unit_tests PRIVATE
     ${CRITERION_LIB}
     config++
+    dl
 )
-
-find_program(GCOVR_PATH gcovr)
 
 if(ENABLE_COVERAGE)
     target_compile_options(unit_tests PRIVATE --coverage -O0 -g)
     target_link_options(unit_tests PRIVATE --coverage)
 endif()
+
+find_program(GCOVR_PATH gcovr)
 
 if(ENABLE_COVERAGE AND GCOVR_PATH)
     add_custom_target(coverage

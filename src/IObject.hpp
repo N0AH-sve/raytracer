@@ -8,11 +8,11 @@
 #pragma once
 
 namespace Raytracer {
-class IObject {
-public:
-    virtual ~IObject() = default;
+    class IObject {
+    public:
+        virtual ~IObject() = default;
 
-protected:
-private:
-};
-}
+    protected:
+    private:
+    };
+} // namespace Raytracer

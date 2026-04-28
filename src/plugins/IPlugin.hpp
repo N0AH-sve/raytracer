@@ -9,8 +9,8 @@
 
 #include "IObject.hpp"
 #include "LibData.hpp"
-#include <vector>
 #include <memory>
+#include <vector>
 
 namespace Raytracer::plugin {
     class IPlugin {
@@ -22,4 +22,4 @@ namespace Raytracer::plugin {
     protected:
     private:
     };
-}
+} // namespace Raytracer::plugin
