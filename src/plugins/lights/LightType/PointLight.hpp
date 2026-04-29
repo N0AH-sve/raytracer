@@ -1,5 +1,5 @@
 #pragma once
-#include "ALight.hpp"
+#include "../ALight.hpp"
 #include "plugins/lights/ILight.hpp"
 
 namespace Raytracer::plugin {

@@ -5,15 +5,7 @@
 #include "AmbientLight.hpp"
 
 namespace Raytracer::plugin {
-    AmbientLight::AmbientLight(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &light : data.parameters) {
-            for (const auto &param : light.parameters) {
-                if (param.name == "intensity") {
-                    _light_intensity = std::get<double>(param.value);
-                }
-            }
-        }
-    }
+    AmbientLight::AmbientLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
 
     Color AmbientLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                      const math::Matrix<double, 3, 1> &normal,

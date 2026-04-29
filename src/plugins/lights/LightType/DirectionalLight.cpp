@@ -9,16 +9,7 @@
 
 namespace Raytracer::plugin {
 
-    DirectionalLight::DirectionalLight(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &light : data.parameters) {
-            for (const auto &param : light.parameters) {
-                if (param.name == "intensity") {
-                    _light_intensity = std::get<double>(param.value);
-                }
-            }
-            return;
-        }
-    }
+    DirectionalLight::DirectionalLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
 
     Color DirectionalLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                          const math::Matrix<double, 3, 1> &normal,

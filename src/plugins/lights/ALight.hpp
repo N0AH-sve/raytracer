@@ -5,7 +5,9 @@ namespace Raytracer::plugin {
 
     class ALight : public ILight {
     public:
-        [[nodiscard]] bool castsShadows() const override { return true; }
+        ALight(data::LibData::Data<utils::RawValue> &data);
+
+        [[nodiscard]] bool castsShadows() const override;
     private:
     };
 

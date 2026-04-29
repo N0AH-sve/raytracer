@@ -11,7 +11,7 @@ namespace Raytracer::plugin {
         std::vector<std::unique_ptr<Raytracer::IObject>> lights;
         for (auto &param : data.parameters) {
             for (auto &entry : param.parameters) {
-                auto light = _facto.create(param.name, entry);
+                auto light = _facto.create(entry.name, entry);
                 if (light) {
                     lights.push_back(std::move(light));
                 }

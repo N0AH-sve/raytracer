@@ -28,12 +28,9 @@ namespace Raytracer::plugin {
         }
     }
 
-    SquareSpotLight::SquareSpotLight(data::LibData::Data<utils::RawValue> &data) {
+    SquareSpotLight::SquareSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         for (const auto &light : data.parameters) {
             for (const auto &param : light.parameters) {
-                if (param.name == "intensity") {
-                    _light_intensity = rawValueToDouble(param.value);
-                }
                 if (param.name == "angle") {
                     _light_angle = rawValueToDouble(param.value);
                 }
