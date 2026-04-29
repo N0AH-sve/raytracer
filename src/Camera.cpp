@@ -46,4 +46,13 @@ namespace Raytracer {
         }
         return pixels;
     }
+
+    void Camera::render(const ObjectList &objects) const {
+        auto pixels = compute(objects);
+        auto [width, height] = resolution();
+
+        if (!_renderer.createPPM(pixels, width, height)) {
+            throw exception::FailedRender("Failed to create PPM image.");
+        }
+    }
 } // namespace Raytracer

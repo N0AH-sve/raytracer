@@ -7,6 +7,8 @@
 
 #pragma once
 #include "IObject.hpp"
+#include "Render.hpp"
+#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
@@ -31,9 +33,11 @@ namespace Raytracer {
         [[nodiscard]] double fov() const;
         [[nodiscard]] Color rayAt(int x, int y, const ObjectList &) const;
         [[nodiscard]] const std::vector<Color> compute(const ObjectList &) const;
+        void render(const ObjectList &) const;
 
     private:
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
+        Render _renderer;
     };
 } // namespace Raytracer
