@@ -19,6 +19,7 @@ namespace Raytracer::plugin {
 
         double hit(const math::Ray3d &ray) const override;
         double radius() const { return _radius; }
+        math::Ray3d getNormal(math::Ray3d &ray) const override;
 
     protected:
     private:

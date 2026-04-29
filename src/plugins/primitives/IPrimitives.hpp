@@ -9,6 +9,7 @@
 
 #include "AObject.hpp"
 #include "math/Ray.hpp"
+#include "math/Ray.hpp"
 
 namespace Raytracer::plugin {
     class IPrimitives : public virtual AObject {
@@ -16,6 +17,8 @@ namespace Raytracer::plugin {
         virtual ~IPrimitives() = default;
 
         virtual double hit(const math::Ray3d &ray) const = 0;
+
+        virtual math::Ray3d getNormal(math::Ray3d &ray) const = 0;
 
     protected:
     private:
