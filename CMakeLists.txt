@@ -25,6 +25,8 @@ set(COMMON_SOURCES
     src/FileParsing.cpp
     src/LibData.cpp
     src/exception/Exception.cpp
+    src/Camera.cpp
+    src/Render.cpp
 )
 
 set(PRIMITIVES_CLASS_SOURCES

@@ -52,7 +52,7 @@ namespace Raytracer {
         auto [width, height] = resolution();
 
         if (!_renderer.createPPM(pixels, width, height)) {
-            throw exception::FailedRender("Failed to create PPM image.");
+            throw exception::FailedRender("Failed to render the scene.");
         }
     }
 } // namespace Raytracer

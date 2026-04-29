@@ -6,6 +6,8 @@ compile_commands.json
 .vscode/
 /plugins/
 .idea/
+CMakeFiles/
+CMakeCache.txt
 
 Testing/
 *.pdf
