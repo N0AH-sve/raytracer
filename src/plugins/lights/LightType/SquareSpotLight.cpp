@@ -3,7 +3,8 @@
 //
 
 #include "SquareSpotLight.hpp"
-
+#include <cmath>
+#include <numbers>
 namespace Raytracer::plugin {
 
     double rawValueToDouble(const utils::RawValue &value)
