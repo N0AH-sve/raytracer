@@ -9,7 +9,7 @@
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
-#include "plugins/primitives/shapes/Cone.hpp"
+#include "plugins/primitives/shapes/Cone/Cone.hpp"
 #include <criterion/criterion.h>
 
 Test(cone, create_cone) {

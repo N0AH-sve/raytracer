@@ -8,11 +8,12 @@
 #pragma once
 #include "LibData.hpp"
 #include "plugins/primitives/IPrimitives.hpp"
+#include "plugins/primitives/shapes/AShapePlugin.hpp"
 #include "utils/FuncObject.hpp"
 #include <map>
 
 namespace Raytracer::plugin {
-    class Cylinder : public IPrimitives {
+    class Cylinder : public IPrimitives, public AShapePlugin<Cylinder> {
     public:
         Cylinder(data::LibData::Data<utils::RawValue> &data);
         Cylinder() = default;

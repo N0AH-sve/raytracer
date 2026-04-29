@@ -7,8 +7,7 @@
 #include <numbers>
 namespace Raytracer::plugin {
 
-    double rawValueToDouble(const utils::RawValue &value)
-    {
+    double rawValueToDouble(const utils::RawValue &value) {
         if (const auto *doubleValue = std::get_if<double>(&value)) {
             return *doubleValue;
         }
@@ -45,8 +44,8 @@ namespace Raytracer::plugin {
     }
 
     Color SquareSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                       const math::Matrix<double, 3, 1> &normal,
-                       Color colorObj) const {
+                                        const math::Matrix<double, 3, 1> &normal,
+                                        Color colorObj) const {
         auto light_dir = (pos() - hit_point).normalized();
         double z = light_dir.dot(normal);
         Color res(0, 0, 0);

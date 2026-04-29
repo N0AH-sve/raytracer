@@ -15,10 +15,10 @@ namespace Raytracer::plugin {
 
         virtual bool castsShadows() const = 0;
         virtual Color computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                   const math::Matrix<double, 3, 1> &normal, Color colorObj) const = 0;
+                                   const math::Matrix<double, 3, 1> &normal,
+                                   Color colorObj) const = 0;
 
     protected:
         double _light_intensity{1.0};
-
     };
 } // namespace Raytracer::plugin

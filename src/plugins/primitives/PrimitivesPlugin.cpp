@@ -6,19 +6,16 @@
 */
 
 #include "PrimitivesPlugin.hpp"
+#include "IObject.hpp"
+#include "LibData.hpp"
 
 namespace Raytracer::plugin {
-    std::vector<std::unique_ptr<Raytracer::IObject>> PrimitivesPlugin::create(data::LibData &_libData) {
-        auto data = _libData.data();
-        std::vector<std::unique_ptr<Raytracer::IObject>> primitives;
-        for (auto &param : data.parameters) {
-            for (auto &primitiveData : param.parameters) {
-                auto primitive = _factory.create(param.name, primitiveData);
-                if (primitive) {
-                    primitives.push_back(std::move(primitive));
-                }
-            }
+    std::vector<std::unique_ptr<IObject>> PrimitivesPlugin::create(data::LibData &_libData) {
+        for (auto &param : _libData.data().parameters) {
+            data::LibData libData(param);
+            _plugin.createObjectsFromLibData(libData);
         }
-        return primitives;
+
+        return std::move(_plugin.objects());
     }
 } // namespace Raytracer::plugin
