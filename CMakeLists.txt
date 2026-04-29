@@ -32,6 +32,7 @@ set(PRIMITIVES_CLASS_SOURCES
     src/plugins/primitives/PrimitivesPlugin.cpp
     src/plugins/primitives/shapes/Sphere.cpp
     src/plugins/primitives/shapes/Cone.cpp
+    src/plugins/primitives/shapes/Cylinder.cpp
 )
 
 set(CAMERA_CLASS_SOURCES
@@ -46,9 +47,34 @@ add_library(raytracer_primitives SHARED
     src/plugins/primitives/PrimitivesEntry.cpp
 )
 
+add_library(raytracer_lights SHARED
+        src/plugins/lights/ILight.hpp
+        src/plugins/lights/LightPlugin.hpp
+        src/plugins/lights/LightPlugin.cpp
+        src/plugins/lights/LightFactory.hpp
+        src/plugins/lights/LightFactory.cpp
+        src/plugins/lights/LightType/DirectionalLight.cpp
+        src/plugins/lights/LightType/DirectionalLight.hpp
+        src/plugins/lights/LightType/PointLight.cpp
+        src/plugins/lights/LightType/PointLight.hpp
+        src/plugins/lights/LightType/CircleSpotLight.cpp
+        src/plugins/lights/LightType/CircleSpotLight.hpp
+        src/plugins/lights/LightType/SquareSpotLight.cpp
+        src/plugins/lights/LightType/SquareSpotLight.hpp
+        src/plugins/lights/LightType/AmbientLight.cpp
+        src/plugins/lights/LightType/AmbientLight.hpp
+        src/plugins/lights/ALight.hpp
+        src/plugins/lights/ALight.cpp
+)
+
 target_include_directories(raytracer_primitives PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/src
+)
+
+target_include_directories(raytracer_lights PRIVATE
+        ${CMAKE_SOURCE_DIR}/include
+        ${CMAKE_SOURCE_DIR}/src
 )
 
 add_library(raytracer_camera SHARED
@@ -95,6 +121,7 @@ add_executable(unit_tests
     tests/primitives/tests_primitives.cpp
     tests/primitives/tests_cone.cpp
     tests/primitives/tests_sphere.cpp
+    tests/primitives/tests_cylinder.cpp
     tests/tests_camera.cpp
     ${COMMON_SOURCES}
     ${PRIMITIVES_CLASS_SOURCES}
