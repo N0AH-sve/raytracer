@@ -43,6 +43,7 @@ namespace Raytracer::plugin {
             auto objects = _plugins[i]->create(libData);
             _objects.insert(
                 _objects.end(), std::make_move_iterator(objects.begin()), std::make_move_iterator(objects.end()));
+            break;
         }
     }
 } // namespace Raytracer::plugin
