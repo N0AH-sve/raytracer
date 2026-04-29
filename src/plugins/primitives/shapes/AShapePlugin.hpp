@@ -17,7 +17,7 @@ namespace Raytracer::plugin {
 
         std::vector<std::unique_ptr<IObject>> createClass(data::LibData &_libData) {
             std::vector<std::unique_ptr<IObject>> objects;
-            auto data = _libData.data();
+
             for (auto &param : _libData.data().parameters) {
                 objects.push_back(std::make_unique<T>(param));
             }

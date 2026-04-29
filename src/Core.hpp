@@ -23,6 +23,6 @@ namespace Raytracer {
         bool handleArgs();
         void getLibDataFromPlugins();
         std::string _arg;
-        plugin::Plugins _plugins{"./plugins"};
+        std::unique_ptr<plugin::Plugins> _plugins;
     };
 } // namespace Raytracer

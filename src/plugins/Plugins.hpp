@@ -20,6 +20,10 @@ namespace Raytracer::plugin {
         Plugins(std::string dirPath);
         Plugins() = default;
         ~Plugins() = default;
+        Plugins(const Plugins &) = delete;
+        Plugins &operator=(const Plugins &) = delete;
+        Plugins(Plugins &&) = delete;
+        Plugins &operator=(Plugins &&) = delete;
 
         void createObjectsFromLibData(data::LibData libData);
         std::vector<std::vector<std::unique_ptr<IObject>>> &objects() { return _objects; }

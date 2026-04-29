@@ -38,7 +38,7 @@ namespace Raytracer {
         auto libDataList = fileParser.parseFile();
 
         for (auto &libData : libDataList) {
-            _plugins.createObjectsFromLibData(libData);
+            _plugins->createObjectsFromLibData(libData);
         }
     }
 
@@ -47,6 +47,7 @@ namespace Raytracer {
             if (!handleArgs()) {
                 return 0;
             }
+            _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
