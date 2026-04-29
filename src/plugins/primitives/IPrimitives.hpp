@@ -9,7 +9,6 @@
 
 #include "AObject.hpp"
 #include "math/Ray.hpp"
-#include "math/Ray.hpp"
 
 namespace Raytracer::plugin {
     class IPrimitives : public virtual AObject {

@@ -32,6 +32,7 @@ set(PRIMITIVES_CLASS_SOURCES
     src/plugins/primitives/PrimitivesPlugin.cpp
     src/plugins/primitives/shapes/Sphere.cpp
     src/plugins/primitives/shapes/Cone.cpp
+    src/plugins/primitives/shapes/Cylinder.cpp
 )
 
 set(CAMERA_CLASS_SOURCES
@@ -95,6 +96,7 @@ add_executable(unit_tests
     tests/primitives/tests_primitives.cpp
     tests/primitives/tests_cone.cpp
     tests/primitives/tests_sphere.cpp
+    tests/primitives/tests_cylinder.cpp
     tests/tests_camera.cpp
     ${COMMON_SOURCES}
     ${PRIMITIVES_CLASS_SOURCES}

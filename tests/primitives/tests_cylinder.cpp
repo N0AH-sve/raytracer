@@ -1,0 +1,65 @@
+/*
+** EPITECH PROJECT, 2026
+** G-OOP-400-NAN-4-1-raytracer-2
+** File description:
+** tests_cylinder
+*/
+
+#include "FileParsing.hpp"
+#include "math/Matrix.hpp"
+#include "math/Ray.hpp"
+#include "plugins/primitives/PrimitivesPlugin.hpp"
+#include "plugins/primitives/shapes/Cylinder.hpp"
+#include <criterion/criterion.h>
+
+Test(cylinder, create_cylinder) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    cr_assert(primitives.size() > 0);
+    cr_assert(dynamic_cast<Raytracer::plugin::Cylinder *>(primitives.at(0).get()) != nullptr);
+}
+
+Test(cylinder, cylinder_parameters) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(primitives.at(0).get());
+    cr_assert(cylinder != nullptr);
+    cr_assert_eq(cylinder->pos().data[0][0], 100.0);
+    cr_assert_eq(cylinder->pos().data[1][0], 0.0);
+    cr_assert_eq(cylinder->pos().data[2][0], 100.0);
+    cr_assert_eq(cylinder->color().r(), 255);
+    cr_assert_eq(cylinder->color().g(), 64);
+    cr_assert_eq(cylinder->color().b(), 255);
+    cr_assert_eq(cylinder->radius(), 20.0);
+    cr_assert_eq(cylinder->height(), 40.0);
+}
+
+Test(cylinder, cylinder_hit) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(primitives.at(0).get());
+    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
+    Raytracer::math::Ray3d ray(Point, Direction);
+    double t = cylinder->hit(ray);
+    cr_assert(t > 0);
+}
+
+Test(cylinder, cylinder_hit_near_epsilon_limit) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(primitives.at(0).get());
+    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.001}, {100.0}}}};
+    Raytracer::math::Ray3d ray(Point, Direction);
+    double t = cylinder->hit(ray);
+    cr_assert(t > 0);
+}

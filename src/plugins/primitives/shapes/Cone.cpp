@@ -61,7 +61,7 @@ namespace Raytracer::plugin {
         return -1.0;
     }
 
-    math::Ray3d Cone::getNormal(math::Ray3d &ray) const{
+    math::Ray3d Cone::getNormal(math::Ray3d &ray) const {
         auto t = hit(ray);
 
         if (t < 0.0)
@@ -75,11 +75,7 @@ namespace Raytracer::plugin {
         auto y = local.data[1][0];
         auto z = local.data[2][0];
         auto k2 = (_radius / _height) * (_radius / _height);
-        auto normalVec = math::makeVec<double, 3>({
-            x,
-            k2 * (_height - y),
-            z
-        }).normalized();
+        auto normalVec = math::makeVec<double, 3>({x, k2 * (_height - y), z}).normalized();
 
         return math::Ray3d(hitPoint, normalVec);
     }
