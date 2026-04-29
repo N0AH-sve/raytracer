@@ -23,7 +23,7 @@ namespace Raytracer::plugin {
     Color DirectionalLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                          const math::Matrix<double, 3, 1> &normal,
                                          Color colorObj) const {
-        double dot = _light_direction.normalized().dot(normal);
+        double dot = dir().normalized().dot(normal);
 
         if (dot > 0)
             return colorObj * color() * (_light_intensity * dot);

@@ -1,8 +1,9 @@
 #pragma once
+#include "ALight.hpp"
 #include "plugins/lights/ILight.hpp"
 
 namespace Raytracer::plugin {
-    class PointLight : public ILight {
+    class PointLight : public ALight {
     public:
         PointLight(data::LibData::Data<utils::RawValue> &data);
         ~PointLight() override = default;

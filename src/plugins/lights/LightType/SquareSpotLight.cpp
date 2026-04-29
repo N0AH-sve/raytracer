@@ -58,7 +58,7 @@ namespace Raytracer::plugin {
         }
         double x = 1 / z * (light_dir.dot(_u));
         double y = 1 / z * (light_dir.dot(_v));
-        double s = std::tan(_light_angle * M_PI / 180.0);
+        double s = std::tan(_light_angle * std::numbers::pi / 180.0);
         if (s < std::abs(x) || s < std::abs(y)) {
             return Color{0, 0, 0};
         }

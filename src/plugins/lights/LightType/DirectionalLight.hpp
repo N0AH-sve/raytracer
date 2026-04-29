@@ -1,10 +1,11 @@
 #pragma once
+#include "ALight.hpp"
 #include "math/Matrix.hpp"
 #include "plugins/lights/ILight.hpp"
 #include "utils/Color.hpp"
 
 namespace Raytracer::plugin {
-    class DirectionalLight : public ILight {
+    class DirectionalLight : public ALight {
 
     public:
         DirectionalLight(data::LibData::Data<utils::RawValue> &data);

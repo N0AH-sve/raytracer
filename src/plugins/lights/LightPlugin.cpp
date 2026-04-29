@@ -15,6 +15,7 @@ namespace Raytracer::plugin {
                 if (light) {
                     lights.push_back(std::move(light));
                 }
+            }
         }
         return lights;
     }

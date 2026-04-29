@@ -13,11 +13,11 @@ namespace Raytracer::plugin {
     public:
         virtual ~ILight() = default;
 
+        virtual bool castsShadows() const = 0;
         virtual Color computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                    const math::Matrix<double, 3, 1> &normal, Color colorObj) const = 0;
 
     protected:
-        math::Matrix<double, 3, 1> _light_direction;
         double _light_intensity{1.0};
 
     };

@@ -1,9 +1,10 @@
 #pragma once
+#include "ALight.hpp"
 #include "plugins/lights/ILight.hpp"
 
 namespace Raytracer::plugin {
 
-    class SquareSpotLight : public ILight {
+    class SquareSpotLight : public ALight {
     public:
         SquareSpotLight(data::LibData::Data<utils::RawValue> &data);
         Color computeLight(const math::Matrix<double, 3, 1> &hit_point,
@@ -17,8 +18,8 @@ namespace Raytracer::plugin {
 
     private:
         double _light_angle{33};
-        math::Matrix<double, 3, 1> _u;
-        math::Matrix<double, 3, 1> _v;
+        math::Matrix<double, 3, 1> _u{{{{5.0}, {5.0}, {0}}}};
+        math::Matrix<double, 3, 1> _v{{{{5.0}, {5.0}, {0}}}};
     };
 
 } // namespace Raytracer::plugin

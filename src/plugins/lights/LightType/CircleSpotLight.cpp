@@ -23,10 +23,10 @@ namespace Raytracer::plugin {
                                         const math::Matrix<double, 3, 1> &normal,
                                         Color colorObj) const {
         math::Matrix<double, 3, 1> to_point = (hit_point - pos()).normalized();
-        double cone_dot = to_point.dot(_light_direction.normalized());
+        double cone_dot = to_point.dot(dir().normalized());
         double diffuse_dot = (-to_point).dot(normal);
 
-        if (cone_dot < cos(_light_angle * M_PI / 180.0) || diffuse_dot <= 0)
+        if (cone_dot < cos(_light_angle * std::numbers::pi / 180.0) || diffuse_dot <= 0)
             return Color{0, 0, 0};
         return colorObj * color() * (_light_intensity * diffuse_dot);
     }
