@@ -22,7 +22,7 @@ namespace Raytracer::plugin {
         ~Plugins() = default;
 
         void createObjectsFromLibData(data::LibData libData);
-        std::vector<std::unique_ptr<IObject>> &objects() { return _objects; }
+        std::vector<std::vector<std::unique_ptr<IObject>>> &objects() { return _objects; }
         std::vector<std::unique_ptr<plugin::IPlugin>> &plugins() { return _plugins; }
         std::vector<std::string> names() const { return _names; }
 
@@ -31,6 +31,6 @@ namespace Raytracer::plugin {
         std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
         std::vector<std::string> _names;
         std::vector<std::unique_ptr<plugin::IPlugin>> _plugins;
-        std::vector<std::unique_ptr<IObject>> _objects;
+        std::vector<std::vector<std::unique_ptr<IObject>>> _objects;
     };
 } // namespace Raytracer::plugin

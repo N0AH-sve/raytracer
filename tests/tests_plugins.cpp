@@ -24,7 +24,7 @@ Test(plugins, create_objects_from_plugins) {
         plugins.createObjectsFromLibData(data);
     }
     cr_assert(plugins.objects().size() > 0);
-    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(plugins.objects().at(0).get()) != nullptr);
+    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(plugins.objects().at(1).at(0).get()) != nullptr);
 }
 
 Test(plugins, plugin_names) {
