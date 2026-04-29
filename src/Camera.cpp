@@ -39,8 +39,8 @@ namespace Raytracer {
         std::vector<Color> pixels;
 
         auto [width, height] = resolution();
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
+        for (std::size_t y = 0; y < height; ++y) {
+            for (std::size_t x = 0; x < width; ++x) {
                 pixels.push_back(rayAt(x, y, objects));
             }
         }
