@@ -7,6 +7,7 @@
 
 #include "Sphere.hpp"
 #include "LibData.hpp"
+#include "math/Matrix.hpp"
 #include <cmath>
 
 namespace Raytracer::plugin {
@@ -18,6 +19,7 @@ namespace Raytracer::plugin {
             }
         }
     }
+
     double Sphere::hit(const math::Ray3d &ray) const {
         math::Matrix<double, 3, 1> oc = ray.origin.toVec3() - pos();
         auto a = ray.direction.dot(ray.direction);
@@ -38,5 +40,20 @@ namespace Raytracer::plugin {
             return t2;
         }
         return -1.0;
+    }
+
+    math::Ray3d Sphere::getNormal(math::Ray3d &ray) const {
+        auto t = hit(ray);
+
+        if (t < 0.0)
+            throw std::runtime_error("Sphere::getNormal: no hit");
+        auto x = ray.direction.data[0][0] * t + ray.origin.data[0][0];
+        auto y = ray.direction.data[1][0] * t + ray.origin.data[1][0];
+        auto z = ray.direction.data[2][0] * t + ray.origin.data[2][0];
+
+        auto hitPoint = math::makePoint<double, 3>({x, y, z});
+        auto normalVec = (hitPoint.toVec3() - pos()).normalized();
+
+        return math::Ray3d(hitPoint, normalVec);
     }
 } // namespace Raytracer::plugin

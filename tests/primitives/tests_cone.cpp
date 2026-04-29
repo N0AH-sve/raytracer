@@ -66,3 +66,18 @@ Test(cone, cone_hit_near_epsilon_limit) {
 
     cr_assert(t > 0.001);
 }
+
+Test(cone, cone_get_normal) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    auto cone = dynamic_cast<Raytracer::plugin::Cone *>(primitives.at(2).get());
+    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {0.0}}}};
+    Raytracer::math::Ray3d ray(Point, Direction);
+    auto normal = cone->getNormal(ray);
+    cr_assert_float_eq(normal.direction.data[0][0], 0.894427190999916, 0.000001);
+    cr_assert_float_eq(normal.direction.data[1][0], 0.447213595999916, 0.000001);
+    cr_assert_float_eq(normal.direction.data[2][0], 0.0, 0.000001);
+}
