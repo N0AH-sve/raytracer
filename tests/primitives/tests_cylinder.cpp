@@ -63,3 +63,18 @@ Test(cylinder, cylinder_hit_near_epsilon_limit) {
     double t = cylinder->hit(ray);
     cr_assert(t > 0);
 }
+
+Test(cylinder, cylinder_normal) {
+    auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
+    Raytracer::plugin::PrimitivesPlugin plugin;
+
+    auto primitives = plugin.create(libData.at(1));
+    auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(primitives.at(0).get());
+    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
+    Raytracer::math::Ray3d ray(Point, Direction);
+    auto normal = cylinder->getNormal(ray);
+    cr_assert_float_eq(normal.direction.data[0][0], -0.7071067811865475, 0.000001);
+    cr_assert_float_eq(normal.direction.data[1][0], 0.0, 0.000001);
+    cr_assert_float_eq(normal.direction.data[2][0], -0.7071067811865475, 0.000001);
+}
