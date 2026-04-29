@@ -1,11 +1,7 @@
 #pragma once
 #include "AObject.hpp"
-#include "IObject.hpp"
-#include "LibData.hpp"
 #include "math/Matrix.hpp"
 #include "utils/Color.hpp"
-
-#include <vector>
 
 namespace Raytracer::plugin {
 

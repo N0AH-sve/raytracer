@@ -4,9 +4,6 @@
 
 #include "DirectionalLight.hpp"
 
-#include "plugins/IPlugin.hpp"
-#include "plugins/lights/ILight.hpp"
-
 namespace Raytracer::plugin {
 
     DirectionalLight::DirectionalLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}

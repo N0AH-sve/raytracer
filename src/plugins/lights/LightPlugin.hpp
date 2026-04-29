@@ -1,5 +1,4 @@
 #pragma once
-#include "ILight.hpp"
 #include "IObject.hpp"
 #include "LightFactory.hpp"
 #include "plugins/IPlugin.hpp"
