@@ -1,6 +1,5 @@
-//
-// Created by noah on 27/04/2026.
-//
+ #include <cmath>
+#include <numbers>
 
 #include "CircleSpotLight.hpp"
 
