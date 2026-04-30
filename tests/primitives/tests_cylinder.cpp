@@ -9,7 +9,7 @@
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
-#include "plugins/primitives/shapes/Cylinder.hpp"
+#include "plugins/primitives/shapes/Cylinder/Cylinder.hpp"
 #include <criterion/criterion.h>
 
 Test(cylinder, create_cylinder) {

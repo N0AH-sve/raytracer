@@ -8,39 +8,14 @@
 #include "Core.hpp"
 #include "FileParsing.hpp"
 #include "exception/InvalidArgument.hpp"
-#include "exception/InvalidLibrary.hpp"
-#include "loader/DLLoader.hpp"
 #include <filesystem>
 #include <iostream>
-#include <memory>
 #include <string>
 
 namespace Raytracer {
     Core::Core(int ac, const char **av) {
         if (ac == 2) {
             _arg = std::string(av[1]);
-        }
-    }
-
-    void Core::openingPlugins() {
-        std::string dirPath = "plugins";
-
-        for (const auto &entry : std::filesystem::directory_iterator(dirPath)) {
-            std::string path = entry.path().string();
-            auto loader = std::make_unique<DLLoader<plugin::IPlugin>>(path);
-            if (!loader->hasSymbol("myEntryPoint")) {
-                throw exception::InvalidLibrary("Symbol 'myEntryPoint' not found in: " + path);
-            }
-            auto plugin = std::unique_ptr<plugin::IPlugin>(loader->getInstance("myEntryPoint"));
-            if (!plugin) {
-                throw exception::InvalidLibrary("Failed to load plugin from: " + path);
-            }
-            if (std::filesystem::path(path).stem().string().size() <= 10) {
-                throw exception::InvalidLibrary("Invalid plugin name: " + path + " (must start with 'raytracer_')");
-            }
-            std::string pluginName = std::filesystem::path(path).stem().string().substr(10);
-            _plugins[pluginName].plugin = std::move(plugin);
-            _loaders.push_back(std::move(loader));
         }
     }
 
@@ -58,24 +33,12 @@ namespace Raytracer {
         return true;
     }
 
-    void Core::getObjectsFromData() {
-        for (auto &[name, pluginObj] : _plugins) {
-            if (pluginObj.plugin) {
-                auto objects = pluginObj.plugin->create(pluginObj.libData);
-                pluginObj.object = std::move(objects);
-            }
-        }
-    }
-
     void Core::getLibDataFromPlugins() {
         auto fileParser = data::FileParsing(_arg);
         auto libDataList = fileParser.parseFile();
 
         for (auto &libData : libDataList) {
-            std::string pluginName = libData.data().name;
-            if (_plugins.find(pluginName) != _plugins.end()) {
-                _plugins[pluginName].libData = libData;
-            }
+            _plugins->createObjectsFromLibData(libData);
         }
     }
 
@@ -84,9 +47,8 @@ namespace Raytracer {
             if (!handleArgs()) {
                 return 0;
             }
-            openingPlugins();
+            _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
-            getObjectsFromData();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;

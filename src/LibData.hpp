@@ -27,6 +27,8 @@ namespace Raytracer::data {
             std::vector<Data<T>> parameters;
         };
 
+        LibData(Data<utils::RawValue> data) : _data(std::move(data)) {}
+
         using FuncData = std::function<void(const libconfig::Setting &, Data<utils::RawValue> &)>;
 
         Data<utils::RawValue> parseData(const libconfig::Setting &setting);

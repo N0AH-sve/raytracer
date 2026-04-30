@@ -1,6 +1,5 @@
 #pragma once
 #include "../ALight.hpp"
-#include "plugins/lights/ILight.hpp"
 
 namespace Raytracer::plugin {
     class PointLight : public ALight {

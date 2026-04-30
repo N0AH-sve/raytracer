@@ -1,6 +1,5 @@
 #pragma once
 #include "../ALight.hpp"
-#include "plugins/lights/ILight.hpp"
 
 namespace Raytracer::plugin {
 
@@ -11,9 +10,9 @@ namespace Raytracer::plugin {
                            const math::Matrix<double, 3, 1> &normal,
                            Color colorObj) const override;
 
-        static void setX(double x, math::Matrix<double, 3, 1>& a) { a.data[0][0] = (double)x; }
-        static void setY(double y, math::Matrix<double, 3, 1>& a) { a.data[1][0] = (double)y; }
-        static void setZ(double z, math::Matrix<double, 3, 1>& a) { a.data[2][0] = (double)z; }
+        static void setX(double x, math::Matrix<double, 3, 1> &a) { a.data[0][0] = (double)x; }
+        static void setY(double y, math::Matrix<double, 3, 1> &a) { a.data[1][0] = (double)y; }
+        static void setZ(double z, math::Matrix<double, 3, 1> &a) { a.data[2][0] = (double)z; }
         void setLine(const data::LibData::Data<utils::RawValue> &data, math::Matrix<double, 3, 1> &a);
 
     private:

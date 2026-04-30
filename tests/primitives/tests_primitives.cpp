@@ -7,7 +7,7 @@
 
 #include "FileParsing.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
-#include "plugins/primitives/shapes/Sphere.hpp"
+#include "plugins/primitives/shapes/Sphere/Sphere.hpp"
 #include <criterion/criterion.h>
 
 std::string filepath4 = "tests/scenes_tests/test.cfg";
