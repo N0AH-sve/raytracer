@@ -9,6 +9,8 @@
 
 #include "plugins/IPlugin.hpp"
 #include "plugins/Plugins.hpp"
+#include "plugins/primitives/SceneObject.hpp"
+#include <memory>
 #include <vector>
 
 namespace Raytracer::plugin {
@@ -19,6 +21,8 @@ namespace Raytracer::plugin {
         std::vector<std::unique_ptr<Raytracer::IObject>> create(data::LibData &_libData) override;
 
     private:
-        Plugins _plugin{"./plugins/shapes"};
+        void createMaterialsFromLibData(data::LibData libData, std::unique_ptr<SceneObject> &sceneObject);
+        Plugins _ShapePlugin{"./plugins/shapes"};
+        Plugins _MaterialPlugin{"./plugins/materials"};
     };
 } // namespace Raytracer::plugin

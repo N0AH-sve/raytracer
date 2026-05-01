@@ -7,13 +7,13 @@
 
 #pragma once
 
-#include "AObject.hpp"
+#include "IObject.hpp"
 #include "math/Ray.hpp"
 
 namespace Raytracer::plugin {
-    class IPrimitives : public virtual AObject {
+    class IShape : public virtual IObject {
     public:
-        virtual ~IPrimitives() = default;
+        virtual ~IShape() = default;
 
         virtual double hit(const math::Ray3d &ray) const = 0;
 
