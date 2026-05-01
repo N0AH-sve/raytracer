@@ -20,6 +20,32 @@ namespace Raytracer::plugin {
         }
     }
 
+    bool Sphere::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
+        math::Vec3d oc = ray.origin.toVec3() - pos();
+        auto a = ray.direction.dot(ray.direction);
+        auto b = 2.0 * oc.dot(ray.direction);
+        auto c = oc.dot(oc) - _radius * _radius;
+        auto discriminant = b * b - 4.0 * a * c;
+
+        if (discriminant < 0.0 || a == 0.0)
+            return false;
+
+        auto sqrtD = std::sqrt(discriminant);
+        auto t = (-b - sqrtD) / (2.0 * a);
+        if (t <= tMin || t >= tMax) {
+            t = (-b + sqrtD) / (2.0 * a);
+            if (t <= tMin || t >= tMax)
+                return false;
+        }
+
+        rec.t = t;
+        rec.point = ray.at(t).toVec3();
+        auto outwardNormal = (rec.point - pos()).normalized();
+        rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
+        rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        return true;
+    }
+
     double Sphere::hit(const math::Ray3d &ray) const {
         math::Matrix<double, 3, 1> oc = ray.origin.toVec3() - pos();
         auto a = ray.direction.dot(ray.direction);

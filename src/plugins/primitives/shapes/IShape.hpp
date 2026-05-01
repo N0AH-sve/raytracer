@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "raytrace/HitRecord.hpp"
 #include "IObject.hpp"
 #include "math/Ray.hpp"
 
@@ -15,11 +16,6 @@ namespace Raytracer::plugin {
     public:
         virtual ~IShape() = default;
 
-        virtual double hit(const math::Ray3d &ray) const = 0;
-
-        virtual math::Ray3d getNormal(math::Ray3d &ray) const = 0;
-
-    protected:
-    private:
+        virtual bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const = 0;
     };
 } // namespace Raytracer::plugin

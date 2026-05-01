@@ -48,9 +48,8 @@ namespace Raytracer {
                 }
             }
         }
-        if (!origin || !screen) {
+        if (!origin || !screen)
             throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
-        }
 
         _camera = std::make_unique<Camera>(*origin, *screen);
     }
@@ -64,14 +63,24 @@ namespace Raytracer {
         }
     }
 
+    Camera::ObjectList Core::getSceneObjects() const {
+        Camera::ObjectList objects;
+        auto it = _plugins->pluginInfos().find("primitives");
+        if (it != _plugins->pluginInfos().end()) {
+            for (const auto &uptr : it->second.objects)
+                objects.push_back(uptr.get());
+        }
+        return objects;
+    }
+
     int Core::run() {
         try {
-            if (!handleArgs()) {
+            if (!handleArgs())
                 return 0;
-            }
             _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
             setupCamera();
+            _camera->render(getSceneObjects());
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;

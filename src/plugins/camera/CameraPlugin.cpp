@@ -15,12 +15,10 @@ namespace Raytracer::plugin {
     std::vector<std::unique_ptr<Raytracer::IObject>> CameraPlugin::create(data::LibData &_libData) {
         std::vector<std::unique_ptr<Raytracer::IObject>> cameras;
         for (const auto &data : _libData.data().parameters) {
-            for (const auto &param : data.parameters) {
-                if (param.name == "screen")
-                    cameras.push_back(std::make_unique<Screen>(data));
-                if (param.name == "origin")
-                    cameras.push_back(std::make_unique<OriginPOV>(data));
-            }
+            if (data.name == "screen")
+                cameras.push_back(std::make_unique<Screen>(data));
+            else if (data.name == "origin")
+                cameras.push_back(std::make_unique<OriginPOV>(data));
         }
         return cameras;
     }

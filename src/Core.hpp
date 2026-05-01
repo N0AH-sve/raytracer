@@ -29,6 +29,7 @@ namespace Raytracer {
         bool handleArgs();
         void getLibDataFromPlugins();
         void setupCamera();
+        Camera::ObjectList getSceneObjects() const;
 
         std::string _arg;
         std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;

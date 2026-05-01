@@ -6,6 +6,11 @@
 */
 
 #include "Camera.hpp"
+#include "plugins/primitives/SceneObject.hpp"
+#include "raytrace/HitRecord.hpp"
+#include <cmath>
+#include <limits>
+#include <numbers>
 
 namespace Raytracer {
     Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen) : _origin(origin), _screen(screen) {}
@@ -31,8 +36,44 @@ namespace Raytracer {
     }
 
     Color Camera::rayAt(int x, int y, const ObjectList &objects) const {
+        auto [width, height] = resolution();
+        double aspect = static_cast<double>(width) / static_cast<double>(height);
+        double tanHalfFov = std::tan(fov() * std::numbers::pi_v<double> / 360.0);
 
-        return Color{255, 0, 0};
+        auto camPos = origin().pos();
+        auto screenPos = screen().pos();
+
+        // Build camera basis from eye → screen direction
+        auto w = (camPos - screenPos).normalized();               // backward (eye → away)
+        auto worldUp = math::makeVec<double, 3>({0.0, 0.0, 1.0});
+        auto u = worldUp.cross(w).normalized();                   // right
+        auto v = w.cross(u);                                      // camera up
+
+        double s = (2.0 * (x + 0.5) / width - 1.0) * aspect * tanHalfFov;
+        double t = (1.0 - 2.0 * (y + 0.5) / height) * tanHalfFov;
+
+        auto orig = math::makePoint<double, 3>({camPos.data[0][0], camPos.data[1][0], camPos.data[2][0]});
+        auto dir = ((-w) + u * s + v * t).normalized();
+        math::Ray3d ray(orig, dir);
+
+        HitRecord rec;
+        double closest = std::numeric_limits<double>::infinity();
+        bool hitAnything = false;
+
+        for (auto *obj : objects) {
+            auto *sceneObj = dynamic_cast<plugin::SceneObject *>(obj);
+            if (!sceneObj || !sceneObj->shape())
+                continue;
+            HitRecord tempRec;
+            if (sceneObj->shape()->hit(ray, 0.001, closest, tempRec)) {
+                hitAnything = true;
+                closest = tempRec.t;
+                rec = tempRec;
+            }
+        }
+        if (hitAnything)
+            return Color{255, 255, 255};
+        return Color{0, 0, 0};
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects) const {

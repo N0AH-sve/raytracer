@@ -20,7 +20,7 @@
 namespace Raytracer {
     class Camera {
     public:
-        using ObjectList = std::vector<std::shared_ptr<IObject>>;
+        using ObjectList = std::vector<IObject *>;
         Camera(plugin::OriginPOV &, plugin::Screen &);
         ~Camera() = default;
 
