@@ -36,7 +36,7 @@ namespace Raytracer {
 
     protected:
     private:
-        Color _color = {0, 0, 0};
+        Color _color = {255, 255, 255, 255};
         math::Matrix<double, 3, 1> _pos{{{{0.0}, {0.0}, {0.0}}}};
         math::Matrix<double, 3, 1> _dir{{{{0}, {1.0}, {0}}}};
     };
