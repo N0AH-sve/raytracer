@@ -33,29 +33,21 @@ namespace Raytracer {
         return true;
     }
 
-    void Core::getObjectsFromData() {
-        for (auto &[name, pluginObj] : _plugins) {
-            if (pluginObj.plugin) {
-                auto objects = pluginObj.plugin->create(pluginObj.libData);
-                pluginObj.object = std::move(objects);
-            }
-        }
-    }
-
     void Core::setupCamera() {
         plugin::OriginPOV *origin = nullptr;
         plugin::Screen *screen = nullptr;
 
-        for (auto &[name, pluginObj] : _plugins) {
-            for (const auto &obj : pluginObj.object) {
-                if (auto cam = dynamic_cast<plugin::OriginPOV *>(obj.get())) {
-                    origin = cam;
-                } else if (auto scr = dynamic_cast<plugin::Screen *>(obj.get())) {
-                    screen = scr;
+        for (auto &[name, info] : _plugins->pluginInfos()) {
+            if (name == "camera") {
+                for (const auto &obj : info.objects) {
+                    if (auto ptr = dynamic_cast<plugin::OriginPOV *>(obj.get())) {
+                        origin = ptr;
+                    } else if (auto ptr = dynamic_cast<plugin::Screen *>(obj.get())) {
+                        screen = ptr;
+                    }
                 }
             }
         }
-
         if (!origin || !screen) {
             throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
         }
@@ -79,7 +71,6 @@ namespace Raytracer {
             }
             _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
-            getObjectsFromData();
             setupCamera();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;

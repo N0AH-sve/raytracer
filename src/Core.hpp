@@ -26,18 +26,12 @@ namespace Raytracer {
         int run();
 
     private:
-        struct Plugin {
-            std::vector<std::unique_ptr<IObject>> object;
-            std::unique_ptr<plugin::IPlugin> plugin;
-            data::LibData libData;
-        };
-
         bool handleArgs();
         void getLibDataFromPlugins();
         void setupCamera();
+
         std::string _arg;
         std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
-        std::map<std::string, Plugin> _plugins;
         std::unique_ptr<Camera> _camera;
         std::unique_ptr<plugin::Plugins> _plugins;
     };
