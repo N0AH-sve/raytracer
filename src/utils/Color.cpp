@@ -22,14 +22,9 @@ namespace Raytracer {
             if (!checkColor(colorParam)) {
                 continue;
             }
-            if (colorParam.name == "r")
-                setColor_r(static_cast<uint8_t>(std::get<int>(colorParam.value)));
-            else if (colorParam.name == "g")
-                setColor_g(static_cast<uint8_t>(std::get<int>(colorParam.value)));
-            else if (colorParam.name == "b")
-                setColor_b(static_cast<uint8_t>(std::get<int>(colorParam.value)));
-            else if (colorParam.name == "a")
-                setColor_a(static_cast<uint8_t>(std::get<int>(colorParam.value)));
+            auto it = _colorMap.find(colorParam.name);
+            if (it != _colorMap.end())
+                _colorMap[colorParam.name](colorParam);
         }
     }
 } // namespace Raytracer
