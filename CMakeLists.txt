@@ -27,14 +27,11 @@ set(COMMON_SOURCES
     src/exception/Exception.cpp
     src/Camera.cpp
     src/Render.cpp
+    src/plugins/Plugins.cpp
 )
 
 set(PRIMITIVES_CLASS_SOURCES
-    src/plugins/primitives/PrimitivesFactory.cpp
     src/plugins/primitives/PrimitivesPlugin.cpp
-    src/plugins/primitives/shapes/Sphere.cpp
-    src/plugins/primitives/shapes/Cone.cpp
-    src/plugins/primitives/shapes/Cylinder.cpp
 )
 
 set(CAMERA_CLASS_SOURCES
@@ -46,6 +43,8 @@ set(CAMERA_CLASS_SOURCES
 add_library(raytracer_primitives SHARED
     ${PRIMITIVES_CLASS_SOURCES}
     src/AObject.cpp
+    src/plugins/Plugins.cpp
+    src/exception/Exception.cpp
     src/plugins/primitives/PrimitivesEntry.cpp
 )
 
@@ -90,6 +89,48 @@ target_include_directories(raytracer_camera PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../plugins/shapes/")
+
+
+add_library(raytracer_spheres SHARED
+    src/plugins/primitives/shapes/Sphere/Sphere.cpp
+    src/LibData.cpp
+    src/AObject.cpp
+    src/exception/Exception.cpp
+    src/plugins/primitives/shapes/Sphere/SphereEntry.cpp
+)
+
+target_include_directories(raytracer_spheres PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+add_library(raytracer_cones SHARED
+    src/plugins/primitives/shapes/Cone/Cone.cpp
+    src/LibData.cpp
+    src/AObject.cpp
+    src/exception/Exception.cpp
+    src/plugins/primitives/shapes/Cone/ConeEntry.cpp
+)
+
+target_include_directories(raytracer_cones PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+add_library(raytracer_cylinders SHARED
+    src/plugins/primitives/shapes/Cylinder/Cylinder.cpp
+    src/LibData.cpp
+    src/AObject.cpp
+    src/exception/Exception.cpp
+    src/plugins/primitives/shapes/Cylinder/CylinderEntry.cpp
+)
+
+target_include_directories(raytracer_cylinders PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
 add_executable(${NAME}
     src/main.cpp
     ${COMMON_SOURCES}
@@ -124,10 +165,14 @@ add_executable(unit_tests
     tests/primitives/tests_cone.cpp
     tests/primitives/tests_sphere.cpp
     tests/primitives/tests_cylinder.cpp
+    tests/tests_plugins.cpp
     tests/tests_camera.cpp
     ${COMMON_SOURCES}
     ${PRIMITIVES_CLASS_SOURCES}
     ${CAMERA_CLASS_SOURCES}
+    src/plugins/primitives/shapes/Sphere/Sphere.cpp
+    src/plugins/primitives/shapes/Cone/Cone.cpp
+    src/plugins/primitives/shapes/Cylinder/Cylinder.cpp
 )
 
 target_include_directories(unit_tests PRIVATE
@@ -142,10 +187,19 @@ target_link_libraries(unit_tests PRIVATE
 )
 
 if(ENABLE_COVERAGE)
-    target_compile_options(unit_tests PRIVATE --coverage -O0 -g)
-    target_link_options(unit_tests PRIVATE --coverage)
+    foreach(target
+        unit_tests
+        raytracer_primitives
+        raytracer_lights
+        raytracer_camera
+        raytracer_spheres
+        raytracer_cones
+        raytracer_cylinders
+    )
+        target_compile_options(${target} PRIVATE --coverage -O0 -g)
+        target_link_options(${target} PRIVATE --coverage)
+    endforeach()
 endif()
-
 find_program(GCOVR_PATH gcovr)
 
 if(ENABLE_COVERAGE AND GCOVR_PATH)

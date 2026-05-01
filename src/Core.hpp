@@ -13,8 +13,9 @@
 #include "plugins/IPlugin.hpp"
 #include <map>
 #include <memory>
+
+#include "plugins/Plugins.hpp"
 #include <string>
-#include <vector>
 
 namespace Raytracer {
     class Core {
@@ -32,13 +33,12 @@ namespace Raytracer {
         };
 
         bool handleArgs();
-        void openingPlugins();
-        void getObjectsFromData();
         void getLibDataFromPlugins();
         void setupCamera();
         std::string _arg;
         std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
         std::map<std::string, Plugin> _plugins;
         std::unique_ptr<Camera> _camera;
+        std::unique_ptr<plugin::Plugins> _plugins;
     };
 } // namespace Raytracer

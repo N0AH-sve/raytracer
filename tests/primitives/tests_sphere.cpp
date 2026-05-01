@@ -9,7 +9,7 @@
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
-#include "plugins/primitives/shapes/Sphere.hpp"
+#include "plugins/primitives/shapes/Sphere/Sphere.hpp"
 #include <criterion/criterion.h>
 
 Test(sphere, sphere_hit) {
@@ -67,11 +67,10 @@ Test(sphere, sphere_get_normal) {
     Raytracer::math::Ray3d ray(Point, Direction);
 
     Raytracer::math::Ray3d normal = sphere->getNormal(ray);
-    auto expected = Raytracer::math::makeVec<double, 3>({
-        normal.origin.data[0][0] - sphere->pos().data[0][0],
-        normal.origin.data[1][0] - sphere->pos().data[1][0],
-        normal.origin.data[2][0] - sphere->pos().data[2][0]
-    }).normalized();
+    auto expected = Raytracer::math::makeVec<double, 3>({normal.origin.data[0][0] - sphere->pos().data[0][0],
+                                                         normal.origin.data[1][0] - sphere->pos().data[1][0],
+                                                         normal.origin.data[2][0] - sphere->pos().data[2][0]})
+                        .normalized();
 
     cr_assert_float_eq(normal.direction.data[0][0], expected.data[0][0], 0.00001);
     cr_assert_float_eq(normal.direction.data[1][0], expected.data[1][0], 0.00001);

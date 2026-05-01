@@ -1,12 +1,11 @@
- #include <cmath>
+#include <cmath>
 #include <numbers>
 
 #include "CircleSpotLight.hpp"
 
 namespace Raytracer::plugin {
 
-    CircleSpotLight::CircleSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data
-        ) {
+    CircleSpotLight::CircleSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         for (const auto &light : data.parameters) {
             for (const auto &param : light.parameters) {
                 if (param.name == "angle") {

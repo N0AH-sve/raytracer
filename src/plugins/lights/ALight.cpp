@@ -13,6 +13,4 @@ namespace Raytracer::plugin {
         return true;
     }
 
-
-
-}
+} // namespace Raytracer::plugin

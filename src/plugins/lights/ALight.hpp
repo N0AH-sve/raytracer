@@ -8,6 +8,7 @@ namespace Raytracer::plugin {
         ALight(data::LibData::Data<utils::RawValue> &data);
 
         [[nodiscard]] bool castsShadows() const override;
+
     private:
     };
 
