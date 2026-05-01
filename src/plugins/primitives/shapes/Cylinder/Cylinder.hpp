@@ -7,13 +7,13 @@
 
 #pragma once
 #include "LibData.hpp"
-#include "plugins/primitives/IPrimitives.hpp"
-#include "plugins/primitives/shapes/AShapePlugin.hpp"
+#include "plugins/primitives/shapes/AShape.hpp"
 #include "utils/FuncObject.hpp"
+#include "utils/SpaceData.hpp"
 #include <map>
 
 namespace Raytracer::plugin {
-    class Cylinder : public IPrimitives, public AShapePlugin<Cylinder> {
+    class Cylinder : public AShape<Cylinder> {
     public:
         Cylinder(data::LibData::Data<utils::RawValue> &data);
         Cylinder() = default;
@@ -28,9 +28,14 @@ namespace Raytracer::plugin {
     private:
         bool isValidHit(double t, double pos_y, double dir_y) const;
         std::map<std::string, utils::FuncObject> _setters = {
-            {"pos", [this](const data::LibData::Data<utils::RawValue> &data) { setPos(data); }},
-            {"color", [this](const data::LibData::Data<utils::RawValue> &data) { setColor(data); }},
-            {"dir", [this](const data::LibData::Data<utils::RawValue> &data) { setDir(data); }},
+            {"pos",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 setPos(utils::SpaceData::getSpaceData(data));
+             }},
+            {"dir",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 setDir(utils::SpaceData::getSpaceData(data));
+             }},
             {"r", [this](const data::LibData::Data<utils::RawValue> &data) { _radius = std::get<double>(data.value); }},
             {"h",
              [this](const data::LibData::Data<utils::RawValue> &data) { _height = std::get<double>(data.value); }}};

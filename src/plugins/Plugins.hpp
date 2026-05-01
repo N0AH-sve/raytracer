@@ -25,16 +25,18 @@ namespace Raytracer::plugin {
         Plugins(Plugins &&) = delete;
         Plugins &operator=(Plugins &&) = delete;
 
+        struct PluginInfo {
+            std::unique_ptr<DLLoader<plugin::IPlugin>> loader;
+            std::unique_ptr<plugin::IPlugin> plugin;
+            std::vector<std::unique_ptr<IObject>> objects;
+        };
+
+        void createObjectsFromLibDataAs(std::string name, data::LibData libData);
         void createObjectsFromLibData(data::LibData libData);
-        std::vector<std::vector<std::unique_ptr<IObject>>> &objects() { return _objects; }
-        std::vector<std::unique_ptr<plugin::IPlugin>> &plugins() { return _plugins; }
-        std::vector<std::string> names() const { return _names; }
+        std::map<std::string, PluginInfo> &pluginInfos() { return _pluginInfos; }
 
     protected:
     private:
-        std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
-        std::vector<std::string> _names;
-        std::vector<std::unique_ptr<plugin::IPlugin>> _plugins;
-        std::vector<std::vector<std::unique_ptr<IObject>>> _objects;
+        std::map<std::string, PluginInfo> _pluginInfos;
     };
 } // namespace Raytracer::plugin

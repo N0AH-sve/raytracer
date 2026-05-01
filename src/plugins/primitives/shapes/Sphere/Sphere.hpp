@@ -7,13 +7,13 @@
 
 #pragma once
 #include "LibData.hpp"
-#include "plugins/primitives/IPrimitives.hpp"
-#include "plugins/primitives/shapes/AShapePlugin.hpp"
+#include "plugins/primitives/shapes/AShape.hpp"
 #include "utils/FuncObject.hpp"
+#include "utils/SpaceData.hpp"
 #include <map>
 
 namespace Raytracer::plugin {
-    class Sphere : public IPrimitives, public AShapePlugin<Sphere> {
+    class Sphere : public AShape<Sphere> {
     public:
         Sphere(data::LibData::Data<utils::RawValue> &data);
         Sphere() = default;
@@ -26,9 +26,14 @@ namespace Raytracer::plugin {
     protected:
     private:
         std::map<std::string, utils::FuncObject> _setters = {
-            {"pos", [this](const data::LibData::Data<utils::RawValue> &data) { setPos(data); }},
-            {"color", [this](const data::LibData::Data<utils::RawValue> &data) { setColor(data); }},
-            {"dir", [this](const data::LibData::Data<utils::RawValue> &data) { setDir(data); }},
+            {"pos",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 setPos(utils::SpaceData::getSpaceData(data));
+             }},
+            {"dir",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 setDir(utils::SpaceData::getSpaceData(data));
+             }},
             {"r",
              [this](const data::LibData::Data<utils::RawValue> &data) { _radius = std::get<double>(data.value); }}};
         double _radius = 0.0;

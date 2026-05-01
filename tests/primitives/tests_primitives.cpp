@@ -7,6 +7,8 @@
 
 #include "FileParsing.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
+#include "plugins/primitives/SceneObject.hpp"
+#include "plugins/primitives/materials/flat_color/FlatColor.hpp"
 #include "plugins/primitives/shapes/Sphere/Sphere.hpp"
 #include <criterion/criterion.h>
 
@@ -26,7 +28,9 @@ Test(primitives, create_sphere) {
 
     auto primitives = plugin.create(libData.at(1));
     cr_assert(primitives.size() > 0);
-    cr_assert(dynamic_cast<Raytracer::plugin::Sphere *>(primitives.at(0).get()) != nullptr);
+    auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
+    auto sphere = dynamic_cast<Raytracer::plugin::Sphere *>(so->shape());
+    cr_assert(sphere != nullptr);
 }
 
 Test(primitives, sphere_parameters) {
@@ -34,12 +38,14 @@ Test(primitives, sphere_parameters) {
     Raytracer::plugin::PrimitivesPlugin plugin;
 
     auto primitives = plugin.create(libData.at(1));
-    auto sphere = dynamic_cast<Raytracer::plugin::Sphere *>(primitives.at(0).get());
+    auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
+    auto sphere = dynamic_cast<Raytracer::plugin::Sphere *>(so->shape());
+    auto material = dynamic_cast<Raytracer::plugin::FlatColor *>(so->materials().at(0).get());
     cr_assert(sphere != nullptr);
     cr_assert_eq(sphere->pos().data[0][0], 60.0);
     cr_assert_eq(sphere->pos().data[1][0], 5.0);
     cr_assert_eq(sphere->pos().data[2][0], 40.0);
-    cr_assert_eq(sphere->color().r(), 255);
-    cr_assert_eq(sphere->color().g(), 64);
-    cr_assert_eq(sphere->color().b(), 64);
+    cr_assert_eq(material->color().r(), 255);
+    cr_assert_eq(material->color().g(), 64);
+    cr_assert_eq(material->color().b(), 64);
 }

@@ -28,6 +28,7 @@ set(COMMON_SOURCES
     src/Camera.cpp
     src/Render.cpp
     src/plugins/Plugins.cpp
+    src/utils/Color.cpp
 )
 
 set(PRIMITIVES_CLASS_SOURCES
@@ -131,6 +132,20 @@ target_include_directories(raytracer_cylinders PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../plugins/materials/")
+
+add_library(raytracer_flat_color SHARED
+    src/plugins/primitives/materials/flat_color/FlatColor.cpp
+    src/plugins/primitives/materials/flat_color/FlatColorEntry.cpp
+    src/utils/Color.cpp
+)
+
+target_include_directories(raytracer_flat_color PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
+
 add_executable(${NAME}
     src/main.cpp
     ${COMMON_SOURCES}
@@ -173,6 +188,7 @@ add_executable(unit_tests
     src/plugins/primitives/shapes/Sphere/Sphere.cpp
     src/plugins/primitives/shapes/Cone/Cone.cpp
     src/plugins/primitives/shapes/Cylinder/Cylinder.cpp
+    src/plugins/primitives/materials/flat_color/FlatColor.cpp
 )
 
 target_include_directories(unit_tests PRIVATE

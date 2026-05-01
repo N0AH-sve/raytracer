@@ -8,12 +8,13 @@
 #include "FileParsing.hpp"
 #include "plugins/Plugins.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
+#include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/shapes/Cone/Cone.hpp"
 #include <criterion/criterion.h>
 
 Test(plugins, load_plugins) {
     Raytracer::plugin::Plugins plugins("./plugins");
-    cr_assert(plugins.plugins().size() > 0);
+    cr_assert(plugins.pluginInfos().size() > 0);
 }
 
 Test(plugins, create_objects_from_plugins) {
@@ -23,15 +24,17 @@ Test(plugins, create_objects_from_plugins) {
     for (auto &data : libData) {
         plugins.createObjectsFromLibData(data);
     }
-    cr_assert(plugins.objects().size() > 0);
-    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(plugins.objects().at(1).at(0).get()) != nullptr);
+    cr_assert(plugins.pluginInfos().size() > 0);
+    auto so =
+        dynamic_cast<Raytracer::plugin::SceneObject *>(plugins.pluginInfos().at("primitives").objects.at(0).get());
+    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(so->shape()) != nullptr);
 }
 
 Test(plugins, plugin_names) {
     Raytracer::plugin::Plugins plugins("./plugins");
-    auto names = plugins.names();
-    cr_assert(std::find(names.begin(), names.end(), "primitives") != names.end());
-    cr_assert(std::find(names.begin(), names.end(), "lights") != names.end());
+    auto &info = plugins.pluginInfos();
+    cr_assert(info.find("primitives") != info.end());
+    cr_assert(info.find("lights") != info.end());
 }
 
 Test(plugins, primitives_plugin_create) {
@@ -40,5 +43,6 @@ Test(plugins, primitives_plugin_create) {
 
     auto primitives = plugin.create(libData.at(1));
     cr_assert(primitives.size() > 0);
-    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(primitives.at(0).get()) != nullptr);
+    auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
+    cr_assert(dynamic_cast<Raytracer::plugin::Cone *>(so->shape()) != nullptr);
 }
