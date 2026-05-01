@@ -18,10 +18,9 @@ namespace Raytracer::plugin {
         for (auto &param : _libData.data().parameters) {
             for (auto &object : param.parameters) {
                 std::unique_ptr<SceneObject> sceneObject = std::make_unique<SceneObject>();
-                _ShapePlugin.createObjectsFromLibDataAs(param.name, object);
-                if (_ShapePlugin.pluginInfos().find(param.name) == _ShapePlugin.pluginInfos().end() ||
-                    _ShapePlugin.pluginInfos().at(param.name).objects.empty())
+                if (_ShapePlugin.pluginInfos().find(param.name) == _ShapePlugin.pluginInfos().end())
                     continue;
+                _ShapePlugin.createObjectsFromLibDataAs(param.name, object);
                 sceneObject->setShape(std::move(_ShapePlugin.pluginInfos().at(param.name).objects.back()));
                 createMaterialsFromLibData(object, sceneObject);
                 objects.push_back(std::move(sceneObject));
@@ -37,6 +36,8 @@ namespace Raytracer::plugin {
             if (param.name != "material")
                 continue;
             for (auto &matParam : param.parameters) {
+                if (_MaterialPlugin.pluginInfos().find(matParam.name) == _MaterialPlugin.pluginInfos().end())
+                    continue;
                 _MaterialPlugin.createObjectsFromLibData(matParam);
                 sceneObject->addMaterial(std::move(_MaterialPlugin.pluginInfos().at(matParam.name).objects.back()));
             }

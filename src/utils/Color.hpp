@@ -8,6 +8,7 @@
 #pragma once
 #include "LibData.hpp"
 #include <cstdint>
+#include <algorithm>
 
 namespace Raytracer {
     class Color {
