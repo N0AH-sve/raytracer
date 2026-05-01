@@ -18,7 +18,7 @@ namespace Raytracer::plugin {
         FlatColor() = default;
         ~FlatColor() = default;
 
-        Color color() const { return _color; }
+        Color color() const override { return _color; }
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {

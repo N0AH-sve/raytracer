@@ -22,6 +22,7 @@ namespace Raytracer {
     class Camera {
     public:
         using ObjectList = std::vector<IObject *>;
+        using LightList = std::vector<IObject *>;
         Camera(plugin::OriginPOV &, plugin::Screen &);
         ~Camera() = default;
 
@@ -31,14 +32,14 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &) const;
-        [[nodiscard]] const std::vector<Color> compute(const ObjectList &) const;
-        void render(const ObjectList &) const;
+        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &, const LightList &) const;
+        [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
+        void render(const ObjectList &, const LightList &) const;
 
     private:
         [[nodiscard]] math::Ray3d buildRay(int x, int y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
-        [[nodiscard]] Color shade(const std::optional<HitRecord> &hit) const;
+        [[nodiscard]] Color shade(const std::optional<HitRecord> &hit, const LightList &lights) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;

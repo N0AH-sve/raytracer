@@ -7,14 +7,14 @@
 
 #pragma once
 #include "IObject.hpp"
+#include "utils/Color.hpp"
 
 namespace Raytracer::plugin {
     class IMaterial : public IObject {
     public:
         IMaterial() = default;
-        ~IMaterial() = default;
+        virtual ~IMaterial() = default;
 
-    protected:
-    private:
+        virtual Color color() const = 0;
     };
 } // namespace Raytracer::plugin

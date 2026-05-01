@@ -67,6 +67,9 @@ add_library(raytracer_lights SHARED
         src/plugins/lights/LightType/AmbientLight.hpp
         src/plugins/lights/ALight.hpp
         src/plugins/lights/ALight.cpp
+        src/AObject.cpp
+        src/exception/Exception.cpp
+        src/LibData.cpp
 )
 
 target_include_directories(raytracer_primitives PRIVATE

@@ -6,7 +6,9 @@
 */
 
 #include "Camera.hpp"
+#include "plugins/lights/ILight.hpp"
 #include "plugins/primitives/SceneObject.hpp"
+#include "plugins/primitives/materials/IMaterial.hpp"
 #include "raytrace/HitRecord.hpp"
 #include <cmath>
 #include <limits>
@@ -69,36 +71,50 @@ namespace Raytracer {
             if (sceneObj->shape()->hit(ray, 0.001, tMax, tempRec)) {
                 hitAnything = true;
                 tMax = tempRec.t;
+                tempRec.object = sceneObj;
                 closest = tempRec;
             }
         }
         return hitAnything ? std::optional<HitRecord>{closest} : std::nullopt;
     }
 
-    Color Camera::shade(const std::optional<HitRecord> &hit) const {
-        if (hit)
-            return Color{255, 255, 255};
-        return Color{0, 0, 0};
+    Color Camera::shade(const std::optional<HitRecord> &hit, const LightList &lights) const {
+        if (!hit)
+            return Color{0, 0, 0};
+
+        Color matColor{255, 255, 255};
+        const auto &mats = hit->object->materials();
+        if (!mats.empty())
+            matColor = mats.front()->color();
+
+        Color result{0, 0, 0};
+        for (auto *lightObj : lights) {
+            auto *light = dynamic_cast<plugin::ILight *>(lightObj);
+            if (!light)
+                continue;
+            result = result + light->computeLight(hit->point, hit->normal, matColor);
+        }
+        return result;
     }
 
-    Color Camera::rayAt(int x, int y, const ObjectList &objects) const {
-        return shade(intersect(buildRay(x, y), objects));
+    Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights) const {
+        return shade(intersect(buildRay(x, y), objects), lights);
     }
 
-    const std::vector<Color> Camera::compute(const ObjectList &objects) const {
+    const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
         std::vector<Color> pixels;
 
         auto [width, height] = resolution();
         for (std::size_t y = 0; y < height; ++y) {
             for (std::size_t x = 0; x < width; ++x) {
-                pixels.push_back(rayAt(x, y, objects));
+                pixels.push_back(rayAt(x, y, objects, lights));
             }
         }
         return pixels;
     }
 
-    void Camera::render(const ObjectList &objects) const {
-        auto pixels = compute(objects);
+    void Camera::render(const ObjectList &objects, const LightList &lights) const {
+        auto pixels = compute(objects, lights);
         auto [width, height] = resolution();
 
         if (!_renderer.createPPM(pixels, width, height)) {
