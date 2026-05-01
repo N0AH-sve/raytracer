@@ -73,6 +73,16 @@ namespace Raytracer {
         return objects;
     }
 
+    Camera::LightList Core::getLights() const {
+        Camera::LightList lights;
+        auto it = _plugins->pluginInfos().find("lights");
+        if (it != _plugins->pluginInfos().end()) {
+            for (const auto &uptr : it->second.objects)
+                lights.push_back(uptr.get());
+        }
+        return lights;
+    }
+
     int Core::run() {
         try {
             if (!handleArgs())
@@ -80,7 +90,7 @@ namespace Raytracer {
             _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
             setupCamera();
-            _camera->render(getSceneObjects());
+            _camera->render(getSceneObjects(), getLights());
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;
