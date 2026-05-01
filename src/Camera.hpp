@@ -13,8 +13,9 @@
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
+#include "raytrace/HitRecord.hpp"
 #include "utils/Color.hpp"
-#include <memory>
+#include <optional>
 #include <vector>
 
 namespace Raytracer {
@@ -35,6 +36,10 @@ namespace Raytracer {
         void render(const ObjectList &) const;
 
     private:
+        [[nodiscard]] math::Ray3d buildRay(int x, int y) const;
+        [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
+        [[nodiscard]] Color shade(const std::optional<HitRecord> &hit) const;
+
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
         Render _renderer;

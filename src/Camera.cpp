@@ -35,7 +35,7 @@ namespace Raytracer {
         return screen().fov();
     }
 
-    Color Camera::rayAt(int x, int y, const ObjectList &objects) const {
+    math::Ray3d Camera::buildRay(int x, int y) const {
         auto [width, height] = resolution();
         double aspect = static_cast<double>(width) / static_cast<double>(height);
         double tanHalfFov = std::tan(fov() * std::numbers::pi_v<double> / 360.0);
@@ -43,21 +43,22 @@ namespace Raytracer {
         auto camPos = origin().pos();
         auto screenPos = screen().pos();
 
-        // Build camera basis from eye → screen direction
-        auto w = (camPos - screenPos).normalized();               // backward (eye → away)
+        auto w = (camPos - screenPos).normalized();
         auto worldUp = math::makeVec<double, 3>({0.0, 0.0, 1.0});
-        auto u = worldUp.cross(w).normalized();                   // right
-        auto v = w.cross(u);                                      // camera up
+        auto u = worldUp.cross(w).normalized();
+        auto v = w.cross(u);
 
         double s = (2.0 * (x + 0.5) / width - 1.0) * aspect * tanHalfFov;
         double t = (1.0 - 2.0 * (y + 0.5) / height) * tanHalfFov;
 
         auto orig = math::makePoint<double, 3>({camPos.data[0][0], camPos.data[1][0], camPos.data[2][0]});
         auto dir = ((-w) + u * s + v * t).normalized();
-        math::Ray3d ray(orig, dir);
+        return math::Ray3d(orig, dir);
+    }
 
-        HitRecord rec;
-        double closest = std::numeric_limits<double>::infinity();
+    std::optional<HitRecord> Camera::intersect(const math::Ray3d &ray, const ObjectList &objects) const {
+        HitRecord closest;
+        double tMax = std::numeric_limits<double>::infinity();
         bool hitAnything = false;
 
         for (auto *obj : objects) {
@@ -65,15 +66,23 @@ namespace Raytracer {
             if (!sceneObj || !sceneObj->shape())
                 continue;
             HitRecord tempRec;
-            if (sceneObj->shape()->hit(ray, 0.001, closest, tempRec)) {
+            if (sceneObj->shape()->hit(ray, 0.001, tMax, tempRec)) {
                 hitAnything = true;
-                closest = tempRec.t;
-                rec = tempRec;
+                tMax = tempRec.t;
+                closest = tempRec;
             }
         }
-        if (hitAnything)
+        return hitAnything ? std::optional<HitRecord>{closest} : std::nullopt;
+    }
+
+    Color Camera::shade(const std::optional<HitRecord> &hit) const {
+        if (hit)
             return Color{255, 255, 255};
         return Color{0, 0, 0};
+    }
+
+    Color Camera::rayAt(int x, int y, const ObjectList &objects) const {
+        return shade(intersect(buildRay(x, y), objects));
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects) const {
