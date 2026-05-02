@@ -102,8 +102,11 @@ namespace Raytracer {
         return false;
     }
 
-    Color Camera::evalPhong(const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
-                            const ObjectList &objects, const LightList &lights) const {
+    Color Camera::evalPhong(const math::Vec3d &point,
+                            const math::Vec3d &normal,
+                            const Color &matColor,
+                            const ObjectList &objects,
+                            const LightList &lights) const {
         Color result{0, 0, 0};
         for (auto *lightObj : lights) {
             auto *light = dynamic_cast<plugin::ILight *>(lightObj);
@@ -116,7 +119,10 @@ namespace Raytracer {
         return result;
     }
 
-    Color Camera::shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const {
+    Color Camera::shadeClassicRay(const math::Ray3d &ray,
+                                  const ObjectList &objects,
+                                  const LightList &lights,
+                                  int depth) const {
         if (depth == 0)
             return Color{0, 0, 0};
         auto hit = intersect(ray, objects);
@@ -126,9 +132,10 @@ namespace Raytracer {
         if (!mat)
             return Color{0, 0, 0};
 
-        plugin::IMaterial::PhongFunc phong = [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor) {
-            return evalPhong(point, normal, matColor, objects, lights);
-        };
+        plugin::IMaterial::PhongFunc phong =
+            [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor) {
+                return evalPhong(point, normal, matColor, objects, lights);
+            };
         plugin::IMaterial::TraceFunc trace = [&](const math::Ray3d &r) {
             return shadeClassicRay(r, objects, lights, depth - 1);
         };
@@ -168,12 +175,13 @@ namespace Raytracer {
                     double r = 0, g = 0, b = 0;
                     for (int s = 0; s < _samplesPerPixel; ++s) {
                         auto c = rayAt(x, y, objects, lights);
-                        r += c.r(); g += c.g(); b += c.b();
+                        r += c.r();
+                        g += c.g();
+                        b += c.b();
                     }
-                    pixels[y * width + x] = Color{
-                        static_cast<uint8_t>(r / _samplesPerPixel),
-                        static_cast<uint8_t>(g / _samplesPerPixel),
-                        static_cast<uint8_t>(b / _samplesPerPixel)};
+                    pixels[y * width + x] = Color{static_cast<uint8_t>(r / _samplesPerPixel),
+                                                  static_cast<uint8_t>(g / _samplesPerPixel),
+                                                  static_cast<uint8_t>(b / _samplesPerPixel)};
                 } else {
                     pixels[y * width + x] = rayAt(x, y, objects, lights);
                 }

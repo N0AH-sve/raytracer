@@ -47,9 +47,15 @@ namespace Raytracer {
     private:
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
-        [[nodiscard]] bool inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const;
-        [[nodiscard]] Color evalPhong(const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor, const ObjectList &objects, const LightList &lights) const;
-        [[nodiscard]] Color shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const;
+        [[nodiscard]] bool
+        inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const;
+        [[nodiscard]] Color evalPhong(const math::Vec3d &point,
+                                      const math::Vec3d &normal,
+                                      const Color &matColor,
+                                      const ObjectList &objects,
+                                      const LightList &lights) const;
+        [[nodiscard]] Color
+        shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const;
         [[nodiscard]] Color traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;

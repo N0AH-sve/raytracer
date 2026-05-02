@@ -8,9 +8,8 @@
 #pragma once
 #include "AObject.hpp"
 #include "LibData.hpp"
+#include "math/Ray.hpp"
 #include "utils/FuncObject.hpp"
-#include "math/Ray.hpp"
-#include "math/Ray.hpp"
 #include <map>
 
 namespace Raytracer::plugin {

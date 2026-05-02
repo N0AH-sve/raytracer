@@ -18,16 +18,19 @@ namespace Raytracer::plugin {
         ~Metallic() = default;
 
         ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const override;
-        Color shadeClassic(const math::Ray3d &in, const HitRecord &rec, const PhongFunc &phong, const TraceFunc &trace) const override;
+        Color shadeClassic(const math::Ray3d &in,
+                           const HitRecord &rec,
+                           const PhongFunc &phong,
+                           const TraceFunc &trace) const override;
 
     private:
         [[nodiscard]] math::Vec3d reflectDir(const math::Ray3d &in, const HitRecord &rec) const;
 
         std::map<std::string, utils::FuncObject> _setters = {
             {"fuzz", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<double>(data.value))
-                    _fuzz = std::get<double>(data.value);
-            }}};
+                 if (std::holds_alternative<double>(data.value))
+                     _fuzz = std::get<double>(data.value);
+             }}};
         double _fuzz{0.0};
     };
 } // namespace Raytracer::plugin

@@ -65,24 +65,27 @@ namespace Raytracer {
 
     void Core::setupRenderer() {
         const std::map<std::string, utils::FuncObject> setters = {
-            {"mode", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<std::string>(data.value) &&
-                    std::get<std::string>(data.value) == "pathtracer")
-                    _camera->setMode(Camera::RenderMode::PathTrace);
-            }},
-            {"samples", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<int>(data.value))
-                    _camera->setSamplesPerPixel(std::get<int>(data.value));
-            }},
-            {"depth", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<int>(data.value))
-                    _camera->setMaxDepth(std::get<int>(data.value));
-            }},
+            {"mode",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<std::string>(data.value) &&
+                     std::get<std::string>(data.value) == "pathtracer")
+                     _camera->setMode(Camera::RenderMode::PathTrace);
+             }},
+            {"samples",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<int>(data.value))
+                     _camera->setSamplesPerPixel(std::get<int>(data.value));
+             }},
+            {"depth",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<int>(data.value))
+                     _camera->setMaxDepth(std::get<int>(data.value));
+             }},
             {"background", [this](const data::LibData::Data<utils::RawValue> &data) {
-                Color bg;
-                bg.setColor(data);
-                _camera->setBackgroundColor(bg);
-            }}};
+                 Color bg;
+                 bg.setColor(data);
+                 _camera->setBackgroundColor(bg);
+             }}};
 
         for (const auto &libData : _libDataList) {
             if (libData.data().name != "renderer")
