@@ -39,7 +39,8 @@ namespace Raytracer {
     private:
         [[nodiscard]] math::Ray3d buildRay(int x, int y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
-        [[nodiscard]] Color shade(const std::optional<HitRecord> &hit, const LightList &lights) const;
+        [[nodiscard]] bool inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const;
+        [[nodiscard]] Color shade(const std::optional<HitRecord> &hit, const ObjectList &objects, const LightList &lights) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;

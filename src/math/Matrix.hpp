@@ -220,6 +220,17 @@ namespace Raytracer::math {
         return p;
     }
 
+    template <typename T>
+    Matrix<T, 3, 3> makeRotation(T rx, T ry, T rz) {
+        T cx = std::cos(rx), sx = std::sin(rx);
+        T cy = std::cos(ry), sy = std::sin(ry);
+        T cz = std::cos(rz), sz = std::sin(rz);
+        Matrix<T, 3, 3> Rx{{{{{1, 0, 0}}, {{0, cx, -sx}}, {{0, sx, cx}}}}};
+        Matrix<T, 3, 3> Ry{{{{{cy, 0, sy}}, {{0, 1, 0}}, {{-sy, 0, cy}}}}};
+        Matrix<T, 3, 3> Rz{{{{{cz, -sz, 0}}, {{sz, cz, 0}}, {{0, 0, 1}}}}};
+        return Rz * Ry * Rx;
+    }
+
     template <typename T, std::size_t Rows, std::size_t Cols>
     std::ostream &operator<<(std::ostream &os, const Matrix<T, Rows, Cols> &mat) {
         for (std::size_t r = 0; r < Rows; ++r) {

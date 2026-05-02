@@ -50,6 +50,13 @@ namespace Raytracer {
         auto u = worldUp.cross(w).normalized();
         auto v = w.cross(u);
 
+        auto rot = rotation();
+        constexpr double toRad = std::numbers::pi_v<double> / 180.0;
+        auto R = math::makeRotation(rot.data[0][0] * toRad, rot.data[1][0] * toRad, rot.data[2][0] * toRad);
+        u = (R * u).normalized();
+        v = (R * v).normalized();
+        w = (R * w).normalized();
+
         double s = (2.0 * (x + 0.5) / width - 1.0) * aspect * tanHalfFov;
         double t = (1.0 - 2.0 * (y + 0.5) / height) * tanHalfFov;
 
@@ -78,7 +85,24 @@ namespace Raytracer {
         return hitAnything ? std::optional<HitRecord>{closest} : std::nullopt;
     }
 
-    Color Camera::shade(const std::optional<HitRecord> &hit, const LightList &lights) const {
+    bool Camera::inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const {
+        auto dir = lightPos - point;
+        double distToLight = dir.length();
+        auto orig = math::makePoint<double, 3>({point.data[0][0], point.data[1][0], point.data[2][0]});
+        math::Ray3d shadowRay(orig, dir.normalized());
+
+        for (auto *obj : objects) {
+            auto *sceneObj = dynamic_cast<plugin::SceneObject *>(obj);
+            if (!sceneObj || !sceneObj->shape())
+                continue;
+            HitRecord rec;
+            if (sceneObj->shape()->hit(shadowRay, 0.001, distToLight - 0.001, rec))
+                return true;
+        }
+        return false;
+    }
+
+    Color Camera::shade(const std::optional<HitRecord> &hit, const ObjectList &objects, const LightList &lights) const {
         if (!hit)
             return Color{0, 0, 0};
 
@@ -92,13 +116,15 @@ namespace Raytracer {
             auto *light = dynamic_cast<plugin::ILight *>(lightObj);
             if (!light)
                 continue;
+            if (light->castsShadows() && inShadow(hit->point, light->pos(), objects))
+                continue;
             result = result + light->computeLight(hit->point, hit->normal, matColor);
         }
         return result;
     }
 
     Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights) const {
-        return shade(intersect(buildRay(x, y), objects), lights);
+        return shade(intersect(buildRay(x, y), objects), objects, lights);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
