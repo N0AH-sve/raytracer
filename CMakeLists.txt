@@ -148,6 +148,17 @@ target_include_directories(raytracer_flat_color PRIVATE
     ${CMAKE_SOURCE_DIR}/src
 )
 
+add_library(raytracer_metallic SHARED
+    src/plugins/primitives/materials/metallic/Metallic.cpp
+    src/plugins/primitives/materials/metallic/MetallicEntry.cpp
+    src/utils/Color.cpp
+)
+
+target_include_directories(raytracer_metallic PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
+)
+
 
 add_executable(${NAME}
     src/main.cpp
