@@ -21,6 +21,9 @@ namespace Raytracer::plugin {
         ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const override {
             return _inner ? _inner->scatter(in, rec, rng) : ScatterResult{};
         }
+        Color shadeClassic(const math::Ray3d &in, const HitRecord &rec, const PhongFunc &phong, const TraceFunc &trace) const override {
+            return _inner ? _inner->shadeClassic(in, rec, phong, trace) : Color{0, 0, 0};
+        }
 
     protected:
         std::unique_ptr<IMaterial> _inner;

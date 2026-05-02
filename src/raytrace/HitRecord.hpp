@@ -19,5 +19,9 @@ namespace Raytracer {
         math::Vec3d normal{};
         bool frontFace{false};
         plugin::SceneObject *object{nullptr};
+
+        [[nodiscard]] math::Matrix<double, 4, 1> origin() const {
+            return math::makePoint<double, 3>({point.data[0][0], point.data[1][0], point.data[2][0]});
+        }
     };
 } // namespace Raytracer
