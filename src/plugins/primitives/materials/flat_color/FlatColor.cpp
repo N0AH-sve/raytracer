@@ -16,4 +16,12 @@ namespace Raytracer::plugin {
             }
         }
     }
+    ScatterResult FlatColor::scatter(const math::Ray3d &in, const HitRecord &rec) const {
+        auto orig = math::makePoint<double, 3>({rec.point.data[0][0], rec.point.data[1][0], rec.point.data[2][0]});
+        ScatterResult result;
+        result.scattered = math::Ray3d(orig, rec.normal);
+        result.attenuation = _color;
+        result.didScatter = true;
+        return result;
+    }
 } // namespace Raytracer::plugin

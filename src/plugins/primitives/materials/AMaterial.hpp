@@ -6,13 +6,13 @@
 */
 
 #pragma once
-#include "IMaterial.hpp"
+#include "AScatterer.hpp"
 #include "plugins/IPlugin.hpp"
 #include <vector>
 
 namespace Raytracer::plugin {
     template <typename T>
-    class AMaterial : public IPlugin, public IMaterial {
+    class AMaterial : public IPlugin, public AScatterer {
     public:
         AMaterial() = default;
         ~AMaterial() = default;

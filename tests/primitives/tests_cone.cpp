@@ -31,7 +31,7 @@ Test(cone, cone_parameters) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
-    auto material = dynamic_cast<Raytracer::plugin::FlatColor *>(so->materials().at(0).get());
+    auto material = dynamic_cast<const Raytracer::plugin::FlatColor *>(so->material());
     cr_assert(cone != nullptr);
     cr_assert_eq(cone->pos().data[0][0], 60.0);
     cr_assert_eq(cone->pos().data[1][0], 5.0);

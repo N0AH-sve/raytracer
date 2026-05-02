@@ -31,7 +31,7 @@ Test(cylinder, cylinder_parameters) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto material = dynamic_cast<Raytracer::plugin::FlatColor *>(so->materials().at(0).get());
+    auto material = dynamic_cast<const Raytracer::plugin::FlatColor *>(so->material());
     cr_assert(cylinder != nullptr);
     cr_assert_eq(cylinder->pos().data[0][0], 100.0);
     cr_assert_eq(cylinder->pos().data[1][0], 0.0);

@@ -107,9 +107,8 @@ namespace Raytracer {
             return Color{0, 0, 0};
 
         Color matColor{255, 255, 255};
-        const auto &mats = hit->object->materials();
-        if (!mats.empty())
-            matColor = mats.front()->color();
+        if (const auto *mat = hit->object->material())
+            matColor = mat->color();
 
         Color result{0, 0, 0};
         for (auto *lightObj : lights) {
