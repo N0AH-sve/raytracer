@@ -27,11 +27,15 @@ namespace Raytracer::plugin {
         if (scatterDir.length() < 1e-8)
             scatterDir = rec.normal;
 
-        auto orig = math::makePoint<double, 3>({rec.point.data[0][0], rec.point.data[1][0], rec.point.data[2][0]});
         ScatterResult result;
-        result.scattered = math::Ray3d(orig, scatterDir.normalized());
+        result.scattered = math::Ray3d(rec.origin(), scatterDir.normalized());
         result.attenuation = _color;
         result.didScatter = true;
         return result;
+    }
+
+    Color FlatColor::shadeClassic(const math::Ray3d &, const HitRecord &rec,
+                                   const IMaterial::PhongFunc &phong, const IMaterial::TraceFunc &) const {
+        return phong(rec.point, rec.normal, _color);
     }
 } // namespace Raytracer::plugin

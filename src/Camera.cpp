@@ -102,24 +102,37 @@ namespace Raytracer {
         return false;
     }
 
-    Color Camera::shade(const std::optional<HitRecord> &hit, const ObjectList &objects, const LightList &lights) const {
-        if (!hit)
-            return Color{0, 0, 0};
-
-        Color matColor{255, 255, 255};
-        if (const auto *mat = hit->object->material())
-            matColor = mat->color();
-
+    Color Camera::evalPhong(const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
+                            const ObjectList &objects, const LightList &lights) const {
         Color result{0, 0, 0};
         for (auto *lightObj : lights) {
             auto *light = dynamic_cast<plugin::ILight *>(lightObj);
             if (!light)
                 continue;
-            if (light->castsShadows() && inShadow(hit->point, light->pos(), objects))
+            if (light->castsShadows() && inShadow(point, light->pos(), objects))
                 continue;
-            result = result + light->computeLight(hit->point, hit->normal, matColor);
+            result = result + light->computeLight(point, normal, matColor);
         }
         return result;
+    }
+
+    Color Camera::shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const {
+        if (depth == 0)
+            return Color{0, 0, 0};
+        auto hit = intersect(ray, objects);
+        if (!hit)
+            return Color{0, 0, 0};
+        const auto *mat = hit->object->material();
+        if (!mat)
+            return Color{0, 0, 0};
+
+        plugin::IMaterial::PhongFunc phong = [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor) {
+            return evalPhong(point, normal, matColor, objects, lights);
+        };
+        plugin::IMaterial::TraceFunc trace = [&](const math::Ray3d &r) {
+            return shadeClassicRay(r, objects, lights, depth - 1);
+        };
+        return mat->shadeClassic(ray, *hit, phong, trace);
     }
 
     Color Camera::traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const {
@@ -142,7 +155,7 @@ namespace Raytracer {
             std::uniform_real_distribution<double> jitter(0.0, 1.0);
             return traceRay(buildRay(x + jitter(_rng), y + jitter(_rng)), objects, _maxDepth);
         }
-        return shade(intersect(buildRay(x + 0.5, y + 0.5), objects), objects, lights);
+        return shadeClassicRay(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
