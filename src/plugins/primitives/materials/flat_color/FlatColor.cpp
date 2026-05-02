@@ -16,10 +16,20 @@ namespace Raytracer::plugin {
             }
         }
     }
-    ScatterResult FlatColor::scatter(const math::Ray3d &in, const HitRecord &rec) const {
+    ScatterResult FlatColor::scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const {
+        std::uniform_real_distribution<double> dist(-1.0, 1.0);
+        math::Vec3d rand;
+        do {
+            rand = math::makeVec<double, 3>({dist(rng), dist(rng), dist(rng)});
+        } while (rand.lengthSquared() >= 1.0);
+
+        auto scatterDir = rec.normal + rand.normalized();
+        if (scatterDir.length() < 1e-8)
+            scatterDir = rec.normal;
+
         auto orig = math::makePoint<double, 3>({rec.point.data[0][0], rec.point.data[1][0], rec.point.data[2][0]});
         ScatterResult result;
-        result.scattered = math::Ray3d(orig, rec.normal);
+        result.scattered = math::Ray3d(orig, scatterDir.normalized());
         result.attenuation = _color;
         result.didScatter = true;
         return result;

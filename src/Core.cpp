@@ -8,6 +8,7 @@
 #include "Core.hpp"
 #include "FileParsing.hpp"
 #include "exception/InvalidArgument.hpp"
+#include "utils/FuncObject.hpp"
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -56,10 +57,42 @@ namespace Raytracer {
 
     void Core::getLibDataFromPlugins() {
         auto fileParser = data::FileParsing(_arg);
-        auto libDataList = fileParser.parseFile();
-
-        for (auto &libData : libDataList) {
+        _libDataList = fileParser.parseFile();
+        for (auto &libData : _libDataList) {
             _plugins->createObjectsFromLibData(libData);
+        }
+    }
+
+    void Core::setupRenderer() {
+        const std::map<std::string, utils::FuncObject> setters = {
+            {"mode", [this](const data::LibData::Data<utils::RawValue> &data) {
+                if (std::holds_alternative<std::string>(data.value) &&
+                    std::get<std::string>(data.value) == "pathtracer")
+                    _camera->setMode(Camera::RenderMode::PathTrace);
+            }},
+            {"samples", [this](const data::LibData::Data<utils::RawValue> &data) {
+                if (std::holds_alternative<int>(data.value))
+                    _camera->setSamplesPerPixel(std::get<int>(data.value));
+            }},
+            {"depth", [this](const data::LibData::Data<utils::RawValue> &data) {
+                if (std::holds_alternative<int>(data.value))
+                    _camera->setMaxDepth(std::get<int>(data.value));
+            }},
+            {"background", [this](const data::LibData::Data<utils::RawValue> &data) {
+                Color bg;
+                bg.setColor(data);
+                _camera->setBackgroundColor(bg);
+            }}};
+
+        for (const auto &libData : _libDataList) {
+            if (libData.data().name != "renderer")
+                continue;
+            for (const auto &param : libData.data().parameters) {
+                auto it = setters.find(param.name);
+                if (it != setters.end())
+                    it->second(param);
+            }
+            return;
         }
     }
 
@@ -90,6 +123,7 @@ namespace Raytracer {
             _plugins = std::make_unique<plugin::Plugins>("./plugins");
             getLibDataFromPlugins();
             setupCamera();
+            setupRenderer();
             _camera->render(getSceneObjects(), getLights());
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;

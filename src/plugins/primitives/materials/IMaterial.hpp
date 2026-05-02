@@ -10,6 +10,7 @@
 #include "raytrace/HitRecord.hpp"
 #include "raytrace/ScatterResult.hpp"
 #include "utils/Color.hpp"
+#include <random>
 
 namespace Raytracer::plugin {
     class IMaterial : public IObject {
@@ -18,7 +19,7 @@ namespace Raytracer::plugin {
         virtual ~IMaterial() = default;
 
         virtual Color color() const = 0;
-        virtual ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec) const { return ScatterResult{}; }
+        virtual ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const { return ScatterResult{}; }
         virtual Color emitted() const { return Color{0, 0, 0}; }
     };
 } // namespace Raytracer::plugin

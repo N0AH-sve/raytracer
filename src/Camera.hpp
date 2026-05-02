@@ -16,11 +16,14 @@
 #include "raytrace/HitRecord.hpp"
 #include "utils/Color.hpp"
 #include <optional>
+#include <random>
 #include <vector>
 
 namespace Raytracer {
     class Camera {
     public:
+        enum class RenderMode { Classic, PathTrace };
+
         using ObjectList = std::vector<IObject *>;
         using LightList = std::vector<IObject *>;
         Camera(plugin::OriginPOV &, plugin::Screen &);
@@ -36,14 +39,25 @@ namespace Raytracer {
         [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
         void render(const ObjectList &, const LightList &) const;
 
+        void setMode(RenderMode mode) { _mode = mode; }
+        void setSamplesPerPixel(int n) { _samplesPerPixel = n; }
+        void setMaxDepth(int d) { _maxDepth = d; }
+        void setBackgroundColor(Color c) { _backgroundColor = c; }
+
     private:
-        [[nodiscard]] math::Ray3d buildRay(int x, int y) const;
+        [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
         [[nodiscard]] bool inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const;
         [[nodiscard]] Color shade(const std::optional<HitRecord> &hit, const ObjectList &objects, const LightList &lights) const;
+        [[nodiscard]] Color traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
         Render _renderer;
+        RenderMode _mode{RenderMode::Classic};
+        int _samplesPerPixel{64};
+        int _maxDepth{10};
+        Color _backgroundColor{255, 255, 255};
+        mutable std::mt19937 _rng{std::random_device{}()};
     };
 } // namespace Raytracer

@@ -37,7 +37,7 @@ namespace Raytracer {
         return screen().fov();
     }
 
-    math::Ray3d Camera::buildRay(int x, int y) const {
+    math::Ray3d Camera::buildRay(double x, double y) const {
         auto [width, height] = resolution();
         double aspect = static_cast<double>(width) / static_cast<double>(height);
         double tanHalfFov = std::tan(fov() * std::numbers::pi_v<double> / 360.0);
@@ -57,8 +57,8 @@ namespace Raytracer {
         v = (R * v).normalized();
         w = (R * w).normalized();
 
-        double s = (2.0 * (x + 0.5) / width - 1.0) * aspect * tanHalfFov;
-        double t = (1.0 - 2.0 * (y + 0.5) / height) * tanHalfFov;
+        double s = (2.0 * x / width - 1.0) * aspect * tanHalfFov;
+        double t = (1.0 - 2.0 * y / height) * tanHalfFov;
 
         auto orig = math::makePoint<double, 3>({camPos.data[0][0], camPos.data[1][0], camPos.data[2][0]});
         auto dir = ((-w) + u * s + v * t).normalized();
@@ -122,17 +122,48 @@ namespace Raytracer {
         return result;
     }
 
+    Color Camera::traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const {
+        if (depth == 0)
+            return Color{0, 0, 0};
+        auto hit = intersect(ray, objects);
+        if (!hit)
+            return _backgroundColor;
+        const auto *mat = hit->object->material();
+        if (!mat)
+            return Color{0, 0, 0};
+        auto result = mat->scatter(ray, *hit, _rng);
+        if (!result.didScatter)
+            return result.emitted;
+        return result.emitted + result.attenuation * traceRay(result.scattered, objects, depth - 1);
+    }
+
     Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights) const {
-        return shade(intersect(buildRay(x, y), objects), objects, lights);
+        if (_mode == RenderMode::PathTrace) {
+            std::uniform_real_distribution<double> jitter(0.0, 1.0);
+            return traceRay(buildRay(x + jitter(_rng), y + jitter(_rng)), objects, _maxDepth);
+        }
+        return shade(intersect(buildRay(x + 0.5, y + 0.5), objects), objects, lights);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
-        std::vector<Color> pixels;
-
         auto [width, height] = resolution();
-        for (std::size_t y = 0; y < height; ++y) {
-            for (std::size_t x = 0; x < width; ++x) {
-                pixels.push_back(rayAt(x, y, objects, lights));
+        std::vector<Color> pixels(static_cast<std::size_t>(width * height));
+
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                if (_mode == RenderMode::PathTrace) {
+                    double r = 0, g = 0, b = 0;
+                    for (int s = 0; s < _samplesPerPixel; ++s) {
+                        auto c = rayAt(x, y, objects, lights);
+                        r += c.r(); g += c.g(); b += c.b();
+                    }
+                    pixels[y * width + x] = Color{
+                        static_cast<uint8_t>(r / _samplesPerPixel),
+                        static_cast<uint8_t>(g / _samplesPerPixel),
+                        static_cast<uint8_t>(b / _samplesPerPixel)};
+                } else {
+                    pixels[y * width + x] = rayAt(x, y, objects, lights);
+                }
             }
         }
         return pixels;
