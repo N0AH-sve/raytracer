@@ -11,11 +11,7 @@
 
 namespace Raytracer::plugin {
     Metallic::Metallic(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &param : data.parameters) {
-            auto it = _setters.find(param.name);
-            if (it != _setters.end())
-                it->second(param);
-        }
+        utils::applySetters(data, _setters);
     }
 
     math::Vec3d Metallic::reflectDir(const math::Ray3d &in, const HitRecord &rec) const {

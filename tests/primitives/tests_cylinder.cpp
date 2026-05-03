@@ -12,7 +12,9 @@
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/flat_color/FlatColor.hpp"
 #include "plugins/primitives/shapes/Cylinder/Cylinder.hpp"
+#include "raytrace/HitRecord.hpp"
 #include <criterion/criterion.h>
+#include <limits>
 
 Test(cylinder, create_cylinder) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cylinder.cfg").parseFile();
@@ -53,8 +55,10 @@ Test(cylinder, cylinder_hit) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-    double t = cylinder->hit(ray);
-    cr_assert(t > 0);
+    Raytracer::HitRecord rec;
+    bool hit = cylinder->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    cr_assert(hit);
+    cr_assert(rec.t > 0);
 }
 
 Test(cylinder, cylinder_hit_near_epsilon_limit) {
@@ -67,8 +71,10 @@ Test(cylinder, cylinder_hit_near_epsilon_limit) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.001}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-    double t = cylinder->hit(ray);
-    cr_assert(t > 0);
+    Raytracer::HitRecord rec;
+    bool hit = cylinder->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    cr_assert(hit);
+    cr_assert(rec.t > 0);
 }
 
 Test(cylinder, cylinder_normal) {
@@ -81,8 +87,9 @@ Test(cylinder, cylinder_normal) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-    auto normal = cylinder->getNormal(ray);
-    cr_assert_float_eq(normal.direction.data[0][0], -0.7071067811865475, 0.000001);
-    cr_assert_float_eq(normal.direction.data[1][0], 0.0, 0.000001);
-    cr_assert_float_eq(normal.direction.data[2][0], -0.7071067811865475, 0.000001);
+    Raytracer::HitRecord rec;
+    cylinder->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    cr_assert_float_eq(rec.normal.data[0][0], -0.7071067811865475, 0.000001);
+    cr_assert_float_eq(rec.normal.data[1][0], 0.0, 0.000001);
+    cr_assert_float_eq(rec.normal.data[2][0], -0.7071067811865475, 0.000001);
 }

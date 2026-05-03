@@ -17,13 +17,11 @@ namespace Raytracer::plugin {
         AShape() = default;
         ~AShape() = default;
 
-        std::vector<std::unique_ptr<IObject>> createClass(data::LibData &libData) {
+        std::vector<std::unique_ptr<IObject>> create(data::LibData &libData) override {
             std::vector<std::unique_ptr<IObject>> objects;
-
             objects.push_back(std::make_unique<T>(libData.data()));
             return objects;
         }
-        std::vector<std::unique_ptr<IObject>> create(data::LibData &libData) override { return createClass(libData); }
 
         void setPos(const math::Matrix<double, 3, 1> &pos) { _pos = pos; }
         void setDir(const math::Matrix<double, 3, 1> &dir) { _dir = dir; }

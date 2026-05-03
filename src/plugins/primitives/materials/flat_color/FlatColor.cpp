@@ -9,12 +9,7 @@
 
 namespace Raytracer::plugin {
     FlatColor::FlatColor(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &param : data.parameters) {
-            auto it = _setters.find(param.name);
-            if (it != _setters.end()) {
-                it->second(param);
-            }
-        }
+        utils::applySetters(data, _setters);
     }
     ScatterResult FlatColor::scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const {
         std::uniform_real_distribution<double> dist(-1.0, 1.0);

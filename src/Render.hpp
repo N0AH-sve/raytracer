@@ -9,7 +9,6 @@
 
 #include "exception/FailedRender.hpp"
 #include "utils/Color.hpp"
-#include <SFML/Graphics.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>

@@ -19,18 +19,8 @@ namespace Raytracer {
         }
     }
 
-    bool AObject::checkColor(const data::LibData::Data<utils::RawValue> &data) {
-        int value = std::get<int>(data.value);
-
-        if (value < 0 || value > 255) {
-            return false;
-        }
-        return true;
-    }
-
     void AObject::setColor(const data::LibData::Data<utils::RawValue> &data) {
         for (const auto &colorParam : data.parameters) {
-            checkColor(colorParam);
             if (colorParam.name == "r")
                 _color.setColor_r(static_cast<uint8_t>(std::get<int>(colorParam.value)));
             else if (colorParam.name == "g")

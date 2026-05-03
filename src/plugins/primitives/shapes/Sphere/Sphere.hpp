@@ -20,9 +20,7 @@ namespace Raytracer::plugin {
         ~Sphere() = default;
 
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
-        double hit(const math::Ray3d &ray) const;
         double radius() const { return _radius; }
-        math::Ray3d getNormal(math::Ray3d &ray) const;
 
     protected:
     private:
