@@ -28,19 +28,16 @@ namespace Raytracer::plugin {
     }
 
     SquareSpotLight::SquareSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
-        for (const auto &light : data.parameters) {
-            for (const auto &param : light.parameters) {
-                if (param.name == "angle") {
-                    _light_angle = rawValueToDouble(param.value);
-                }
-                if (param.name == "length") {
-                    setLine(param, _u);
-                }
-                if (param.name == "high") {
-                    setLine(param, _v);
-                }
-            }
-        }
+        _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
+            _light_angle = rawValueToDouble(d.value);
+        }});
+        _setters.insert({"length", [this](const data::LibData::Data<utils::RawValue> &d) {
+            setLine(d, _u);
+        }});
+        _setters.insert({"high", [this](const data::LibData::Data<utils::RawValue> &d) {
+            setLine(d, _v);
+        }});
+        parseParams(data);
     }
 
     Color SquareSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
