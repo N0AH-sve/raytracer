@@ -104,6 +104,15 @@ add_library(raytracer_spheres SHARED
     src/plugins/primitives/shapes/Sphere/SphereEntry.cpp
 )
 
+add_library(raytracer_torus SHARED
+        src/plugins/primitives/shapes/Torus/Torus.cpp
+        src/LibData.cpp
+        src/AObject.cpp
+        src/exception/Exception.cpp
+        src/plugins/primitives/shapes/Torus/Torus.hpp
+        src/plugins/primitives/shapes/Torus/EntrypointTorus.cpp
+)
+
 target_include_directories(raytracer_spheres PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/src
@@ -163,6 +172,8 @@ target_include_directories(raytracer_metallic PRIVATE
 add_executable(${NAME}
     src/main.cpp
     ${COMMON_SOURCES}
+        src/plugins/primitives/shapes/Torus/Torus.cpp
+        src/plugins/primitives/shapes/Torus/Torus.hpp
 )
 
 target_link_libraries(${NAME} PRIVATE
