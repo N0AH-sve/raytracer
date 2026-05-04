@@ -29,7 +29,7 @@ namespace Raytracer::plugin {
         std::map<std::string, utils::FuncObject> _setters = {
             {"fuzz", [this](const data::LibData::Data<utils::RawValue> &data) {
                  if (std::holds_alternative<double>(data.value))
-                     _fuzz = std::get<double>(data.value);
+                     _fuzz = std::clamp(std::get<double>(data.value), 0.0, 1.0);
              }}};
         double _fuzz{0.0};
     };
