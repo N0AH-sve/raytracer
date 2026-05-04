@@ -19,8 +19,6 @@ namespace Raytracer {
         virtual ~AObject() = default;
         [[nodiscard]] Color color() const { return _color; }
         void setColor(const Color &color) { _color = color; }
-        bool checkColor(const data::LibData::Data<utils::RawValue> &data);
-
         [[nodiscard]] math::Matrix<double, 3, 1> pos() const { return _pos; }
         [[nodiscard]] math::Matrix<double, 3, 1> dir() const { return _dir; }
         void setPos_x(double x) { _pos.data[0][0] = x; }

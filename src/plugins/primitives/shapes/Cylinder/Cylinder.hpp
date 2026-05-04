@@ -19,14 +19,11 @@ namespace Raytracer::plugin {
         Cylinder() = default;
         ~Cylinder() = default;
 
-        double hit(const math::Ray3d &ray) const override;
-        math::Ray3d getNormal(math::Ray3d &ray) const override;
+        bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
         double radius() const { return _radius; }
         double height() const { return _height; }
 
-    protected:
     private:
-        bool isValidHit(double t, double pos_y, double dir_y) const;
         std::map<std::string, utils::FuncObject> _setters = {
             {"pos",
              [this](const data::LibData::Data<utils::RawValue> &data) {

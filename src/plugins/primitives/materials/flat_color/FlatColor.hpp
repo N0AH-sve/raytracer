@@ -18,7 +18,12 @@ namespace Raytracer::plugin {
         FlatColor() = default;
         ~FlatColor() = default;
 
-        Color color() const { return _color; }
+        Color color() const override { return _color; }
+        ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec, std::mt19937 &rng) const override;
+        Color shadeClassic(const math::Ray3d &in,
+                           const HitRecord &rec,
+                           const PhongFunc &phong,
+                           const TraceFunc &trace) const override;
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {

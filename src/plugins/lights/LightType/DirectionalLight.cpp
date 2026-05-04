@@ -6,7 +6,10 @@
 
 namespace Raytracer::plugin {
 
-    DirectionalLight::DirectionalLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
+    DirectionalLight::DirectionalLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
+        setDir(data);
+        parseParams(data);
+    }
 
     Color DirectionalLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
                                          const math::Matrix<double, 3, 1> &normal,

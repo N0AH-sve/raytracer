@@ -33,6 +33,7 @@ namespace Raytracer::data {
 
         Data<utils::RawValue> parseData(const libconfig::Setting &setting);
         Data<utils::RawValue> &data() { return _data; }
+        const Data<utils::RawValue> &data() const { return _data; }
         void setData(const Data<utils::RawValue> &data) { _data = data; }
 
     protected:

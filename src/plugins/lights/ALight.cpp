@@ -3,10 +3,17 @@
 namespace Raytracer::plugin {
 
     ALight::ALight(data::LibData::Data<utils::RawValue> &data) {
-        for (const auto &light : data.parameters)
-            for (const auto &param : light.parameters)
-                if (param.name == "intensity")
-                    _light_intensity = std::get<double>(param.value);
+        if (std::holds_alternative<double>(data.value))
+            _light_intensity = std::get<double>(data.value);
+        setPos(data);
+    }
+
+    void ALight::parseParams(const data::LibData::Data<utils::RawValue> &data) {
+        for (const auto &param : data.parameters) {
+            auto it = _setters.find(param.name);
+            if (it != _setters.end())
+                it->second(param);
+        }
     }
 
     bool ALight::castsShadows() const {

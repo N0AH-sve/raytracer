@@ -9,8 +9,10 @@
 #include "IObject.hpp"
 #include "LibData.hpp"
 #include "plugins/primitives/SceneObject.hpp"
+#include "plugins/primitives/materials/ADecorator.hpp"
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace Raytracer::plugin {
     std::vector<std::unique_ptr<IObject>> PrimitivesPlugin::create(data::LibData &_libData) {
@@ -32,6 +34,7 @@ namespace Raytracer::plugin {
 
     void PrimitivesPlugin::createMaterialsFromLibData(data::LibData libData,
                                                       std::unique_ptr<SceneObject> &sceneObject) {
+        std::vector<std::unique_ptr<IMaterial>> mats;
         for (auto &param : libData.data().parameters) {
             if (param.name != "material")
                 continue;
@@ -39,8 +42,20 @@ namespace Raytracer::plugin {
                 if (_MaterialPlugin.pluginInfos().find(matParam.name) == _MaterialPlugin.pluginInfos().end())
                     continue;
                 _MaterialPlugin.createObjectsFromLibData(matParam);
-                sceneObject->addMaterial(std::move(_MaterialPlugin.pluginInfos().at(matParam.name).objects.back()));
+                auto &materialObject = _MaterialPlugin.pluginInfos().at(matParam.name).objects.back();
+                if (dynamic_cast<IMaterial *>(materialObject.get()))
+                    mats.push_back(std::unique_ptr<IMaterial>(static_cast<IMaterial *>(materialObject.release())));
             }
         }
+        if (mats.empty())
+            return;
+        std::unique_ptr<IMaterial> chain = std::move(mats[0]);
+        for (std::size_t i = 1; i < mats.size(); ++i) {
+            if (auto *dec = dynamic_cast<ADecorator *>(mats[i].get())) {
+                dec->setInner(std::move(chain));
+                chain = std::move(mats[i]);
+            }
+        }
+        sceneObject->setMaterial(std::move(chain));
     }
 } // namespace Raytracer::plugin

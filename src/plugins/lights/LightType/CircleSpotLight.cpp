@@ -6,13 +6,11 @@
 namespace Raytracer::plugin {
 
     CircleSpotLight::CircleSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
-        for (const auto &light : data.parameters) {
-            for (const auto &param : light.parameters) {
-                if (param.name == "angle") {
-                    _light_angle = std::get<double>(param.value);
-                }
-            }
-        }
+        _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
+            if (std::holds_alternative<double>(d.value))
+                _light_angle = std::get<double>(d.value);
+        }});
+        parseParams(data);
     }
 
     Color CircleSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,

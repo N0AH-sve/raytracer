@@ -12,7 +12,9 @@
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/flat_color/FlatColor.hpp"
 #include "plugins/primitives/shapes/Cone/Cone.hpp"
+#include "raytrace/HitRecord.hpp"
 #include <criterion/criterion.h>
+#include <limits>
 
 Test(cone, create_cone) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
@@ -31,7 +33,7 @@ Test(cone, cone_parameters) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
-    auto material = dynamic_cast<Raytracer::plugin::FlatColor *>(so->materials().at(0).get());
+    auto material = dynamic_cast<const Raytracer::plugin::FlatColor *>(so->material());
     cr_assert(cone != nullptr);
     cr_assert_eq(cone->pos().data[0][0], 60.0);
     cr_assert_eq(cone->pos().data[1][0], 5.0);
@@ -53,8 +55,10 @@ Test(cone, cone_hit) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-    double t = cone->hit(ray);
-    cr_assert(t > 0);
+    Raytracer::HitRecord rec;
+    bool hit = cone->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    cr_assert(hit);
+    cr_assert(rec.t > 0);
 }
 
 Test(cone, cone_hit_near_epsilon_limit) {
@@ -68,10 +72,10 @@ Test(cone, cone_hit_near_epsilon_limit) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{9000.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-
-    double t = cone->hit(ray);
-
-    cr_assert(t > 0.001);
+    Raytracer::HitRecord rec;
+    bool hit = cone->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    cr_assert(hit);
+    cr_assert(rec.t > 0.001);
 }
 
 Test(cone, cone_get_normal) {
@@ -84,8 +88,11 @@ Test(cone, cone_get_normal) {
     auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
-    auto normal = cone->getNormal(ray);
-    cr_assert_float_eq(normal.direction.data[0][0], 0.894427190999916, 0.000001);
-    cr_assert_float_eq(normal.direction.data[1][0], 0.447213595999916, 0.000001);
-    cr_assert_float_eq(normal.direction.data[2][0], 0.0, 0.000001);
+    Raytracer::HitRecord rec;
+    cone->hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
+    // Recover outward normal regardless of which side the ray hit from
+    auto outward = rec.frontFace ? rec.normal : -rec.normal;
+    cr_assert_float_eq(outward.data[0][0], 0.894427190999916, 0.000001);
+    cr_assert_float_eq(outward.data[1][0], 0.447213595999916, 0.000001);
+    cr_assert_float_eq(outward.data[2][0], 0.0, 0.000001);
 }
