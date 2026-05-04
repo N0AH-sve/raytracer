@@ -40,6 +40,8 @@ namespace Raytracer::plugin {
                  case 'Z':
                      _axis = Axis::Z;
                      break;
+                 default:
+                     break;
                  }
              }},
             {"position",
