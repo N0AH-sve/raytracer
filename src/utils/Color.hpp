@@ -56,6 +56,8 @@ namespace Raytracer {
         }
 
         Color operator/(int n) const {
+            if (n == 0)
+                return Color{0, 0, 0, 255};
             return Color(static_cast<uint8_t>(std::clamp(static_cast<int>(_r) / n, 0, 255)),
                          static_cast<uint8_t>(std::clamp(static_cast<int>(_g) / n, 0, 255)),
                          static_cast<uint8_t>(std::clamp(static_cast<int>(_b) / n, 0, 255)));
