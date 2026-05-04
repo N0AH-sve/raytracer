@@ -45,6 +45,16 @@ namespace Raytracer {
         void setBackgroundColor(Color c) { _backgroundColor = c; }
 
     private:
+        struct CameraFrame {
+            math::Vec3d u, v, w;
+            math::Matrix<double, 4, 1> origin;
+            double tanHalfFov{0.0};
+            double aspect{1.0};
+            int width{0};
+            int height{0};
+        };
+
+        void prepareFrame() const;
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
         [[nodiscard]] bool
@@ -66,5 +76,6 @@ namespace Raytracer {
         int _maxDepth{10};
         Color _backgroundColor{255, 255, 255};
         mutable std::mt19937 _rng{std::random_device{}()};
+        mutable CameraFrame _frame;
     };
 } // namespace Raytracer

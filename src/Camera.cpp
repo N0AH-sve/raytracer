@@ -37,32 +37,36 @@ namespace Raytracer {
         return screen().fov();
     }
 
-    math::Ray3d Camera::buildRay(double x, double y) const {
+    void Camera::prepareFrame() const {
         auto [width, height] = resolution();
-        double aspect = static_cast<double>(width) / static_cast<double>(height);
-        double tanHalfFov = std::tan(fov() * std::numbers::pi_v<double> / 360.0);
+        _frame.width = width;
+        _frame.height = height;
+        _frame.aspect = static_cast<double>(width) / static_cast<double>(height);
+        _frame.tanHalfFov = std::tan(fov() * std::numbers::pi_v<double> / 360.0);
 
         auto camPos = origin().pos();
         auto screenPos = screen().pos();
 
-        auto w = (camPos - screenPos).normalized();
+        _frame.w = (camPos - screenPos).normalized();
         auto worldUp = math::makeVec<double, 3>({0.0, 0.0, 1.0});
-        auto u = worldUp.cross(w).normalized();
-        auto v = w.cross(u);
+        _frame.u = worldUp.cross(_frame.w).normalized();
+        _frame.v = _frame.w.cross(_frame.u);
 
         auto rot = rotation();
         constexpr double toRad = std::numbers::pi_v<double> / 180.0;
         auto R = math::makeRotation(rot.data[0][0] * toRad, rot.data[1][0] * toRad, rot.data[2][0] * toRad);
-        u = (R * u).normalized();
-        v = (R * v).normalized();
-        w = (R * w).normalized();
+        _frame.u = (R * _frame.u).normalized();
+        _frame.v = (R * _frame.v).normalized();
+        _frame.w = (R * _frame.w).normalized();
 
-        double s = (2.0 * x / width - 1.0) * aspect * tanHalfFov;
-        double t = (1.0 - 2.0 * y / height) * tanHalfFov;
+        _frame.origin = math::makePoint<double, 3>({camPos.data[0][0], camPos.data[1][0], camPos.data[2][0]});
+    }
 
-        auto orig = math::makePoint<double, 3>({camPos.data[0][0], camPos.data[1][0], camPos.data[2][0]});
-        auto dir = ((-w) + u * s + v * t).normalized();
-        return math::Ray3d(orig, dir);
+    math::Ray3d Camera::buildRay(double x, double y) const {
+        double s = (2.0 * x / _frame.width - 1.0) * _frame.aspect * _frame.tanHalfFov;
+        double t = (1.0 - 2.0 * y / _frame.height) * _frame.tanHalfFov;
+        auto dir = ((-_frame.w) + _frame.u * s + _frame.v * t).normalized();
+        return math::Ray3d(_frame.origin, dir);
     }
 
     std::optional<HitRecord> Camera::intersect(const math::Ray3d &ray, const ObjectList &objects) const {
@@ -166,6 +170,7 @@ namespace Raytracer {
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
+        prepareFrame();
         auto [width, height] = resolution();
         std::vector<Color> pixels(static_cast<std::size_t>(width * height));
 
