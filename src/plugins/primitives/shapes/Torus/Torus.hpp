@@ -16,9 +16,9 @@ namespace Raytracer::plugin {
         [[nodiscard]] double cylinderRadius() const { return _cylinderRadius; }
 
     private:
-        std::vector<double> solveQuadratic(double a, double b, double c) const;
-        std::vector<double> solveCubic(double a, double b, double c, double d) const;
-        std::vector<double> solveQuartic(double a, double b, double c, double d, double e) const;
+        [[nodiscard]] std::vector<double> solveQuadratic(double a, double b, double c) const;
+        [[nodiscard]] std::vector<double> solveCubic(double a, double b, double c, double d) const;
+        [[nodiscard]] std::vector<double> solveQuartic(double a, double b, double c, double d, double e) const;
 
         double _radius{0.0};
         double _cylinderRadius{0.0};

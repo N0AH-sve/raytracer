@@ -62,7 +62,7 @@ namespace Raytracer::plugin {
         double p = B - (3.0 * A * A) / 8.0;
         double q = (A * A * A) / 8.0 - (A * B) / 2.0 + C;
         double r = (-3.0 * A * A * A * A) / 256.0 + (A * A * B) / 16.0 - (A * C) / 4.0 + D;
-        std::vector<double> cubicRoots = solveCubic(1.0, 2.0 * p, p * p - 4.0 * r, -q * q);
+        const std::vector<double> cubicRoots = solveCubic(1.0, 2.0 * p, p * p - 4.0 * r, -q * q);
 
         if (cubicRoots.empty())
             return {};
