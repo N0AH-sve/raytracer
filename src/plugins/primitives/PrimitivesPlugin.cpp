@@ -45,9 +45,6 @@ namespace Raytracer::plugin {
                 auto &materialObject = _MaterialPlugin.pluginInfos().at(matParam.name).objects.back();
                 if (dynamic_cast<IMaterial *>(materialObject.get()))
                     mats.push_back(std::unique_ptr<IMaterial>(static_cast<IMaterial *>(materialObject.release())));
-                /*auto *raw = _MaterialPlugin.pluginInfos().at(matParam.name).objects.back().release();
-                if (auto *mat = dynamic_cast<IMaterial *>(raw))
-                    mats.push_back(std::unique_ptr<IMaterial>(mat));*/
             }
         }
         if (mats.empty())
