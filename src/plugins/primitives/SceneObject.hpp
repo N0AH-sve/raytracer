@@ -19,7 +19,11 @@ namespace Raytracer::plugin {
 
         void setMaterial(std::unique_ptr<IMaterial> material) { _material = std::move(material); }
         void setShape(std::unique_ptr<IObject> shape) {
-            _shape = std::unique_ptr<IShape>(dynamic_cast<IShape *>(shape.release()));
+            if (auto *s = dynamic_cast<IShape *>(shape.get())) {
+                shape.release();
+                _shape.reset(s);
+            } else
+                _shape.reset();
         }
         const IMaterial *material() const { return _material.get(); }
         IShape *shape() { return _shape.get(); }
