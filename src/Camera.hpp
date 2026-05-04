@@ -40,7 +40,11 @@ namespace Raytracer {
         void render(const ObjectList &, const LightList &) const;
 
         void setMode(RenderMode mode) { _mode = mode; }
-        void setSamplesPerPixel(int n) { _samplesPerPixel = n; }
+        void setSamplesPerPixel(int n) {
+            if (n <= 0)
+                throw std::invalid_argument("Samples per pixel must be positive");
+            _samplesPerPixel = n;
+        }
         void setMaxDepth(int d) { _maxDepth = d; }
         void setBackgroundColor(Color c) { _backgroundColor = c; }
 
