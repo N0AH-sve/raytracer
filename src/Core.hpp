@@ -34,7 +34,6 @@ namespace Raytracer {
         Camera::LightList getLights() const;
 
         std::string _arg;
-        std::vector<std::unique_ptr<DLLoader<plugin::IPlugin>>> _loaders;
         std::unique_ptr<Camera> _camera;
         std::unique_ptr<plugin::Plugins> _plugins;
         std::vector<data::LibData> _libDataList;
