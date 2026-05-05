@@ -75,7 +75,6 @@ namespace Raytracer::plugin {
             results.insert(results.end(), q1.begin(), q1.end());
             results.insert(results.end(), q2.begin(), q2.end());
         } else {
-            auto q1 = solveQuadratic(1.0, sqrt2yp, y + (p + 2.0 * y - q / sqrt2yp) / (2.0 * sqrt2yp)); // Attention ici q est inversé selon la convention
             auto res1 = solveQuadratic(1.0, sqrt2yp, y - q / (2.0 * sqrt2yp));
             auto res2 = solveQuadratic(1.0, -sqrt2yp, y + q / (2.0 * sqrt2yp));
             results.insert(results.end(), res1.begin(), res1.end());
@@ -104,9 +103,9 @@ namespace Raytracer::plugin {
         double k = sum_o2 - R2 - r2;
         double a = sum_d2 * sum_d2;
         double b = 4.0 * sum_d2 * sum_od;
-        double c = 2.0 * sum_d2 * k + 4.0 * sum_od * sum_od + 4.0 * R2 * DZ * DZ;
-        double d = 4.0 * k * sum_od + 8.0 * R2 * OZ * DZ;
-        double e = k * k + 4.0 * R2 * OZ * OZ - 4.0 * R2 * r2;
+        double c = 2.0 * sum_d2 * k + 4.0 * sum_od * sum_od + 4.0 * R2 * DY * DY;
+        double d = 4.0 * k * sum_od + 8.0 * R2 * OY * DY;
+        double e = k * k + 4.0 * R2 * OY * OY - 4.0 * R2 * r2;
         std::vector<double> roots = solveQuartic(a, b, c, d, e);
         double nearestT = tMax;
         bool hitAnything = false;
@@ -130,8 +129,8 @@ namespace Raytracer::plugin {
         double paramK = hitX*hitX + hitY*hitY + hitZ*hitZ - (R2 + r2);
         math::Vec3d normalVec;
         normalVec.data[0][0] = 4.0 * hitX * paramK;
-        normalVec.data[1][0] = 4.0 * hitY * paramK;
-        normalVec.data[2][0] = 4.0 * hitZ * (paramK + 2.0 * R2);
+        normalVec.data[1][0] = 4.0 * hitY * (paramK + 2.0 * R2);
+        normalVec.data[2][0] = 4.0 * hitZ * paramK;
         rec.normal = normalVec.normalized();
         rec.frontFace = ray.direction.dot(rec.normal) < 0;
         if (!rec.frontFace) {
