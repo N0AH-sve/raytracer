@@ -59,27 +59,41 @@ namespace Raytracer::plugin {
         double B = c / a;
         double C = d / a;
         double D = e / a;
+        // t^4 + pt^2 + qt + r = 0  (via t = x - A/4)
         double p = B - (3.0 * A * A) / 8.0;
         double q = (A * A * A) / 8.0 - (A * B) / 2.0 + C;
         double r = (-3.0 * A * A * A * A) / 256.0 + (A * A * B) / 16.0 - (A * C) / 4.0 + D;
-        const std::vector<double> cubicRoots = solveCubic(1.0, 2.0 * p, p * p - 4.0 * r, -q * q);
 
-        if (cubicRoots.empty())
-            return {};
-        double y = cubicRoots[0];
         std::vector<double> results;
-        double sqrt2yp = std::sqrt(std::max(0.0, 2.0 * y + p));
-        if (sqrt2yp < 1e-10) {
-            auto q1 = solveQuadratic(1.0, 0, y + std::sqrt(std::max(0.0, y * y - r)));
-            auto q2 = solveQuadratic(1.0, 0, y - std::sqrt(std::max(0.0, y * y - r)));
-            results.insert(results.end(), q1.begin(), q1.end());
-            results.insert(results.end(), q2.begin(), q2.end());
+
+        if (std::abs(q) < 1e-8) {
+            for (double root : solveQuadratic(1.0, p, r)) {
+                if (root >= 0.0) {
+                    double sq = std::sqrt(root);
+                    results.push_back(sq);
+                    results.push_back(-sq);
+                }
+            }
         } else {
-            auto res1 = solveQuadratic(1.0, sqrt2yp, y - q / (2.0 * sqrt2yp));
-            auto res2 = solveQuadratic(1.0, -sqrt2yp, y + q / (2.0 * sqrt2yp));
-            results.insert(results.end(), res1.begin(), res1.end());
-            results.insert(results.end(), res2.begin(), res2.end());
+            // n^3 + 2p*n^2 + (p^2-4r)*n - q^2 = 0
+            // n = m^2 où (t^2 + mt + alpha)(t^2 - mt + beta) = tes deux quadratiques à résoudre
+            auto cubicRoots = solveCubic(1.0, 2.0 * p, p * p - 4.0 * r, -q * q);
+            // Choisit la plus grande racine réelle positive
+            double n = 0.0;
+            for (double root : cubicRoots)
+                if (root > n)
+                    n = root;
+            double m = std::sqrt(n);
+            if (m < 1e-10)
+                return {};
+            double halfSum = (n + p) / 2.0;
+            double halfDiff = q / (2.0 * m);
+            for (double t : solveQuadratic(1.0,  m, halfSum - halfDiff))
+                results.push_back(t);
+            for (double t : solveQuadratic(1.0, -m, halfSum + halfDiff))
+                results.push_back(t);
         }
+
         for (double &root : results) root -= A / 4.0;
         return results;
     }
@@ -131,13 +145,9 @@ namespace Raytracer::plugin {
         normalVec.data[0][0] = 4.0 * hitX * paramK;
         normalVec.data[1][0] = 4.0 * hitY * (paramK + 2.0 * R2);
         normalVec.data[2][0] = 4.0 * hitZ * paramK;
-        rec.normal = normalVec.normalized();
-        rec.frontFace = ray.direction.dot(rec.normal) < 0;
-        if (!rec.frontFace) {
-            rec.normal.data[0][0] = -rec.normal.data[0][0];
-            rec.normal.data[1][0] = -rec.normal.data[1][0];
-            rec.normal.data[2][0] = -rec.normal.data[2][0];
-        }
+        auto outwardNormal = normalVec.normalized();
+        rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
+        rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
         return true;
     }
 
