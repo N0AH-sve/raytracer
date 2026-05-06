@@ -7,9 +7,11 @@
 namespace Raytracer::plugin {
     AmbientLight::AmbientLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
 
-    Color AmbientLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                     const math::Matrix<double, 3, 1> &normal,
-                                     Color colorObj) const {
-        return (colorObj * color() * _light_intensity);
+    Color AmbientLight::ambient(const Color &matColor) const {
+        return matColor * color() * _light_intensity;
+    }
+
+    LightSample AmbientLight::sample(const math::Vec3d &) const {
+        return {math::Vec3d{}, 0.0, 0.0, false};
     }
 } // namespace Raytracer::plugin
