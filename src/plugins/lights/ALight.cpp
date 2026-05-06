@@ -18,6 +18,12 @@ namespace Raytracer::plugin {
         }
     }
 
+    ALight::ToLightVec ALight::toLight(const math::Vec3d &point) const {
+        auto v = pos() - point;
+        double dist = v.length();
+        return {v * (1.0 / dist), dist};
+    }
+
     bool ALight::castsShadows() const {
         return true;
     }

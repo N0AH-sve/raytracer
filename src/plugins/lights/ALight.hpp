@@ -22,6 +22,9 @@ namespace Raytracer::plugin {
         virtual LightSample sample(const math::Vec3d &point) const override = 0;
 
     protected:
+        struct ToLightVec { math::Vec3d direction; double distance; };
+        [[nodiscard]] ToLightVec toLight(const math::Vec3d &point) const;
+
         void parseParams(const data::LibData::Data<utils::RawValue> &data);
 
         std::map<std::string, utils::FuncObject> _setters = {
