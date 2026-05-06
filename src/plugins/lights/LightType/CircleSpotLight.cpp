@@ -14,13 +14,11 @@ namespace Raytracer::plugin {
     }
 
     LightSample CircleSpotLight::sample(const math::Vec3d &point) const {
-        auto toLight = pos() - point;
-        double dist = toLight.length();
-        auto dir_to_light = toLight.normalized();
-        double cone_dot = (-dir_to_light).dot(dir().normalized());
+        auto [toLightDir, dist] = toLight(point);
+        double cone_dot = -toLightDir.dot(dir().normalized()); // angle between (light→point) and spot axis
         if (cone_dot < std::cos(_light_angle * std::numbers::pi / 180.0))
-            return {dir_to_light, dist, 0.0, false};
-        return {dir_to_light, dist, _light_intensity, true};
+            return {toLightDir, dist, 0.0, false};
+        return {toLightDir, dist, _light_intensity, true};
     }
 
 } // namespace Raytracer::plugin
