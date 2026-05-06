@@ -12,6 +12,15 @@ namespace Raytracer::plugin {
 
         [[nodiscard]] bool castsShadows() const override;
 
+        Color diffuse(const math::Vec3d &point, const math::Vec3d &normal,
+                      const Color &matColor) const override final;
+        Color specular(const math::Vec3d &point, const math::Vec3d &normal,
+                       const math::Vec3d &viewDir, double shininess) const override final;
+        Color shade(const LightSample &s, const math::Vec3d &normal, const Color &matColor,
+                    const math::Vec3d &viewDir, double shininess) const override final;
+
+        virtual LightSample sample(const math::Vec3d &point) const override = 0;
+
     protected:
         void parseParams(const data::LibData::Data<utils::RawValue> &data);
 
