@@ -29,10 +29,10 @@ namespace Raytracer::plugin {
         return result;
     }
 
-    Color FlatColor::shadeClassic(const math::Ray3d &,
+    Color FlatColor::shadeClassic(const math::Ray3d &in,
                                   const HitRecord &rec,
                                   const IMaterial::PhongFunc &phong,
                                   const IMaterial::TraceFunc &) const {
-        return phong(rec.point, rec.normal, _color);
+        return phong(rec.point, rec.normal, _color, (-in.direction).normalized(), 0.0);
     }
 } // namespace Raytracer::plugin
