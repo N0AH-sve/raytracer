@@ -14,7 +14,8 @@ namespace Raytracer::plugin {
 
     class ITransformation {
     public:
-        virtual ~ITransformation() = default;
+        ITransformation() = default;
+        virtual ~ITransformation() noexcept = default;
 
         virtual const TransformMatrix &getMatrix() const = 0;
         virtual void setMatrix(const TransformMatrix &matrix) = 0;
