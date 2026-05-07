@@ -5,7 +5,9 @@
 #include "PointLight.hpp"
 
 namespace Raytracer::plugin {
-    PointLight::PointLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
+    PointLight::PointLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
+        parseParams(data);
+    }
 
     LightSample PointLight::sample(const math::Vec3d &point) const {
         auto [dir, dist] = toLight(point);
