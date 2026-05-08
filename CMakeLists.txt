@@ -21,8 +21,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/AObject.cpp
     ${CMAKE_SOURCE_DIR}/src/Core.cpp
-    ${CMAKE_SOURCE_DIR}/src/FileParsing.cpp
-    ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+    ${CMAKE_SOURCE_DIR}/src/parsing/FileParsing.cpp
+    ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
     ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
     ${CMAKE_SOURCE_DIR}/src/Camera.cpp
     ${CMAKE_SOURCE_DIR}/src/Render.cpp
@@ -32,6 +32,8 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/raytrace/ClassicIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/PathIntegrator.cpp
 )
+
+enable_testing()
 
 add_subdirectory(src)
 add_subdirectory(src/plugins)

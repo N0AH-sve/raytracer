@@ -7,7 +7,7 @@
 
 #include "PrimitivesPlugin.hpp"
 #include "IObject.hpp"
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/ADecorator.hpp"
 #include <memory>
@@ -22,9 +22,11 @@ namespace Raytracer::plugin {
                 std::unique_ptr<SceneObject> sceneObject = std::make_unique<SceneObject>();
                 if (_ShapePlugin.pluginInfos().find(param.name) == _ShapePlugin.pluginInfos().end())
                     continue;
-                _ShapePlugin.createObjectsFromLibDataAs(param.name, object);
+                data::LibData objectLibData;
+                objectLibData.setData(object);
+                _ShapePlugin.createObjectsFromLibDataAs(param.name, objectLibData);
                 sceneObject->setShape(std::move(_ShapePlugin.pluginInfos().at(param.name).objects.back()));
-                createMaterialsFromLibData(object, sceneObject);
+                createMaterialsFromLibData(objectLibData, sceneObject);
                 objects.push_back(std::move(sceneObject));
             }
         }
@@ -41,7 +43,9 @@ namespace Raytracer::plugin {
             for (auto &matParam : param.parameters) {
                 if (_MaterialPlugin.pluginInfos().find(matParam.name) == _MaterialPlugin.pluginInfos().end())
                     continue;
-                _MaterialPlugin.createObjectsFromLibData(matParam);
+                data::LibData materialLibData;
+                materialLibData.setData(matParam);
+                _MaterialPlugin.addObjectsFromLibData(materialLibData);
                 auto &materialObject = _MaterialPlugin.pluginInfos().at(matParam.name).objects.back();
                 if (dynamic_cast<IMaterial *>(materialObject.get()))
                     mats.push_back(std::unique_ptr<IMaterial>(static_cast<IMaterial *>(materialObject.release())));

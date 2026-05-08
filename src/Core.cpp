@@ -6,7 +6,6 @@
 */
 
 #include "Core.hpp"
-#include "FileParsing.hpp"
 #include "exception/InvalidArgument.hpp"
 #include "raytrace/ClassicIntegrator.hpp"
 #include "raytrace/PathIntegrator.hpp"
@@ -57,14 +56,6 @@ namespace Raytracer {
             throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
 
         _camera = std::make_unique<Camera>(*origin, *screen);
-    }
-
-    void Core::getLibDataFromPlugins() {
-        auto fileParser = data::FileParsing(_arg);
-        _libDataList = fileParser.parseFile();
-        for (auto &libData : _libDataList) {
-            _plugins->createObjectsFromLibData(libData);
-        }
     }
 
     void Core::setupRenderer() {
@@ -154,8 +145,7 @@ namespace Raytracer {
         try {
             if (!handleArgs())
                 return 0;
-            _plugins = std::make_unique<plugin::Plugins>("./plugins");
-            getLibDataFromPlugins();
+            _plugins = std::make_unique<plugin::Plugins>("./plugins", _arg, _libDataList);
             setupCamera();
             setupRenderer();
             _camera->render(getSceneObjects(), getLights());

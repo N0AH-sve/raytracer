@@ -1,6 +1,6 @@
 add_library(raytracer_planes SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/Plane.cpp
-    ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+    ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
     ${CMAKE_SOURCE_DIR}/src/AObject.cpp
     ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/PlaneEntry.cpp

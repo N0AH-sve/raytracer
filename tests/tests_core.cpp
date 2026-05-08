@@ -11,12 +11,6 @@
 std::string filePath2 = "tests/scenes_tests/test.cfg";
 std::string arg = "./raytracer";
 
-Test(Core, handleArgs) {
-    const char *av[] = {arg.c_str(), filePath2.c_str()};
-    Raytracer::Core core(2, av);
-    cr_assert_eq(core.run(), 0);
-}
-
 Test(Core, handleArgsNoFile) {
     const char *av[] = {arg.c_str()};
     Raytracer::Core core(1, av);

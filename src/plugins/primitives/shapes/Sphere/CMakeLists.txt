@@ -1,6 +1,6 @@
 add_library(raytracer_spheres SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/Sphere.cpp
-    ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+    ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
     ${CMAKE_SOURCE_DIR}/src/AObject.cpp
     ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/SphereEntry.cpp
