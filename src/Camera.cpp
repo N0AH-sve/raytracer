@@ -6,16 +6,14 @@
 */
 
 #include "Camera.hpp"
-#include "plugins/lights/ILight.hpp"
-#include "plugins/primitives/SceneObject.hpp"
-#include "plugins/primitives/materials/IMaterial.hpp"
-#include "raytrace/HitRecord.hpp"
+#include "plugins/camera/OriginPOV.hpp"
+#include "plugins/camera/Screen.hpp"
 #include <cmath>
-#include <limits>
 #include <numbers>
 
 namespace Raytracer {
-    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen) : _origin(origin), _screen(screen) {}
+    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen)
+        : _origin(origin), _screen(screen) {}
 
     const plugin::OriginPOV &Camera::origin() const {
         return _origin.get();
@@ -69,116 +67,14 @@ namespace Raytracer {
         return math::Ray3d(_frame.origin, dir);
     }
 
-    std::optional<HitRecord> Camera::intersect(const math::Ray3d &ray, const ObjectList &objects) const {
-        HitRecord closest;
-        double tMax = std::numeric_limits<double>::infinity();
-        bool hitAnything = false;
-
-        for (auto *obj : objects) {
-            auto *sceneObj = dynamic_cast<plugin::SceneObject *>(obj);
-            if (!sceneObj || !sceneObj->shape())
-                continue;
-            HitRecord tempRec;
-            if (sceneObj->shape()->hit(ray, 0.001, tMax, tempRec)) {
-                hitAnything = true;
-                tMax = tempRec.t;
-                tempRec.object = sceneObj;
-                closest = tempRec;
-            }
-        }
-        return hitAnything ? std::optional<HitRecord>{closest} : std::nullopt;
-    }
-
-    bool Camera::inShadow(const math::Vec3d &point, const math::Vec3d &dir, double distance,
-                          const ObjectList &objects) const {
-        auto orig = math::makePoint<double, 3>({point.data[0][0], point.data[1][0], point.data[2][0]});
-        math::Ray3d shadowRay(orig, dir);
-
-        for (auto *obj : objects) {
-            auto *sceneObj = dynamic_cast<plugin::SceneObject *>(obj);
-            if (!sceneObj || !sceneObj->shape())
-                continue;
-            HitRecord rec;
-            if (sceneObj->shape()->hit(shadowRay, 0.001, distance - 0.001, rec))
-                return true;
-        }
-        return false;
-    }
-
-    Color Camera::evalPhong(const math::Vec3d &point,
-                            const math::Vec3d &normal,
-                            const Color &matColor,
-                            const math::Vec3d &viewDir,
-                            double shininess,
-                            const ObjectList &objects,
-                            const LightList &lights) const {
-        plugin::ILight::ShadowFn shadowFn = [&](const math::Vec3d &dir, double dist) {
-            return inShadow(point, dir, dist, objects);
-        };
-        Color result{0, 0, 0};
-        for (auto *lightObj : lights) {
-            auto *light = dynamic_cast<plugin::ILight *>(lightObj);
-            if (light)
-                result = result + light->evaluate(point, normal, matColor, viewDir, shininess, shadowFn);
-        }
-        return result;
-    }
-
-    Color Camera::shadeClassicRay(const math::Ray3d &ray,
-                                  const ObjectList &objects,
-                                  const LightList &lights,
-                                  int depth) const {
-        if (depth == 0)
-            return Color{0, 0, 0};
-        auto hit = intersect(ray, objects);
-        if (!hit)
-            return Color{0, 0, 0};
-        const auto *mat = hit->object->material();
-        if (!mat)
-            return Color{0, 0, 0};
-
-        plugin::IMaterial::PhongFunc phong =
-            [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
-                const math::Vec3d &viewDir, double shininess) {
-                return evalPhong(point, normal, matColor, viewDir, shininess, objects, lights);
-            };
-        plugin::IMaterial::TraceFunc trace = [&](const math::Ray3d &r) {
-            return shadeClassicRay(r, objects, lights, depth - 1);
-        };
-        return mat->shadeClassic(ray, *hit, phong, trace);
-    }
-
-    Color Camera::traceRay(const math::Ray3d &ray, const ObjectList &objects,
-                           int depth, std::mt19937 &rng) const {
-        if (depth == 0)
-            return Color{0, 0, 0};
-        auto hit = intersect(ray, objects);
-        if (!hit)
-            return _backgroundColor;
-        const auto *mat = hit->object->material();
-        if (!mat)
-            return Color{0, 0, 0};
-        auto result = mat->scatter(ray, *hit, rng);
-        if (!result.didScatter)
-            return result.emitted;
-        return result.emitted + result.attenuation * traceRay(result.scattered, objects, depth - 1, rng);
-    }
-
-    Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights,
-                        std::mt19937 &rng) const {
-        if (_mode == RenderMode::PathTrace) {
+    Color Camera::computePixel(int x, int y, const ObjectList &objects, const LightList &lights,
+                                std::mt19937 &rng) const {
+        if (_samplesPerPixel > 1) {
             std::uniform_real_distribution<double> jitter(0.0, 1.0);
-            return traceRay(buildRay(x + jitter(rng), y + jitter(rng)), objects, _maxDepth, rng);
-        }
-        return shadeClassicRay(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth);
-    }
-
-    Color Camera::computePixel(int x, int y, const ObjectList &objects,
-                               const LightList &lights, std::mt19937 &rng) const {
-        if (_mode == RenderMode::PathTrace) {
             double r = 0, g = 0, b = 0;
             for (int s = 0; s < _samplesPerPixel; ++s) {
-                auto c = rayAt(x, y, objects, lights, rng);
+                auto c = _integrator->integrate(buildRay(x + jitter(rng), y + jitter(rng)),
+                                                objects, lights, _maxDepth, rng);
                 r += c.r();
                 g += c.g();
                 b += c.b();
@@ -187,7 +83,7 @@ namespace Raytracer {
                          static_cast<uint8_t>(g / _samplesPerPixel),
                          static_cast<uint8_t>(b / _samplesPerPixel)};
         }
-        return rayAt(x, y, objects, lights, rng);
+        return _integrator->integrate(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth, rng);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {

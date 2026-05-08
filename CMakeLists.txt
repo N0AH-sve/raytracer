@@ -28,6 +28,9 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/Render.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/Plugins.cpp
     ${CMAKE_SOURCE_DIR}/src/utils/Color.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/AIntegrator.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/ClassicIntegrator.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/PathIntegrator.cpp
 )
 
 add_subdirectory(src)
