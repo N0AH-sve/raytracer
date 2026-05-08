@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "display/SFML.hpp"
 
 namespace Raytracer {
     Core::Core(int ac, const char **av) {
@@ -117,6 +118,7 @@ namespace Raytracer {
             _plugins = std::make_unique<plugin::Plugins>("./plugins", _arg, _libDataList);
             setupCamera();
             setupRenderer();
+            display::SFML(_arg).run();
             _camera->render(getSceneObjects(), getLights());
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;

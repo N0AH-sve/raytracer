@@ -31,6 +31,7 @@ target_link_libraries(unit_tests PRIVATE
     ${CRITERION_LIB}
     config++
     dl
+    ${SFML_LIBRARIES}
 )
 
 if(ENABLE_COVERAGE)
