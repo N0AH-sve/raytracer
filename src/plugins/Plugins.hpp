@@ -35,7 +35,7 @@ namespace Raytracer::plugin {
         };
 
         void createObjectsFromLibDataAs(std::string name, data::LibData libData);
-        void addObjectsFromLibData(data::LibData libData);
+        void addObjectsFromLibData(data::LibData &libData);
         std::map<std::string, PluginInfo> &pluginInfos() { return _pluginInfos; }
 
     protected:
@@ -44,5 +44,6 @@ namespace Raytracer::plugin {
         void getLibDataFromPlugins(std::string name, std::vector<data::LibData> &libDataList);
         std::map<std::string, PluginInfo> _pluginInfos;
         std::filesystem::path _importBaseDirectory{"./scenes"};
+        std::vector<std::filesystem::path> _importedFiles;
     };
 } // namespace Raytracer::plugin

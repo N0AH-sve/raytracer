@@ -51,6 +51,7 @@ namespace Raytracer::data {
     std::vector<LibData> FileParsing::parseFile() {
         const libconfig::Setting &root = _file.getRoot();
 
+        _libData.clear();
         for (int i = 0; i < root.getLength(); ++i) {
             LibData libData;
             libData.setData(libData.parseData(root[i]));

@@ -61,9 +61,7 @@ namespace Raytracer::plugin {
         rec.t = t;
         rec.point = ray.at(t).toVec3();
         auto local = rec.point - pos();
-        auto x = local.data[0][0];
         auto y = local.dot(axis);
-        auto z = local.data[2][0];
         auto localPerp = local - axis * y;
         auto outwardNormal = (localPerp + axis * (k2 * (_height - y))).normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;

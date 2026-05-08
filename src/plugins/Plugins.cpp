@@ -59,7 +59,7 @@ namespace Raytracer::plugin {
         }
     }
 
-    void Plugins::addObjectsFromLibData(data::LibData libData) {
+    void Plugins::addObjectsFromLibData(data::LibData &libData) {
         if (libData.data().name == "import") {
             importLibDataFromFile(libData.data());
             return;
@@ -76,17 +76,12 @@ namespace Raytracer::plugin {
     }
 
     void Plugins::importLibDataFromFile(data::LibData::Data<utils::RawValue> &libData) {
-        std::unique_ptr<data::LibData::Data<utils::RawValue>> files = nullptr;
+        data::LibData::Data<utils::RawValue> files = libData.parameters[0];
 
-        for (const auto &param : libData.parameters) {
-            if (param.name == "files") {
-                files = std::make_unique<data::LibData::Data<utils::RawValue>>(param);
-                break;
-            }
-        }
-        if (!files)
+        if (files.name != "files")
             throw exception::InvalidFile("Invalid import parameter: 'files' array is required");
-        for (const auto &param : files->parameters) {
+
+        for (const auto &param : files.parameters) {
             if (!std::holds_alternative<std::string>(param.value))
                 throw exception::InvalidFile("Invalid import file entry: expected a string path");
             std::filesystem::path filePath = std::get<std::string>(param.value);
@@ -94,11 +89,15 @@ namespace Raytracer::plugin {
                 filePath = _importBaseDirectory / filePath;
             if (!std::filesystem::exists(filePath))
                 throw exception::InvalidFile("Import file does not exist: " + filePath.string());
+            if (std::find(_importedFiles.begin(), _importedFiles.end(), filePath) != _importedFiles.end())
+                throw exception::InvalidFile("Import file already imported: " + filePath.string());
+
             auto fileParser = data::FileParsing(filePath.string());
             auto importedLibDataList = fileParser.parseFile();
             for (auto &importedLibData : importedLibDataList) {
                 addObjectsFromLibData(importedLibData);
             }
+            _importedFiles.push_back(filePath);
         }
     }
 
