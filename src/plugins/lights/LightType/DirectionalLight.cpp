@@ -3,6 +3,7 @@
 //
 
 #include "DirectionalLight.hpp"
+#include <limits>
 
 namespace Raytracer::plugin {
 
@@ -11,14 +12,8 @@ namespace Raytracer::plugin {
         parseParams(data);
     }
 
-    Color DirectionalLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                         const math::Matrix<double, 3, 1> &normal,
-                                         Color colorObj) const {
-        double dot = dir().normalized().dot(normal);
-
-        if (dot > 0)
-            return colorObj * color() * (_light_intensity * dot);
-        return Color(0, 0, 0);
+    LightSample DirectionalLight::sample(const math::Vec3d &) const {
+        return {dir().normalized(), std::numeric_limits<double>::infinity(), _light_intensity, true};
     }
 
 } // namespace Raytracer::plugin

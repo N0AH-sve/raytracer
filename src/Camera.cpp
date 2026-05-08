@@ -89,18 +89,17 @@ namespace Raytracer {
         return hitAnything ? std::optional<HitRecord>{closest} : std::nullopt;
     }
 
-    bool Camera::inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const {
-        auto dir = lightPos - point;
-        double distToLight = dir.length();
+    bool Camera::inShadow(const math::Vec3d &point, const math::Vec3d &dir, double distance,
+                          const ObjectList &objects) const {
         auto orig = math::makePoint<double, 3>({point.data[0][0], point.data[1][0], point.data[2][0]});
-        math::Ray3d shadowRay(orig, dir.normalized());
+        math::Ray3d shadowRay(orig, dir);
 
         for (auto *obj : objects) {
             auto *sceneObj = dynamic_cast<plugin::SceneObject *>(obj);
             if (!sceneObj || !sceneObj->shape())
                 continue;
             HitRecord rec;
-            if (sceneObj->shape()->hit(shadowRay, 0.001, distToLight - 0.001, rec))
+            if (sceneObj->shape()->hit(shadowRay, 0.001, distance - 0.001, rec))
                 return true;
         }
         return false;
@@ -109,16 +108,18 @@ namespace Raytracer {
     Color Camera::evalPhong(const math::Vec3d &point,
                             const math::Vec3d &normal,
                             const Color &matColor,
+                            const math::Vec3d &viewDir,
+                            double shininess,
                             const ObjectList &objects,
                             const LightList &lights) const {
+        plugin::ILight::ShadowFn shadowFn = [&](const math::Vec3d &dir, double dist) {
+            return inShadow(point, dir, dist, objects);
+        };
         Color result{0, 0, 0};
         for (auto *lightObj : lights) {
             auto *light = dynamic_cast<plugin::ILight *>(lightObj);
-            if (!light)
-                continue;
-            if (light->castsShadows() && inShadow(point, light->pos(), objects))
-                continue;
-            result = result + light->computeLight(point, normal, matColor);
+            if (light)
+                result = result + light->evaluate(point, normal, matColor, viewDir, shininess, shadowFn);
         }
         return result;
     }
@@ -137,8 +138,9 @@ namespace Raytracer {
             return Color{0, 0, 0};
 
         plugin::IMaterial::PhongFunc phong =
-            [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor) {
-                return evalPhong(point, normal, matColor, objects, lights);
+            [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
+                const math::Vec3d &viewDir, double shininess) {
+                return evalPhong(point, normal, matColor, viewDir, shininess, objects, lights);
             };
         plugin::IMaterial::TraceFunc trace = [&](const math::Ray3d &r) {
             return shadeClassicRay(r, objects, lights, depth - 1);

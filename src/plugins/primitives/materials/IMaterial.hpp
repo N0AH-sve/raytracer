@@ -17,7 +17,7 @@
 namespace Raytracer::plugin {
     class IMaterial : public IObject {
     public:
-        using PhongFunc = std::function<Color(const math::Vec3d &, const math::Vec3d &, const Color &)>;
+        using PhongFunc = std::function<Color(const math::Vec3d &, const math::Vec3d &, const Color &, const math::Vec3d &, double)>;
         using TraceFunc = std::function<Color(const math::Ray3d &)>;
 
         IMaterial() = default;
