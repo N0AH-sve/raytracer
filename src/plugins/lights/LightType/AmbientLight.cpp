@@ -5,7 +5,9 @@
 #include "AmbientLight.hpp"
 
 namespace Raytracer::plugin {
-    AmbientLight::AmbientLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {}
+    AmbientLight::AmbientLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
+        parseParams(data);
+    }
 
     Color AmbientLight::ambient(const Color &matColor) const {
         return matColor * color() * _light_intensity;

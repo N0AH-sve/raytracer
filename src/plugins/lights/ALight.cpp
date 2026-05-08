@@ -21,6 +21,9 @@ namespace Raytracer::plugin {
     ALight::ToLightVec ALight::toLight(const math::Vec3d &point) const {
         auto v = pos() - point;
         double dist = v.length();
+        constexpr double epsilon = 1e-8;
+        if (dist <= epsilon)
+            return {math::Vec3d(), 0.0};
         return {v * (1.0 / dist), dist};
     }
 
