@@ -43,7 +43,7 @@ namespace Raytracer::plugin {
         void importLibDataFromFile(data::LibData::Data<utils::RawValue> &libData);
         void getLibDataFromPlugins(std::string name, std::vector<data::LibData> &libDataList);
         std::map<std::string, PluginInfo> _pluginInfos;
-        std::filesystem::path _importBaseDirectory{"./scenes"};
+        std::filesystem::path _importBaseDirectory{"."};
         std::vector<std::filesystem::path> _importedFiles;
     };
 } // namespace Raytracer::plugin

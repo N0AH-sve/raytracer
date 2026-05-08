@@ -102,8 +102,10 @@ namespace Raytracer::plugin {
     }
 
     void Plugins::getLibDataFromPlugins(std::string name, std::vector<data::LibData> &libDataList) {
-        auto fileParser = data::FileParsing(name);
+        const std::filesystem::path scenePath(name);
 
+        _importBaseDirectory = scenePath.parent_path().empty() ? "." : scenePath.parent_path();
+        auto fileParser = data::FileParsing(name);
         libDataList = fileParser.parseFile();
         for (auto &libData : libDataList) {
             addObjectsFromLibData(libData);
