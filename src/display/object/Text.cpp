@@ -14,4 +14,8 @@ namespace Raytracer::display {
         _text.setPosition(position);
         _text.setFont(font);
     }
+
+    int Text::getSize(sf::Vector2f windowSize, double size) {
+        return windowSize.x * size / 100;
+    }
 }

@@ -14,11 +14,10 @@ namespace Raytracer::display {
         sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
 
         _window.create(desktop, "Raytracer");
-        _windowSize.first = static_cast<float>(desktop.width);
-        _windowSize.second = static_cast<float>(desktop.height);
+        _context.setWindowSize(static_cast<float>(desktop.width), static_cast<float>(desktop.height));
         if (!_font.loadFromMemory(assets_arial_ttf, assets_arial_ttf_len))
             throw Raytracer::exception::SFMLException("Failed to load font from memory");
-        _menu = std::make_unique<Menu>(_font);
+        _menu = std::make_unique<Menu>(_context);
         if (!_window.isOpen())
             throw Raytracer::exception::SFMLException("Failed to create SFML window");
     }
@@ -37,8 +36,7 @@ namespace Raytracer::display {
         if (_event.type == sf::Event::Closed)
             _window.close();
         if (_event.type == sf::Event::Resized) {
-            _windowSize.first = static_cast<float>(_event.size.width);
-            _windowSize.second = static_cast<float>(_event.size.height);
+            _context.setWindowSize(static_cast<float>(_event.size.width), static_cast<float>(_event.size.height));
         }
         if (_event.type == sf::Event::KeyPressed && _event.key.code == sf::Keyboard::Escape)
             _window.close();

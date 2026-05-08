@@ -18,6 +18,7 @@ namespace Raytracer::display {
             ~Text() = default;
 
             void draw(sf::RenderWindow &window) override { window.draw(_text); };
+            static int getSize(sf::Vector2f windowSize, double size);
         protected:
         private:
             sf::Text _text;

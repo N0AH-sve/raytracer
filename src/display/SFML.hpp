@@ -6,6 +6,7 @@
 */
 
 #pragma once
+#include "display/DisplayContext.hpp"
 #include "display/Menu.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/Graphics/Font.hpp>
@@ -31,7 +32,7 @@ namespace Raytracer::display {
         sf::RenderWindow _window;
         sf::Event _event;
         sf::Font _font;
-        std::pair<float, float> _windowSize;
+        DisplayContext _context{_font};
         std::unique_ptr<Menu> _menu;
         WindowType _currentWindow{MENU};
         std::string _currentScene;

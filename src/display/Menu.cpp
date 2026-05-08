@@ -12,17 +12,17 @@
 namespace Raytracer::display {
 
     void Menu::createTexts() {
-        _objects.push_back(std::make_unique<Text>("Raytracer", sf::Vector2f{100.0f, 50.0f}, 50, _font));
-        _objects.push_back(std::make_unique<Text>("Start", sf::Vector2f{100.0f, 150.0f}, 30, _font));
-        _objects.push_back(std::make_unique<Text>("Settings", sf::Vector2f{100.0f, 200.0f}, 30, _font));
-        _objects.push_back(std::make_unique<Text>("Exit", sf::Vector2f{100.0f, 250.0f}, 30, _font));
+        const auto &[width, height] = _context.windowSize();
+
+        _objects.push_back(std::make_unique<Text>("Raytracer", sf::Vector2f{width * 0.37f, height * 0.02f}, Text::getSize({width, height}, 5), _context.font()));
+        _objects.push_back(std::make_unique<Text>("Start", sf::Vector2f{width * 0.45f, height * 0.80f}, Text::getSize({width, height}, 3), _context.font()));
     }
 
     void Menu::createRectangles() {
         // Placeholder for rectangle creation logic
     }
 
-    Menu::Menu(const sf::Font &font) : _font(font) {
+    Menu::Menu(const DisplayContext &context) : _context(context) {
         createTexts();
         createRectangles();
     }
