@@ -1,6 +1,6 @@
 #pragma once
 #include "../ALight.hpp"
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 #include "utils/RawValue.hpp"
 
 namespace Raytracer::plugin {

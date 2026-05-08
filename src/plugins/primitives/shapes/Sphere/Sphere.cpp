@@ -6,8 +6,8 @@
 */
 
 #include "Sphere.hpp"
-#include "LibData.hpp"
 #include "math/Matrix.hpp"
+#include "parsing/LibData.hpp"
 #include <cmath>
 
 namespace Raytracer::plugin {

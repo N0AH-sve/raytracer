@@ -28,6 +28,8 @@ namespace Raytracer::data {
         };
 
         LibData(Data<utils::RawValue> data) : _data(std::move(data)) {}
+        LibData(const Data<utils::RawValue> &data) : _data(data) {}
+        LibData(Data<utils::RawValue> &data) : _data(std::move(data)) {}
 
         using FuncData = std::function<void(const libconfig::Setting &, Data<utils::RawValue> &)>;
 

@@ -29,14 +29,10 @@ namespace Raytracer::plugin {
 
     SquareSpotLight::SquareSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
-            _light_angle = rawValueToDouble(d.value);
-        }});
-        _setters.insert({"length", [this](const data::LibData::Data<utils::RawValue> &d) {
-            setLine(d, _u);
-        }});
-        _setters.insert({"high", [this](const data::LibData::Data<utils::RawValue> &d) {
-            setLine(d, _v);
-        }});
+                             _light_angle = rawValueToDouble(d.value);
+                         }});
+        _setters.insert({"length", [this](const data::LibData::Data<utils::RawValue> &d) { setLine(d, _u); }});
+        _setters.insert({"high", [this](const data::LibData::Data<utils::RawValue> &d) { setLine(d, _v); }});
         parseParams(data);
     }
 
