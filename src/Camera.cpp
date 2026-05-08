@@ -95,7 +95,10 @@ namespace Raytracer {
 
         std::mt19937 masterRng{std::random_device{}()};
         std::vector<std::thread> threads;
-        threads.reserve(_numThreads);
+        if (_numThreads < height * width)
+            threads.reserve(_numThreads);
+        else
+            threads.reserve(static_cast<std::size_t>(height));
 
         for (unsigned t = 0; t < _numThreads; ++t) {
             threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
