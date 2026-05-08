@@ -148,7 +148,8 @@ namespace Raytracer {
         return mat->shadeClassic(ray, *hit, phong, trace);
     }
 
-    Color Camera::traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const {
+    Color Camera::traceRay(const math::Ray3d &ray, const ObjectList &objects,
+                           int depth, std::mt19937 &rng) const {
         if (depth == 0)
             return Color{0, 0, 0};
         auto hit = intersect(ray, objects);
@@ -157,18 +158,36 @@ namespace Raytracer {
         const auto *mat = hit->object->material();
         if (!mat)
             return Color{0, 0, 0};
-        auto result = mat->scatter(ray, *hit, _rng);
+        auto result = mat->scatter(ray, *hit, rng);
         if (!result.didScatter)
             return result.emitted;
-        return result.emitted + result.attenuation * traceRay(result.scattered, objects, depth - 1);
+        return result.emitted + result.attenuation * traceRay(result.scattered, objects, depth - 1, rng);
     }
 
-    Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights) const {
+    Color Camera::rayAt(int x, int y, const ObjectList &objects, const LightList &lights,
+                        std::mt19937 &rng) const {
         if (_mode == RenderMode::PathTrace) {
             std::uniform_real_distribution<double> jitter(0.0, 1.0);
-            return traceRay(buildRay(x + jitter(_rng), y + jitter(_rng)), objects, _maxDepth);
+            return traceRay(buildRay(x + jitter(rng), y + jitter(rng)), objects, _maxDepth, rng);
         }
         return shadeClassicRay(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth);
+    }
+
+    Color Camera::computePixel(int x, int y, const ObjectList &objects,
+                               const LightList &lights, std::mt19937 &rng) const {
+        if (_mode == RenderMode::PathTrace) {
+            double r = 0, g = 0, b = 0;
+            for (int s = 0; s < _samplesPerPixel; ++s) {
+                auto c = rayAt(x, y, objects, lights, rng);
+                r += c.r();
+                g += c.g();
+                b += c.b();
+            }
+            return Color{static_cast<uint8_t>(r / _samplesPerPixel),
+                         static_cast<uint8_t>(g / _samplesPerPixel),
+                         static_cast<uint8_t>(b / _samplesPerPixel)};
+        }
+        return rayAt(x, y, objects, lights, rng);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
@@ -176,24 +195,20 @@ namespace Raytracer {
         auto [width, height] = resolution();
         std::vector<Color> pixels(static_cast<std::size_t>(width * height));
 
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                if (_mode == RenderMode::PathTrace) {
-                    double r = 0, g = 0, b = 0;
-                    for (int s = 0; s < _samplesPerPixel; ++s) {
-                        auto c = rayAt(x, y, objects, lights);
-                        r += c.r();
-                        g += c.g();
-                        b += c.b();
-                    }
-                    pixels[y * width + x] = Color{static_cast<uint8_t>(r / _samplesPerPixel),
-                                                  static_cast<uint8_t>(g / _samplesPerPixel),
-                                                  static_cast<uint8_t>(b / _samplesPerPixel)};
-                } else {
-                    pixels[y * width + x] = rayAt(x, y, objects, lights);
+        std::mt19937 masterRng{std::random_device{}()};
+        std::vector<std::thread> threads;
+        threads.reserve(_numThreads);
+
+        for (unsigned t = 0; t < _numThreads; ++t) {
+            threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
+                for (int y = static_cast<int>(t); y < height; y += static_cast<int>(_numThreads)) {
+                    for (int x = 0; x < width; ++x)
+                        pixels[y * width + x] = computePixel(x, y, objects, lights, rng);
                 }
-            }
+            });
         }
+        for (auto &th : threads)
+            th.join();
         return pixels;
     }
 

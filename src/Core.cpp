@@ -85,6 +85,10 @@ namespace Raytracer {
                  Color bg;
                  bg.setColor(data);
                  _camera->setBackgroundColor(bg);
+             }},
+            {"threads", [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<int>(data.value))
+                     _camera->setThreadCount(static_cast<unsigned>(std::get<int>(data.value)));
              }}};
 
         for (const auto &libData : _libDataList) {

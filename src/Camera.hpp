@@ -17,6 +17,7 @@
 #include "utils/Color.hpp"
 #include <optional>
 #include <random>
+#include <thread>
 #include <vector>
 
 namespace Raytracer {
@@ -35,7 +36,8 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &, const LightList &) const;
+        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &, const LightList &,
+                                  std::mt19937 &rng) const;
         [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
         void render(const ObjectList &, const LightList &) const;
 
@@ -46,6 +48,7 @@ namespace Raytracer {
             _samplesPerPixel = n;
         }
         void setMaxDepth(int d) { _maxDepth = d; }
+        void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
         void setBackgroundColor(Color c) { _backgroundColor = c; }
 
     private:
@@ -72,7 +75,10 @@ namespace Raytracer {
                                       const LightList &lights) const;
         [[nodiscard]] Color
         shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const;
-        [[nodiscard]] Color traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const;
+        [[nodiscard]] Color traceRay(const math::Ray3d &ray, const ObjectList &objects,
+                                     int depth, std::mt19937 &rng) const;
+        [[nodiscard]] Color computePixel(int x, int y, const ObjectList &objects,
+                                         const LightList &lights, std::mt19937 &rng) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
@@ -80,8 +86,8 @@ namespace Raytracer {
         RenderMode _mode{RenderMode::Classic};
         int _samplesPerPixel{64};
         int _maxDepth{10};
+        unsigned _numThreads{std::max(1u, std::thread::hardware_concurrency())};
         Color _backgroundColor{255, 255, 255};
-        mutable std::mt19937 _rng{std::random_device{}()};
         mutable CameraFrame _frame;
     };
 } // namespace Raytracer
