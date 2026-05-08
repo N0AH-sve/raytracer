@@ -12,7 +12,7 @@
 namespace Raytracer {
 
     Color PathIntegrator::integrate(const math::Ray3d &ray, const ObjectList &objects,
-                                    const LightList &lights, int depth, std::mt19937 &rng) const {
+                                    const LightList &, int depth, std::mt19937 &rng) const {
         return traceRay(ray, objects, depth, rng);
     }
 
