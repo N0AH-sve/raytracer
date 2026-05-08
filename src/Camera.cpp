@@ -69,6 +69,8 @@ namespace Raytracer {
 
     Color Camera::computePixel(int x, int y, const ObjectList &objects, const LightList &lights,
                                 std::mt19937 &rng) const {
+        if (!_integrator)
+            throw std::runtime_error("No integrator set for the camera.");
         if (_samplesPerPixel > 1) {
             std::uniform_real_distribution<double> jitter(0.0, 1.0);
             double r = 0, g = 0, b = 0;
