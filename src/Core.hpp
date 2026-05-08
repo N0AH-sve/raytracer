@@ -7,11 +7,7 @@
 
 #pragma once
 #include "Camera.hpp"
-#include "IObject.hpp"
-#include "LibData.hpp"
-#include "loader/DLLoader.hpp"
-#include "plugins/IPlugin.hpp"
-#include <map>
+#include "parsing/LibData.hpp"
 #include <memory>
 
 #include "plugins/Plugins.hpp"
@@ -27,7 +23,6 @@ namespace Raytracer {
 
     private:
         bool handleArgs();
-        void getLibDataFromPlugins();
         void setupCamera();
         void setupRenderer();
         Camera::ObjectList getSceneObjects() const;

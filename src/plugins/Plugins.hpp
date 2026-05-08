@@ -8,8 +8,10 @@
 #pragma once
 #include "IObject.hpp"
 #include "IPlugin.hpp"
-#include "LibData.hpp"
 #include "loader/DLLoader.hpp"
+#include "parsing/LibData.hpp"
+#include "utils/RawValue.hpp"
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -18,6 +20,7 @@ namespace Raytracer::plugin {
     class Plugins {
     public:
         Plugins(std::string dirPath);
+        Plugins(std::string dirPath, std::string name, std::vector<data::LibData> &libDataList);
         Plugins() = default;
         ~Plugins() = default;
         Plugins(const Plugins &) = delete;
@@ -32,11 +35,14 @@ namespace Raytracer::plugin {
         };
 
         void createObjectsFromLibDataAs(std::string name, data::LibData libData);
-        void createObjectsFromLibData(data::LibData libData);
+        void addObjectsFromLibData(data::LibData libData);
         std::map<std::string, PluginInfo> &pluginInfos() { return _pluginInfos; }
 
     protected:
     private:
+        void importLibDataFromFile(data::LibData::Data<utils::RawValue> &libData);
+        void getLibDataFromPlugins(std::string name, std::vector<data::LibData> &libDataList);
         std::map<std::string, PluginInfo> _pluginInfos;
+        std::filesystem::path _importBaseDirectory{"./scenes"};
     };
 } // namespace Raytracer::plugin

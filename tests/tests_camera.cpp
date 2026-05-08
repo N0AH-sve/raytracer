@@ -5,8 +5,8 @@
 ** tests_camera
 */
 
-#include "FileParsing.hpp"
-#include "LibData.hpp"
+#include "parsing/FileParsing.hpp"
+#include "parsing/LibData.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
 #include <criterion/criterion.h>

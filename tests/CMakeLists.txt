@@ -10,6 +10,7 @@ add_executable(unit_tests
     ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_sphere.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_cylinder.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests_plugins.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests_plugins_import.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests_camera.cpp
     ${COMMON_SOURCES}
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/PrimitivesPlugin.cpp

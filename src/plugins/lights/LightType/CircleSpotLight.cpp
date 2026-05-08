@@ -7,9 +7,9 @@ namespace Raytracer::plugin {
 
     CircleSpotLight::CircleSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
-            if (std::holds_alternative<double>(d.value))
-                _light_angle = std::get<double>(d.value);
-        }});
+                             if (std::holds_alternative<double>(d.value))
+                                 _light_angle = std::get<double>(d.value);
+                         }});
         parseParams(data);
     }
 

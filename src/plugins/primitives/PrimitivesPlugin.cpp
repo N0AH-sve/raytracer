@@ -7,7 +7,7 @@
 
 #include "PrimitivesPlugin.hpp"
 #include "IObject.hpp"
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/ADecorator.hpp"
 #include <memory>
@@ -41,7 +41,7 @@ namespace Raytracer::plugin {
             for (auto &matParam : param.parameters) {
                 if (_MaterialPlugin.pluginInfos().find(matParam.name) == _MaterialPlugin.pluginInfos().end())
                     continue;
-                _MaterialPlugin.createObjectsFromLibData(matParam);
+                _MaterialPlugin.addObjectsFromLibData(matParam);
                 auto &materialObject = _MaterialPlugin.pluginInfos().at(matParam.name).objects.back();
                 if (dynamic_cast<IMaterial *>(materialObject.get()))
                     mats.push_back(std::unique_ptr<IMaterial>(static_cast<IMaterial *>(materialObject.release())));

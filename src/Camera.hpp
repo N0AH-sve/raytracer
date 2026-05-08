@@ -8,7 +8,6 @@
 #pragma once
 #include "IObject.hpp"
 #include "Render.hpp"
-#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"

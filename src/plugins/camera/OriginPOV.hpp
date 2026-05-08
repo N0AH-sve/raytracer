@@ -7,7 +7,7 @@
 
 #pragma once
 #include "AObject.hpp"
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 
 namespace Raytracer::plugin {
     class OriginPOV : public AObject {

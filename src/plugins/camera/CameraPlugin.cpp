@@ -6,9 +6,9 @@
 */
 
 #include "CameraPlugin.hpp"
-#include "LibData.hpp"
 #include "OriginPOV.hpp"
 #include "Screen.hpp"
+#include "parsing/LibData.hpp"
 #include <memory>
 
 namespace Raytracer::plugin {

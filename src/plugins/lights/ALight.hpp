@@ -18,10 +18,11 @@ namespace Raytracer::plugin {
         std::map<std::string, utils::FuncObject> _setters = {
             {"pos", [this](const data::LibData::Data<utils::RawValue> &d) { setPos(d); }},
             {"dir", [this](const data::LibData::Data<utils::RawValue> &d) { setDir(d); }},
-            {"intensity", [this](const data::LibData::Data<utils::RawValue> &d) {
-                if (std::holds_alternative<double>(d.value))
-                    _light_intensity = std::get<double>(d.value);
-            }},
+            {"intensity",
+             [this](const data::LibData::Data<utils::RawValue> &d) {
+                 if (std::holds_alternative<double>(d.value))
+                     _light_intensity = std::get<double>(d.value);
+             }},
         };
     };
 
