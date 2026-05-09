@@ -6,13 +6,14 @@
 */
 
 #pragma once
-#include "src/math/Matrix.hpp"
+#include "math/Matrix.hpp"
+#include "IObject.hpp"
 
 namespace Raytracer::plugin {
 
     using TransformMatrix = Raytracer::math::Mat4f;
 
-    class ITransformation {
+    class ITransformation : public Raytracer::IObject {
     public:
         ITransformation() = default;
         virtual ~ITransformation() noexcept = default;

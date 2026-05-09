@@ -25,6 +25,7 @@ namespace Raytracer::plugin {
                 _ShapePlugin.createObjectsFromLibDataAs(param.name, object);
                 sceneObject->setShape(std::move(_ShapePlugin.pluginInfos().at(param.name).objects.back()));
                 createMaterialsFromLibData(object, sceneObject);
+                createTransformationsFromLibData(object, sceneObject);
                 objects.push_back(std::move(sceneObject));
             }
         }
@@ -57,5 +58,24 @@ namespace Raytracer::plugin {
             }
         }
         sceneObject->setMaterial(std::move(chain));
+    }
+
+    void PrimitivesPlugin::createTransformationsFromLibData(data::LibData libData,
+                                                            std::unique_ptr<SceneObject> &sceneObject) {
+        for (auto &param : libData.data().parameters) {
+            if (param.name != "transformation")
+                continue;
+            for (auto &transParam : param.parameters) {
+                if (_TransformationPlugin.pluginInfos().find(transParam.name) ==
+                    _TransformationPlugin.pluginInfos().end())
+                    continue;
+                _TransformationPlugin.createObjectsFromLibData(transParam);
+                auto &transObject = _TransformationPlugin.pluginInfos().at(transParam.name).objects.back();
+                if (auto *t = dynamic_cast<ITransformation *>(transObject.get())) {
+                    transObject.release();
+                    sceneObject->setTransformation(std::unique_ptr<ITransformation>(t));
+                }
+            }
+        }
     }
 } // namespace Raytracer::plugin

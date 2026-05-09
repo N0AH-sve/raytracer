@@ -8,17 +8,18 @@
 #include "Translation.hpp"
 
 namespace Raytracer::plugin {
-    Translation::Translation(float x, float y, float z) {
-        setTranslation(x, y, z);
+    Translation::Translation(data::LibData::Data<utils::RawValue> &data) {
+        utils::applySetters(data, _setters);
+        setTranslation(_translation[0], _translation[1], _translation[2]);
     }
 
     void Translation::setTranslation(float x, float y, float z) {
         _translation = {x, y, z};
-        TransformMatrix translationMatrix = TransformMatrix::identity();
-        translationMatrix.data[0][3] = x;
-        translationMatrix.data[1][3] = y;
-        translationMatrix.data[2][3] = z;
-        setMatrix(translationMatrix);
+        TransformMatrix m = TransformMatrix::identity();
+        m.data[0][3] = x;
+        m.data[1][3] = y;
+        m.data[2][3] = z;
+        setMatrix(m);
     }
 
     std::array<float, 3> Translation::getTranslation() const {

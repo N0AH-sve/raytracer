@@ -16,3 +16,4 @@ target_include_directories(raytracer_primitives PRIVATE
 
 add_subdirectory(shapes)
 add_subdirectory(materials)
+add_subdirectory(transformations)

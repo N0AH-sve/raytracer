@@ -22,7 +22,9 @@ namespace Raytracer::plugin {
 
     private:
         void createMaterialsFromLibData(data::LibData libData, std::unique_ptr<SceneObject> &sceneObject);
+        void createTransformationsFromLibData(data::LibData libData, std::unique_ptr<SceneObject> &sceneObject);
         Plugins _ShapePlugin{"./plugins/shapes"};
         Plugins _MaterialPlugin{"./plugins/materials"};
+        Plugins _TransformationPlugin{"./plugins/transformations"};
     };
 } // namespace Raytracer::plugin
