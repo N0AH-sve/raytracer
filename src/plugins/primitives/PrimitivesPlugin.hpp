@@ -10,6 +10,8 @@
 #include "plugins/IPlugin.hpp"
 #include "plugins/Plugins.hpp"
 #include "plugins/primitives/SceneObject.hpp"
+#include "plugins/primitives/transformations/ITransformation.hpp"
+#include "plugins/primitives/transformations/matrix/MatrixTransformation.hpp"
 #include <memory>
 #include <vector>
 

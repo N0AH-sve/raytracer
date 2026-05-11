@@ -6,15 +6,16 @@
 */
 
 #pragma once
-#include "../ATransformation.hpp"
+#include "../ATransformationPlugin.hpp"
 #include <stdexcept>
 #include <vector>
 
 namespace Raytracer::plugin {
 
-    class MatrixTransformation : public ATransformation {
+    class MatrixTransformation : public ATransformationPlugin<MatrixTransformation> {
     public:
         MatrixTransformation() = default;
+        MatrixTransformation(data::LibData::Data<utils::RawValue> &data);
         ~MatrixTransformation() noexcept override = default;
 
         MatrixTransformation(const std::vector<float> &values);

@@ -62,6 +62,8 @@ namespace Raytracer::plugin {
 
     void PrimitivesPlugin::createTransformationsFromLibData(data::LibData libData,
                                                             std::unique_ptr<SceneObject> &sceneObject) {
+        TransformMatrix combined = TransformMatrix::identity();
+        bool hasAny = false;
         for (auto &param : libData.data().parameters) {
             if (param.name != "transformation")
                 continue;
@@ -72,10 +74,15 @@ namespace Raytracer::plugin {
                 _TransformationPlugin.createObjectsFromLibData(transParam);
                 auto &transObject = _TransformationPlugin.pluginInfos().at(transParam.name).objects.back();
                 if (auto *t = dynamic_cast<ITransformation *>(transObject.get())) {
-                    transObject.release();
-                    sceneObject->setTransformation(std::unique_ptr<ITransformation>(t));
+                    combined = combined * t->getMatrix();
+                    hasAny = true;
                 }
             }
+        }
+        if (hasAny) {
+            auto final = std::make_unique<ATransformation>();
+            final->setMatrix(combined);
+            sceneObject->setTransformation(std::move(final));
         }
     }
 } // namespace Raytracer::plugin

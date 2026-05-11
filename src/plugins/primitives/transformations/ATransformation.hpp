@@ -7,11 +7,10 @@
 
 #pragma once
 #include "ITransformation.hpp"
-#include "plugins/IPlugin.hpp"
 
 namespace Raytracer::plugin {
 
-    class ATransformation : public IPlugin, public ITransformation {
+    class ATransformation : public ITransformation {
     public:
         ATransformation() = default;
         ~ATransformation() noexcept override = default;

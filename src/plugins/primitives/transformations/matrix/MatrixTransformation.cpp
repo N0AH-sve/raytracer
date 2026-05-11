@@ -8,6 +8,11 @@
 #include "MatrixTransformation.hpp"
 
 namespace Raytracer::plugin {
+
+    MatrixTransformation::MatrixTransformation(data::LibData::Data<utils::RawValue> &data) {
+        (void)data;
+    }
+
     MatrixTransformation::MatrixTransformation(const std::vector<float> &values) {
         if (values.size() != 16)
             throw std::invalid_argument("MatrixTransformation: matrix must have 16 values");

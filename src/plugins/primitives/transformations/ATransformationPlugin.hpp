@@ -14,7 +14,7 @@
 
 namespace Raytracer::plugin {
     template <typename T>
-    class ATransformationPlugin : public ATransformation {
+    class ATransformationPlugin : public IPlugin, public ATransformation {
     public:
         std::vector<std::unique_ptr<IObject>> create(data::LibData &libData) override {
             std::vector<std::unique_ptr<IObject>> objects;
