@@ -19,9 +19,9 @@ namespace Raytracer::plugin {
                  _Apoint = utils::SpaceData::getSpaceData(data);
              }},
             {"B",
-             [this](const data::LibData::Data<utils::RawValue> &data) {
-                 _Bpoint = utils::SpaceData::getSpaceData(data);
-             }},
+            [this](const data::LibData::Data<utils::RawValue> &data) {
+                _Bpoint = utils::SpaceData::getSpaceData(data);
+            }},
             {"C", [this](const data::LibData::Data<utils::RawValue> &data) {
                  _Cpoint = utils::SpaceData::getSpaceData(data);
              }}};
