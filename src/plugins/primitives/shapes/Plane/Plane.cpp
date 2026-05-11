@@ -10,9 +10,9 @@
 
 namespace Raytracer::plugin {
     void Plane::bakeTransformation(const TransformMatrix &matrix) {
-        // TODO: Implement transformation logic for Plane if needed
-        (void)matrix;
+        AShape<Plane>::bakeTransformation(matrix);
     }
+
     Plane::Plane(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

@@ -8,8 +8,9 @@
 #include "Rotation.hpp"
 
 namespace Raytracer::plugin {
-    Rotation::Rotation(float angleX, float angleY, float angleZ) {
-        setRotation(angleX, angleY, angleZ);
+    Rotation::Rotation(data::LibData::Data<utils::RawValue> &data) {
+        utils::applySetters(data, _setters);
+        setRotation(_rotation[0], _rotation[1], _rotation[2]);
     }
 
     void Rotation::setRotation(float angleX, float angleY, float angleZ) {

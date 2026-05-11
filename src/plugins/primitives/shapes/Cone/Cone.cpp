@@ -11,9 +11,9 @@
 
 namespace Raytracer::plugin {
     void Cone::bakeTransformation(const TransformMatrix &matrix) {
-        // TODO: Implement transformation logic for Cone if needed
-        (void)matrix;
+        AShape<Cone>::bakeTransformation(matrix);
     }
+
     Cone::Cone(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

@@ -6,6 +6,7 @@
 */
 
 #include "Translation.hpp"
+
 extern "C" {
 Raytracer::plugin::IPlugin *myEntryPoint() {
     return new Raytracer::plugin::Translation();

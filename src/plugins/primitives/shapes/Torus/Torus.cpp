@@ -9,8 +9,7 @@
 
 namespace Raytracer::plugin {
     void Torus::bakeTransformation(const TransformMatrix &matrix) {
-        // TODO: Implement transformation logic for Torus if needed
-        (void)matrix;
+        AShape<Torus>::bakeTransformation(matrix);
     }
 
     std::vector<double> Torus::solveQuadratic(double a, double b, double c) const {

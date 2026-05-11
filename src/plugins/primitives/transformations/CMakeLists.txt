@@ -9,7 +9,7 @@ target_include_directories(raytracer_transformations INTERFACE
 )
 
 add_subdirectory(translation)
-# add_subdirectory(rotation)
+add_subdirectory(rotation)
 # add_subdirectory(scale)
 # add_subdirectory(shear)
 add_subdirectory(matrix)
