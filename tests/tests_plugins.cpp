@@ -5,7 +5,7 @@
 ** test_plugins
 */
 
-#include "FileParsing.hpp"
+#include "parsing/FileParsing.hpp"
 #include "plugins/Plugins.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/SceneObject.hpp"
@@ -13,16 +13,17 @@
 #include <criterion/criterion.h>
 
 Test(plugins, load_plugins) {
-    Raytracer::plugin::Plugins plugins("./plugins");
+    std::vector<Raytracer::data::LibData> libDataList;
+    Raytracer::plugin::Plugins plugins("./plugins", "tests/scenes_tests/cone.cfg", libDataList);
     cr_assert(plugins.pluginInfos().size() > 0);
 }
 
 Test(plugins, create_objects_from_plugins) {
     auto libData = Raytracer::data::FileParsing("tests/scenes_tests/cone.cfg").parseFile();
-    Raytracer::plugin::Plugins plugins("./plugins");
+    Raytracer::plugin::Plugins plugins("./plugins", "tests/scenes_tests/cone.cfg", libData);
 
     for (auto &data : libData) {
-        plugins.createObjectsFromLibData(data);
+        plugins.addObjectsFromLibData(data);
     }
     cr_assert(plugins.pluginInfos().size() > 0);
     auto so =

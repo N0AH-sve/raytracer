@@ -1,6 +1,6 @@
 #pragma once
 #include "ILight.hpp"
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 #include "utils/RawValue.hpp"
 #include <functional>
 #include <map>

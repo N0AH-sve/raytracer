@@ -9,7 +9,7 @@ add_library(raytracer_lights SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/ALight.cpp
     ${CMAKE_SOURCE_DIR}/src/AObject.cpp
     ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
-    ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+    ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
 )
 
 set_target_properties(raytracer_lights PROPERTIES

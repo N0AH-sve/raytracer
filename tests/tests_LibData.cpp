@@ -5,8 +5,8 @@
 ** tests_LibData
 */
 
-#include "FileParsing.hpp"
-#include "LibData.hpp"
+#include "parsing/FileParsing.hpp"
+#include "parsing/LibData.hpp"
 #include <criterion/criterion.h>
 #include <string>
 

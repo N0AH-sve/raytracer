@@ -6,11 +6,18 @@
 */
 
 #include "Plugins.hpp"
+#include "exception/InvalidFile.hpp"
 #include "exception/InvalidLibrary.hpp"
 #include "loader/DLLoader.hpp"
+#include "parsing/FileParsing.hpp"
+#include "parsing/LibData.hpp"
+#include "utils/RawValue.hpp"
 #include <filesystem>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <variant>
+#include <vector>
 
 namespace Raytracer::plugin {
     Plugins::Plugins(std::string dirPath) {
@@ -37,6 +44,11 @@ namespace Raytracer::plugin {
         }
     }
 
+    Plugins::Plugins(std::string dirPath, std::string name, std::vector<data::LibData> &libDataList)
+        : Plugins(std::move(dirPath)) {
+        getLibDataFromPlugins(name, libDataList);
+    }
+
     void Plugins::createObjectsFromLibDataAs(std::string name, data::LibData libData) {
         for (auto &pluginInfo : _pluginInfos) {
             if (pluginInfo.first == name) {
@@ -47,13 +59,56 @@ namespace Raytracer::plugin {
         }
     }
 
-    void Plugins::createObjectsFromLibData(data::LibData libData) {
+    void Plugins::addObjectsFromLibData(data::LibData &libData) {
+        if (libData.data().name == "import") {
+            importLibDataFromFile(libData.data());
+            return;
+        }
         for (auto &pluginInfo : _pluginInfos) {
             if (pluginInfo.first != libData.data().name)
                 continue;
             auto objects = pluginInfo.second.plugin->create(libData);
-            pluginInfo.second.objects = std::move(objects);
+            pluginInfo.second.objects.insert(pluginInfo.second.objects.end(),
+                                             std::make_move_iterator(objects.begin()),
+                                             std::make_move_iterator(objects.end()));
             break;
+        }
+    }
+
+    void Plugins::importLibDataFromFile(data::LibData::Data<utils::RawValue> &libData) {
+        data::LibData::Data<utils::RawValue> files = libData.parameters[0];
+
+        if (files.name != "files")
+            throw exception::InvalidFile("Invalid import parameter: 'files' array is required");
+
+        for (const auto &param : files.parameters) {
+            if (!std::holds_alternative<std::string>(param.value))
+                throw exception::InvalidFile("Invalid import file entry: expected a string path");
+            std::filesystem::path filePath = std::get<std::string>(param.value);
+            if (filePath.is_relative())
+                filePath = _importBaseDirectory / filePath;
+            if (!std::filesystem::exists(filePath))
+                throw exception::InvalidFile("Import file does not exist: " + filePath.string());
+            if (std::find(_importedFiles.begin(), _importedFiles.end(), filePath) != _importedFiles.end())
+                throw exception::InvalidFile("Import file already imported: " + filePath.string());
+
+            auto fileParser = data::FileParsing(filePath.string());
+            auto importedLibDataList = fileParser.parseFile();
+            for (auto &importedLibData : importedLibDataList) {
+                addObjectsFromLibData(importedLibData);
+            }
+            _importedFiles.push_back(filePath);
+        }
+    }
+
+    void Plugins::getLibDataFromPlugins(std::string name, std::vector<data::LibData> &libDataList) {
+        const std::filesystem::path scenePath(name);
+
+        _importBaseDirectory = scenePath.parent_path().empty() ? "." : scenePath.parent_path();
+        auto fileParser = data::FileParsing(name);
+        libDataList = fileParser.parseFile();
+        for (auto &libData : libDataList) {
+            addObjectsFromLibData(libData);
         }
     }
 } // namespace Raytracer::plugin

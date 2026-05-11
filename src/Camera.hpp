@@ -8,7 +8,6 @@
 #pragma once
 #include "IObject.hpp"
 #include "Render.hpp"
-#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
@@ -62,10 +61,12 @@ namespace Raytracer {
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
         [[nodiscard]] bool
-        inShadow(const math::Vec3d &point, const math::Vec3d &lightPos, const ObjectList &objects) const;
+        inShadow(const math::Vec3d &point, const math::Vec3d &dir, double distance, const ObjectList &objects) const;
         [[nodiscard]] Color evalPhong(const math::Vec3d &point,
                                       const math::Vec3d &normal,
                                       const Color &matColor,
+                                      const math::Vec3d &viewDir,
+                                      double shininess,
                                       const ObjectList &objects,
                                       const LightList &lights) const;
         [[nodiscard]] Color

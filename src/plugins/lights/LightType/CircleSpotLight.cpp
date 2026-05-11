@@ -7,22 +7,18 @@ namespace Raytracer::plugin {
 
     CircleSpotLight::CircleSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
-            if (std::holds_alternative<double>(d.value))
-                _light_angle = std::get<double>(d.value);
-        }});
+                             if (std::holds_alternative<double>(d.value))
+                                 _light_angle = std::get<double>(d.value);
+                         }});
         parseParams(data);
     }
 
-    Color CircleSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                        const math::Matrix<double, 3, 1> &normal,
-                                        Color colorObj) const {
-        math::Matrix<double, 3, 1> to_point = (hit_point - pos()).normalized();
-        double cone_dot = to_point.dot(dir().normalized());
-        double diffuse_dot = (-to_point).dot(normal);
-
-        if (cone_dot < cos(_light_angle * std::numbers::pi / 180.0) || diffuse_dot <= 0)
-            return Color{0, 0, 0};
-        return colorObj * color() * (_light_intensity * diffuse_dot);
+    LightSample CircleSpotLight::sample(const math::Vec3d &point) const {
+        auto [toLightDir, dist] = toLight(point);
+        double cone_dot = -toLightDir.dot(dir().normalized()); // angle between (light→point) and spot axis
+        if (cone_dot < std::cos(_light_angle * std::numbers::pi / 180.0))
+            return {toLightDir, dist, 0.0, false};
+        return {toLightDir, dist, _light_intensity, true};
     }
 
 } // namespace Raytracer::plugin

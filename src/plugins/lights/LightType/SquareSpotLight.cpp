@@ -29,34 +29,23 @@ namespace Raytracer::plugin {
 
     SquareSpotLight::SquareSpotLight(data::LibData::Data<utils::RawValue> &data) : ALight(data) {
         _setters.insert({"angle", [this](const data::LibData::Data<utils::RawValue> &d) {
-            _light_angle = rawValueToDouble(d.value);
-        }});
-        _setters.insert({"length", [this](const data::LibData::Data<utils::RawValue> &d) {
-            setLine(d, _u);
-        }});
-        _setters.insert({"high", [this](const data::LibData::Data<utils::RawValue> &d) {
-            setLine(d, _v);
-        }});
+                             _light_angle = rawValueToDouble(d.value);
+                         }});
+        _setters.insert({"length", [this](const data::LibData::Data<utils::RawValue> &d) { setLine(d, _u); }});
+        _setters.insert({"high", [this](const data::LibData::Data<utils::RawValue> &d) { setLine(d, _v); }});
         parseParams(data);
     }
 
-    Color SquareSpotLight::computeLight(const math::Matrix<double, 3, 1> &hit_point,
-                                        const math::Matrix<double, 3, 1> &normal,
-                                        Color colorObj) const {
-        auto light_dir = (pos() - hit_point).normalized();
-        double z = light_dir.dot(normal);
-        Color res(0, 0, 0);
-
-        if (z <= 0) {
-            return Color{0, 0, 0};
-        }
-        double x = 1 / z * (light_dir.dot(_u));
-        double y = 1 / z * (light_dir.dot(_v));
+    LightSample SquareSpotLight::sample(const math::Vec3d &point) const {
+        auto [toLightDir, dist] = toLight(point);
+        double depth = -toLightDir.dot(dir().normalized()); // positive when hit is in front of spotlight
+        if (depth <= 0.0)
+            return {toLightDir, dist, 0.0, false};
+        double x = toLightDir.dot(_u) / depth;
+        double y = toLightDir.dot(_v) / depth;
         double s = std::tan(_light_angle * std::numbers::pi / 180.0);
-        if (s < std::abs(x) || s < std::abs(y)) {
-            return Color{0, 0, 0};
-        }
-        res = color() * z * colorObj * _light_intensity;
-        return res;
+        if (s < std::abs(x) || s < std::abs(y))
+            return {toLightDir, dist, 0.0, false};
+        return {toLightDir, dist, _light_intensity, true};
     }
 } // namespace Raytracer::plugin

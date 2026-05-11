@@ -7,8 +7,8 @@
 
 #pragma once
 #include "AObject.hpp"
-#include "LibData.hpp"
 #include "math/Ray.hpp"
+#include "parsing/LibData.hpp"
 #include "utils/FuncObject.hpp"
 #include <map>
 
