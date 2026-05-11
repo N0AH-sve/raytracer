@@ -1,5 +1,5 @@
 #pragma once
-#include "ATriangle.hpp"
+#include "../ATriangle.hpp"
 #include "plugins/primitives/shapes/AShape.hpp"
 #include "utils/FuncObject.hpp"
 #include "utils/SpaceData.hpp"

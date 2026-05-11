@@ -1,11 +1,10 @@
-# ── Plugin Triangle ─────────────────────────────────────────────────────────
 add_library(raytracer_triangle SHARED
-        ${CMAKE_CURRENT_SOURCE_DIR}/Triangle.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/Triangle.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/SimpleTriangle/Triangle.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/SimpleTriangle/Triangle.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/ATriangle.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/ATriangle.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/EntrypointTriangle.cpp
-        ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/SimpleTriangle/EntrypointTriangle.cpp
+        ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
         ${CMAKE_SOURCE_DIR}/src/AObject.cpp
         ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
 )
@@ -18,14 +17,13 @@ target_include_directories(raytracer_triangle PRIVATE
         ${CMAKE_SOURCE_DIR}/src
 )
 
-# ── Plugin OBJShape ──────────────────────────────────────────────────────────
 add_library(raytracer_obj SHARED
-        ${CMAKE_CURRENT_SOURCE_DIR}/OBJShape.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/OBJShape.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/ObjShape/OBJShape.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/ObjShape/OBJShape.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/ATriangle.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/ATriangle.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/OBJEntrypoint.cpp
-        ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/ObjShape/OBJEntrypoint.cpp
+        ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
         ${CMAKE_SOURCE_DIR}/src/AObject.cpp
         ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
 )
