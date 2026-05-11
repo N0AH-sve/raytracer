@@ -9,7 +9,6 @@
 #include <vector>
 
 namespace Raytracer::plugin {
-
     class OBJTriangle : public ATriangle {
     public:
         OBJTriangle(const math::Matrix<double, 3, 1> &a,

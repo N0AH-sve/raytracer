@@ -18,6 +18,7 @@ namespace Raytracer::plugin {
                       matrix, math::makePoint<double, 3>({_Cpoint.at(0, 0), _Cpoint.at(1, 0), _Cpoint.at(2, 0)}))
                       .toVec3();
     }
+
     Triangle::Triangle(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }
