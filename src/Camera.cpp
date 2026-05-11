@@ -9,6 +9,7 @@
 #include "plugins/lights/ILight.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/IMaterial.hpp"
+#include "plugins/primitives/transformations/ITransformation.hpp"
 #include "raytrace/HitRecord.hpp"
 #include <cmath>
 #include <limits>

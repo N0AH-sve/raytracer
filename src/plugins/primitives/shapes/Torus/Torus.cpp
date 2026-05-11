@@ -3,11 +3,15 @@
 //
 
 #include "Torus.hpp"
+#include <algorithm>
 #include <cmath>
 #include <vector>
-#include <algorithm>
 
 namespace Raytracer::plugin {
+    void Torus::bakeTransformation(const TransformMatrix &matrix) {
+        // TODO: Implement transformation logic for Torus if needed
+        (void)matrix;
+    }
 
     std::vector<double> Torus::solveQuadratic(double a, double b, double c) const {
         double disc = b * b - 4.0 * a * c;
@@ -42,12 +46,10 @@ namespace Raytracer::plugin {
         } else {
             double r = std::sqrt(-(p * p * p) / 27.0);
             double phi = std::acos(-q / (2.0 * r));
-            double s = 2.0 * std::pow(r, 1.0/3.0);
-            return {
-                s * std::cos(phi / 3.0) - A / 3.0,
-                s * std::cos((phi + 2.0 * M_PI) / 3.0) - A / 3.0,
-                s * std::cos((phi + 4.0 * M_PI) / 3.0) - A / 3.0
-            };
+            double s = 2.0 * std::pow(r, 1.0 / 3.0);
+            return {s * std::cos(phi / 3.0) - A / 3.0,
+                    s * std::cos((phi + 2.0 * M_PI) / 3.0) - A / 3.0,
+                    s * std::cos((phi + 4.0 * M_PI) / 3.0) - A / 3.0};
         }
     }
 
@@ -88,13 +90,14 @@ namespace Raytracer::plugin {
                 return {};
             double halfSum = (n + p) / 2.0;
             double halfDiff = q / (2.0 * m);
-            for (double t : solveQuadratic(1.0,  m, halfSum - halfDiff))
+            for (double t : solveQuadratic(1.0, m, halfSum - halfDiff))
                 results.push_back(t);
             for (double t : solveQuadratic(1.0, -m, halfSum + halfDiff))
                 results.push_back(t);
         }
 
-        for (double &root : results) root -= A / 4.0;
+        for (double &root : results)
+            root -= A / 4.0;
         return results;
     }
 
@@ -109,9 +112,9 @@ namespace Raytracer::plugin {
         auto DX = ray.direction.data[0][0];
         auto DY = ray.direction.data[1][0];
         auto DZ = ray.direction.data[2][0];
-        double sum_d2 = DX*DX + DY*DY + DZ*DZ;
-        double sum_od = OX*DX + OY*DY + OZ*DZ;
-        double sum_o2 = OX*OX + OY*OY + OZ*OZ;
+        double sum_d2 = DX * DX + DY * DY + DZ * DZ;
+        double sum_od = OX * DX + OY * DY + OZ * DZ;
+        double sum_o2 = OX * OX + OY * OY + OZ * OZ;
         double R2 = _radius * _radius;
         double r2 = _cylinderRadius * _cylinderRadius;
         double k = sum_o2 - R2 - r2;
@@ -140,7 +143,7 @@ namespace Raytracer::plugin {
         double hitX = rec.point.data[0][0] - pos().data[0][0];
         double hitY = rec.point.data[1][0] - pos().data[1][0];
         double hitZ = rec.point.data[2][0] - pos().data[2][0];
-        double paramK = hitX*hitX + hitY*hitY + hitZ*hitZ - (R2 + r2);
+        double paramK = hitX * hitX + hitY * hitY + hitZ * hitZ - (R2 + r2);
         math::Vec3d normalVec;
         normalVec.data[0][0] = 4.0 * hitX * paramK;
         normalVec.data[1][0] = 4.0 * hitY * (paramK + 2.0 * R2);

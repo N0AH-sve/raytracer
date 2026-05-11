@@ -9,6 +9,10 @@
 #include "math/Ray.hpp"
 
 namespace Raytracer::plugin {
+    void Cylinder::bakeTransformation(const TransformMatrix &matrix) {
+        // TODO: Implement transformation logic for Cylinder if needed
+        (void)matrix;
+    }
     Cylinder::Cylinder(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

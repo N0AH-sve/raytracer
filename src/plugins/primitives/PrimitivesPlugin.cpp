@@ -79,10 +79,8 @@ namespace Raytracer::plugin {
                 }
             }
         }
-        if (hasAny) {
-            auto final = std::make_unique<ATransformation>();
-            final->setMatrix(combined);
-            sceneObject->setTransformation(std::move(final));
+        if (hasAny && sceneObject->shape()) {
+            sceneObject->shape()->bakeTransformation(combined);
         }
     }
 } // namespace Raytracer::plugin

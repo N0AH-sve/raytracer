@@ -24,6 +24,8 @@ namespace Raytracer::plugin {
         double height() const { return _height; }
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
 
+        void bakeTransformation(const TransformMatrix &matrix) override;
+
     private:
         std::map<std::string, utils::FuncObject> _setters = {
             {"pos",

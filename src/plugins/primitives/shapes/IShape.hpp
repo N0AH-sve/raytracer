@@ -17,5 +17,8 @@ namespace Raytracer::plugin {
         virtual ~IShape() = default;
 
         virtual bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const = 0;
+
+        using TransformMatrix = Raytracer::math::Mat4d;
+        virtual void bakeTransformation(const TransformMatrix &matrix) = 0;
     };
 } // namespace Raytracer::plugin
