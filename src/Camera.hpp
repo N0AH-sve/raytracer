@@ -12,19 +12,19 @@
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
-#include "raytrace/HitRecord.hpp"
+#include "raytrace/IIntegrator.hpp"
 #include "utils/Color.hpp"
-#include <optional>
+#include <memory>
 #include <random>
+#include <thread>
 #include <vector>
 
 namespace Raytracer {
     class Camera {
     public:
-        enum class RenderMode { Classic, PathTrace };
+        using ObjectList = IIntegrator::ObjectList;
+        using LightList = IIntegrator::LightList;
 
-        using ObjectList = std::vector<IObject *>;
-        using LightList = std::vector<IObject *>;
         Camera(plugin::OriginPOV &, plugin::Screen &);
         ~Camera() = default;
 
@@ -34,18 +34,19 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] Color rayAt(int x, int y, const ObjectList &, const LightList &) const;
         [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
         void render(const ObjectList &, const LightList &) const;
 
-        void setMode(RenderMode mode) { _mode = mode; }
+        void setIntegrator(std::unique_ptr<IIntegrator> integrator) {
+            _integrator = std::move(integrator);
+        }
         void setSamplesPerPixel(int n) {
             if (n <= 0)
                 throw std::invalid_argument("Samples per pixel must be positive");
             _samplesPerPixel = n;
         }
         void setMaxDepth(int d) { _maxDepth = d; }
-        void setBackgroundColor(Color c) { _backgroundColor = c; }
+        void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
 
     private:
         struct CameraFrame {
@@ -59,28 +60,16 @@ namespace Raytracer {
 
         void prepareFrame() const;
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
-        [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray, const ObjectList &objects) const;
-        [[nodiscard]] bool
-        inShadow(const math::Vec3d &point, const math::Vec3d &dir, double distance, const ObjectList &objects) const;
-        [[nodiscard]] Color evalPhong(const math::Vec3d &point,
-                                      const math::Vec3d &normal,
-                                      const Color &matColor,
-                                      const math::Vec3d &viewDir,
-                                      double shininess,
-                                      const ObjectList &objects,
-                                      const LightList &lights) const;
-        [[nodiscard]] Color
-        shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights, int depth) const;
-        [[nodiscard]] Color traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth) const;
+        [[nodiscard]] Color computePixel(int x, int y, const ObjectList &objects,
+                                         const LightList &lights, std::mt19937 &rng) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
         Render _renderer;
-        RenderMode _mode{RenderMode::Classic};
-        int _samplesPerPixel{64};
+        std::unique_ptr<IIntegrator> _integrator;
+        int _samplesPerPixel{1};
         int _maxDepth{10};
-        Color _backgroundColor{255, 255, 255};
-        mutable std::mt19937 _rng{std::random_device{}()};
+        unsigned _numThreads{std::max(1u, std::thread::hardware_concurrency())};
         mutable CameraFrame _frame;
     };
 } // namespace Raytracer
