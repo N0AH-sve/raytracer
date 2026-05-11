@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include "raytrace/HitRecord.hpp"
 #include "IObject.hpp"
 #include "math/Ray.hpp"
+#include "raytrace/HitRecord.hpp"
 
 namespace Raytracer::plugin {
     class IShape : public virtual IObject {

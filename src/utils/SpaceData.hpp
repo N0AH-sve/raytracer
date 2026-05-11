@@ -6,8 +6,8 @@
 */
 
 #pragma once
-#include "LibData.hpp"
 #include "math/Matrix.hpp"
+#include "parsing/LibData.hpp"
 
 namespace Raytracer::utils {
     class SpaceData {

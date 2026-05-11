@@ -10,9 +10,16 @@
 
 namespace Raytracer::plugin {
     void Cylinder::bakeTransformation(const TransformMatrix &matrix) {
-        // TODO: Implement transformation logic for Cylinder if needed
-        (void)matrix;
+        AShape<Cylinder>::bakeTransformation(matrix);
+        double scaleX = std::sqrt(matrix.at(0, 0) * matrix.at(0, 0) + matrix.at(1, 0) * matrix.at(1, 0) +
+                                  matrix.at(2, 0) * matrix.at(2, 0));
+        double scaleY = std::sqrt(matrix.at(0, 1) * matrix.at(0, 1) + matrix.at(1, 1) * matrix.at(1, 1) +
+                                  matrix.at(2, 1) * matrix.at(2, 1));
+
+        _radius *= scaleX;
+        _height *= scaleY;
     }
+
     Cylinder::Cylinder(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

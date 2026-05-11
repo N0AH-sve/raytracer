@@ -1,7 +1,7 @@
 add_library(raytracer_torus SHARED
 
         ${CMAKE_CURRENT_SOURCE_DIR}/Torus.cpp
-        ${CMAKE_SOURCE_DIR}/src/LibData.cpp
+        ${CMAKE_SOURCE_DIR}/src/parsing/LibData.cpp
         ${CMAKE_SOURCE_DIR}/src/AObject.cpp
         ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/Torus.hpp

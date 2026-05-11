@@ -6,11 +6,12 @@
 */
 
 #pragma once
-#include "ATransformation.hpp"
+#include "ATransformationPlugin.hpp"
+#include "utils/FuncObject.hpp"
 
 namespace Raytracer::plugin {
 
-    class Rotation : public ATransformation {
+    class Rotation : public ATransformationPlugin<Rotation> {
     public:
         Rotation() = default;
         Rotation(float angleX, float angleY, float angleZ);

@@ -12,7 +12,7 @@
 
 namespace Raytracer::plugin {
     template <typename T>
-    class AShape : public IPlugin, public IShape {
+    class AShape : public IPlugin, virtual public IShape {
     public:
         AShape() = default;
         ~AShape() = default;

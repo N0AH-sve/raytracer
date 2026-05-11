@@ -5,9 +5,9 @@
 ** tests_sphere
 */
 
-#include "FileParsing.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
+#include "parsing/FileParsing.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/shapes/Sphere/Sphere.hpp"

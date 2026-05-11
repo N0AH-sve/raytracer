@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "LibData.hpp"
+#include "parsing/LibData.hpp"
 #include <filesystem>
 #include <libconfig.h++>
 #include <vector>

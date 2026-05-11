@@ -6,7 +6,6 @@
 */
 
 #include "Sphere.hpp"
-#include "LibData.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include <cmath>

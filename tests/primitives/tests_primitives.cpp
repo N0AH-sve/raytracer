@@ -5,7 +5,7 @@
 ** tests_primitives
 */
 
-#include "FileParsing.hpp"
+#include "parsing/FileParsing.hpp"
 #include "plugins/primitives/PrimitivesPlugin.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/materials/flat_color/FlatColor.hpp"
