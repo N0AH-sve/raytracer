@@ -14,15 +14,15 @@ namespace Raytracer::plugin {
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {
-            {"A",
+            {"X",
              [this](const data::LibData::Data<utils::RawValue> &data) {
                  _Apoint = utils::SpaceData::getSpaceData(data);
              }},
-            {"B",
+            {"Y",
             [this](const data::LibData::Data<utils::RawValue> &data) {
                 _Bpoint = utils::SpaceData::getSpaceData(data);
             }},
-            {"C", [this](const data::LibData::Data<utils::RawValue> &data) {
+            {"Z", [this](const data::LibData::Data<utils::RawValue> &data) {
                  _Cpoint = utils::SpaceData::getSpaceData(data);
              }}};
     };
