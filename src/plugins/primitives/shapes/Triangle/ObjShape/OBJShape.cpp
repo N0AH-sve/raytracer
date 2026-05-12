@@ -29,7 +29,7 @@ namespace Raytracer::plugin {
                       matrix, math::makePoint<double, 3>({_Apoint.at(0, 0), _Apoint.at(1, 0), _Apoint.at(2, 0)}))
                       .toVec3();
         _Bpoint = math::transformPoint<double, 3>(
-                      matrix, math::makePoint<double, 3>({_Bpoint.at(0, 0), _Bpoint.at(1, 0), _Bpoint.at(1, 0)}))
+                      matrix, math::makePoint<double, 3>({_Bpoint.at(0, 0), _Bpoint.at(1, 0), _Bpoint.at(2, 0)}))
                       .toVec3();
         _Cpoint = math::transformPoint<double, 3>(
                       matrix, math::makePoint<double, 3>({_Cpoint.at(0, 0), _Cpoint.at(1, 0), _Cpoint.at(2, 0)}))
@@ -68,7 +68,9 @@ namespace Raytracer::plugin {
                 while (ss >> faceToken) {
                     const std::string indexStr = faceToken.substr(0, faceToken.find('/'));
                     const int rawIndex = std::stoi(indexStr);
-                    const std::size_t idx = rawIndex > 0 ? static_cast<std::size_t>(rawIndex - 1) : static_cast<std::size_t>(static_cast<int>(vertices.size()) + rawIndex);
+                    const std::size_t idx =
+                        rawIndex > 0 ? static_cast<std::size_t>(rawIndex - 1)
+                                     : static_cast<std::size_t>(static_cast<int>(vertices.size()) + rawIndex);
                     indices.push_back(idx);
                 }
                 for (std::size_t i = 1; i + 1 < indices.size(); ++i) {
