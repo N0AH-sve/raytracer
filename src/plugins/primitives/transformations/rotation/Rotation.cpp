@@ -22,22 +22,22 @@ namespace Raytracer::plugin {
         float radZ = angleZ * static_cast<float>(M_PI) / 180.0f;
 
         TransformMatrix rotX = TransformMatrix::identity();
-        rotX.data[1][1] = cos(radX);
-        rotX.data[1][2] = -sin(radX);
-        rotX.data[2][1] = sin(radX);
-        rotX.data[2][2] = cos(radX);
+        rotX.data[1][1] = std::cos(radX);
+        rotX.data[1][2] = -std::sin(radX);
+        rotX.data[2][1] = std::sin(radX);
+        rotX.data[2][2] = std::cos(radX);
 
         TransformMatrix rotY = TransformMatrix::identity();
-        rotY.data[0][0] = cos(radY);
-        rotY.data[0][2] = sin(radY);
-        rotY.data[2][0] = -sin(radY);
-        rotY.data[2][2] = cos(radY);
+        rotY.data[0][0] = std::cos(radY);
+        rotY.data[0][2] = std::sin(radY);
+        rotY.data[2][0] = -std::sin(radY);
+        rotY.data[2][2] = std::cos(radY);
 
         TransformMatrix rotZ = TransformMatrix::identity();
-        rotZ.data[0][0] = cos(radZ);
-        rotZ.data[0][1] = -sin(radZ);
-        rotZ.data[1][0] = sin(radZ);
-        rotZ.data[1][1] = cos(radZ);
+        rotZ.data[0][0] = std::cos(radZ);
+        rotZ.data[0][1] = -std::sin(radZ);
+        rotZ.data[1][0] = std::sin(radZ);
+        rotZ.data[1][1] = std::cos(radZ);
 
         rotationMatrix = rotZ * rotY * rotX;
         setMatrix(rotationMatrix);
