@@ -6,6 +6,7 @@ add_library(raytracer_lights SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/LightType/CircleSpotLight.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/LightType/SquareSpotLight.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/LightType/AmbientLight.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/LightType/AmbientOcclusionLight.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ALight.cpp
     ${CMAKE_SOURCE_DIR}/src/AObject.cpp
     ${CMAKE_SOURCE_DIR}/src/exception/Exception.cpp
