@@ -2,9 +2,11 @@
 
 #include "../ATriangle.hpp"
 #include "plugins/primitives/shapes/AShape.hpp"
+#include "raytrace/IAccelerator.hpp"
 #include "utils/FuncObject.hpp"
 #include "utils/RawValue.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,12 +27,17 @@ namespace Raytracer::plugin {
         explicit OBJShape(data::LibData::Data<utils::RawValue> &data);
         OBJShape() = default;
 
-        [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax,
+                               HitRecord &rec) const override;
+        [[nodiscard]] std::optional<AABB> boundingBox() const override;
 
     private:
         std::vector<OBJTriangle> _triangles{};
+        std::unique_ptr<IAccelerator> _innerBVH;
+        AABB _overallAABB;
 
         void _loadOBJ(const std::string &path);
+        void _buildBVH();
 
         std::map<std::string, utils::FuncObject> _setters = {
             {"file", [this](const data::LibData::Data<utils::RawValue> &data) {
