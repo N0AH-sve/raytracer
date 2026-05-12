@@ -177,27 +177,36 @@ namespace Raytracer::math {
         }
 
         Matrix inverse() const {
+            static_assert(Rows == Cols, "Matrix must be square to be invertible.");
+
             Matrix aug = *this;
             Matrix inv = identity();
+
             for (std::size_t col = 0; col < Rows; ++col) {
                 std::size_t pivot = col;
+
                 for (std::size_t row = col + 1; row < Rows; ++row)
                     if (std::abs(aug.data[row][col]) > std::abs(aug.data[pivot][col]))
                         pivot = row;
+
                 std::swap(aug.data[col], aug.data[pivot]);
                 std::swap(inv.data[col], inv.data[pivot]);
+
                 T div = aug.data[col][col];
                 if (div == T{})
                     throw std::runtime_error("Matrix: not invertible");
-                for (std::size_t c = 0; c < Rows; ++c) {
+
+                for (std::size_t c = 0; c < Cols; ++c) {
                     aug.data[col][c] /= div;
                     inv.data[col][c] /= div;
                 }
+
                 for (std::size_t row = 0; row < Rows; ++row) {
                     if (row == col)
                         continue;
+
                     T factor = aug.data[row][col];
-                    for (std::size_t c = 0; c < Rows; ++c) {
+                    for (std::size_t c = 0; c < Cols; ++c) {
                         aug.data[row][c] -= factor * aug.data[col][c];
                         inv.data[row][c] -= factor * inv.data[col][c];
                     }
