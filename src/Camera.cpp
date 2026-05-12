@@ -17,8 +17,8 @@
 #include <numbers>
 
 namespace Raytracer {
-    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen)
-        : _origin(origin), _screen(screen) {}
+    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen, const ObjectList &primitives, const LightList &lights)
+        : _origin(origin), _screen(screen), _primitives(primitives), _lights(lights) {}
 
     const plugin::OriginPOV &Camera::origin() const {
         return _origin.get();
@@ -93,7 +93,7 @@ namespace Raytracer {
         return _integrator->integrate(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth, rng);
     }
 
-    const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
+    const std::vector<Color> Camera::compute() const {
         prepareFrame();
         auto [width, height] = resolution();
         std::vector<Color> pixels(static_cast<std::size_t>(width * height));
@@ -109,7 +109,7 @@ namespace Raytracer {
             threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
                 for (int y = static_cast<int>(t); y < height; y += static_cast<int>(_numThreads)) {
                     for (int x = 0; x < width; ++x)
-                        pixels[y * width + x] = computePixel(x, y, objects, lights, rng);
+                        pixels[y * width + x] = computePixel(x, y, _primitives, _lights, rng);
                 }
             });
         }
@@ -118,8 +118,8 @@ namespace Raytracer {
         return pixels;
     }
 
-    void Camera::render(const ObjectList &objects, const LightList &lights) const {
-        auto pixels = compute(objects, lights);
+    void Camera::render() const {
+        auto pixels = compute();
         auto [width, height] = resolution();
 
         if (!_renderer.createPPM(pixels, width, height)) {

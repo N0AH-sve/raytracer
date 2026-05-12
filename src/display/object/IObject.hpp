@@ -14,7 +14,8 @@ namespace Raytracer::display {
     public:
         virtual ~IObject() = default;
 
-        virtual void draw(sf::RenderWindow &window) = 0;
+        virtual void draw(sf::RenderWindow &window) const = 0;
+        virtual void setPosition(sf::Vector2f position) = 0;
     protected:
     private:
     };

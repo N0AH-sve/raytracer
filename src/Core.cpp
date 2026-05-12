@@ -56,7 +56,7 @@ namespace Raytracer {
         if (!origin || !screen)
             throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
 
-        _camera = std::make_unique<Camera>(*origin, *screen);
+        _camera = std::make_unique<Camera>(*origin, *screen, getSceneObjects(), getLights());
     }
 
     void Core::setupRenderer() {
@@ -149,8 +149,7 @@ namespace Raytracer {
             _plugins = std::make_unique<plugin::Plugins>("./plugins", _arg, _libDataList);
             setupCamera();
             setupRenderer();
-            display::SFML(_arg).run();
-            _camera->render(getSceneObjects(), getLights());
+            display::SFML(_arg, std::move(_camera)).run();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;

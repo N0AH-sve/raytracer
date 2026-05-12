@@ -17,7 +17,9 @@ namespace Raytracer::display {
         Rectangle(sf::Vector2f size, sf::Vector2f position, sf::Color color);
         ~Rectangle() = default;
 
-        void draw(sf::RenderWindow &window) override { window.draw(_shape); };
+        void draw(sf::RenderWindow &window) const override { window.draw(_shape); };
+        void setOutline(sf::Color color, float thickness) { _shape.setOutlineColor(color); _shape.setOutlineThickness(thickness); }
+        void setPosition(sf::Vector2f position) override { _shape.setPosition(position); }
     protected:
     private:
         sf::RectangleShape _shape;

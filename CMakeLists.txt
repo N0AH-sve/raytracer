@@ -37,6 +37,7 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/utils/Color.cpp
     ${CMAKE_SOURCE_DIR}/src/display/SFML.cpp
     ${CMAKE_SOURCE_DIR}/src/display/Menu.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/Render.cpp
     ${CMAKE_SOURCE_DIR}/src/display/object/Text.cpp
     ${CMAKE_SOURCE_DIR}/src/display/object/Rectangle.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/AIntegrator.cpp

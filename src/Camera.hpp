@@ -6,7 +6,6 @@
 */
 
 #pragma once
-#include "IObject.hpp"
 #include "Render.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
@@ -25,7 +24,7 @@ namespace Raytracer {
         using ObjectList = IIntegrator::ObjectList;
         using LightList = IIntegrator::LightList;
 
-        Camera(plugin::OriginPOV &, plugin::Screen &);
+        Camera(plugin::OriginPOV &, plugin::Screen &, const ObjectList &, const LightList &);
         ~Camera() = default;
 
         const plugin::OriginPOV &origin() const;
@@ -34,8 +33,8 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
-        void render(const ObjectList &, const LightList &) const;
+        [[nodiscard]] const std::vector<Color> compute() const;
+        void render() const;
 
         void setIntegrator(std::unique_ptr<IIntegrator> integrator) {
             _integrator = std::move(integrator);
@@ -47,6 +46,8 @@ namespace Raytracer {
         }
         void setMaxDepth(int d) { _maxDepth = d; }
         void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
+
+        Render renderer() const { return _renderer; }
 
     private:
         struct CameraFrame {
@@ -65,6 +66,8 @@ namespace Raytracer {
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
+        const ObjectList &_primitives;
+        const LightList &_lights;
         Render _renderer;
         std::unique_ptr<IIntegrator> _integrator;
         int _samplesPerPixel{1};
