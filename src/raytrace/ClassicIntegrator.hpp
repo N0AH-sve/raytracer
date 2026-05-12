@@ -11,14 +11,14 @@
 namespace Raytracer {
     class ClassicIntegrator : public AIntegrator {
     public:
-        Color integrate(const math::Ray3d &ray, const ObjectList &objects, const LightList &lights,
+        Color integrate(const math::Ray3d &ray, const IAccelerator &accel, const LightList &lights,
                         int depth, std::mt19937 &rng) const override;
 
     private:
         Color evalPhong(const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
-                        const math::Vec3d &viewDir, double shininess, const ObjectList &objects,
+                        const math::Vec3d &viewDir, double shininess, const IAccelerator &accel,
                         const LightList &lights) const;
-        Color shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects,
+        Color shadeClassicRay(const math::Ray3d &ray, const IAccelerator &accel,
                                const LightList &lights, int depth) const;
     };
 } // namespace Raytracer

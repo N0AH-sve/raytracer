@@ -8,10 +8,12 @@
 #pragma once
 #include "IObject.hpp"
 #include "Render.hpp"
+#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
+#include "raytrace/IAccelerator.hpp"
 #include "raytrace/IIntegrator.hpp"
 #include "utils/Color.hpp"
 #include <memory>
@@ -22,7 +24,7 @@
 namespace Raytracer {
     class Camera {
     public:
-        using ObjectList = IIntegrator::ObjectList;
+        using ObjectList = std::vector<IObject *>;
         using LightList = IIntegrator::LightList;
 
         Camera(plugin::OriginPOV &, plugin::Screen &);
@@ -60,7 +62,7 @@ namespace Raytracer {
 
         void prepareFrame() const;
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
-        [[nodiscard]] Color computePixel(int x, int y, const ObjectList &objects,
+        [[nodiscard]] Color computePixel(int x, int y, const IAccelerator &accel,
                                          const LightList &lights, std::mt19937 &rng) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
