@@ -80,7 +80,7 @@ namespace Raytracer::plugin {
                 _TransformationPlugin.createObjectsFromLibDataAs(transParam.name, transformationLibData);
                 auto &transObject = _TransformationPlugin.pluginInfos().at(transParam.name).objects.back();
                 if (auto *t = dynamic_cast<ITransformation *>(transObject.get())) {
-                    combined = combined * t->getMatrix();
+                    combined = t->getMatrix() * combined;
                     hasAny = true;
                 }
             }
