@@ -69,4 +69,16 @@ namespace Raytracer::plugin {
         return true;
     }
 
+    std::optional<AABB> Cone::boundingBox() const {
+        auto base = pos();
+        auto apex = pos() + dir().normalized() * _height;
+        auto r = math::makeVec<double, 3>({_radius, _radius, _radius});
+        math::Vec3d minPt, maxPt;
+        for (int i = 0; i < 3; ++i) {
+            minPt.data[i][0] = std::min(base.data[i][0] - _radius, apex.data[i][0]);
+            maxPt.data[i][0] = std::max(base.data[i][0] + _radius, apex.data[i][0]);
+        }
+        return AABB{minPt, maxPt};
+    }
+
 } // namespace Raytracer::plugin

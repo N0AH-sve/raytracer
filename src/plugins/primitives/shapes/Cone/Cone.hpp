@@ -23,6 +23,7 @@ namespace Raytracer::plugin {
         double radius() const { return _radius; }
         double height() const { return _height; }
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        std::optional<AABB> boundingBox() const override;
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {
