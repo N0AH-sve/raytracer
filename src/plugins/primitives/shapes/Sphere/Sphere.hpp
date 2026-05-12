@@ -20,6 +20,7 @@ namespace Raytracer::plugin {
         ~Sphere() = default;
 
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        std::optional<AABB> boundingBox() const override;
         double radius() const { return _radius; }
 
     protected:

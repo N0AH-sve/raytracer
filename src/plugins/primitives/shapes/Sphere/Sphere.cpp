@@ -41,4 +41,9 @@ namespace Raytracer::plugin {
         return true;
     }
 
+    std::optional<AABB> Sphere::boundingBox() const {
+        auto r = math::makeVec<double, 3>({_radius, _radius, _radius});
+        return AABB{pos() - r, pos() + r};
+    }
+
 } // namespace Raytracer::plugin
