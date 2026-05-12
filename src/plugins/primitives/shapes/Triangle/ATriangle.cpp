@@ -3,8 +3,20 @@
 //
 
 #include "ATriangle.hpp"
+#include <algorithm>
 
 namespace Raytracer::plugin {
+
+    std::optional<AABB> ATriangle::boundingBox() const {
+        constexpr double eps = 1e-4;
+        math::Vec3d mn, mx;
+        for (int i = 0; i < 3; ++i) {
+            mn.data[i][0] = std::min({_Apoint.data[i][0], _Bpoint.data[i][0], _Cpoint.data[i][0]}) - eps;
+            mx.data[i][0] = std::max({_Apoint.data[i][0], _Bpoint.data[i][0], _Cpoint.data[i][0]}) + eps;
+        }
+        return AABB{mn, mx};
+    }
+
 
     bool ATriangle::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
         const auto &vertexA = _Apoint;
