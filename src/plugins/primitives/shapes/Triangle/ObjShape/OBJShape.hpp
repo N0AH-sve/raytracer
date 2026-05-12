@@ -2,12 +2,14 @@
 
 #include "../ATriangle.hpp"
 #include "plugins/primitives/shapes/AShape.hpp"
+#include "raytrace/BVHNode.hpp"
 #include "raytrace/IAccelerator.hpp"
 #include "utils/FuncObject.hpp"
 #include "utils/RawValue.hpp"
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace Raytracer::plugin {
@@ -36,6 +38,22 @@ namespace Raytracer::plugin {
         void bakeTransformation(const TransformMatrix &matrix) override;
 
     private:
+        class TriangleBVHLeaf : public IAccelerator {
+        public:
+            TriangleBVHLeaf(const OBJTriangle *tri, const AABB &box) : _tri(tri), _box(box) {}
+            std::optional<HitRecord> hit(const math::Ray3d &ray, double tMin,
+                                         double tMax) const override;
+
+        private:
+            const OBJTriangle *_tri;
+            AABB _box;
+        };
+
+        using BVHEntry = std::pair<const OBJTriangle *, AABB>;
+
+        static std::unique_ptr<IAccelerator> _buildBVHTree(std::vector<BVHEntry> &entries,
+                                                            std::size_t start, std::size_t end);
+
         std::vector<OBJTriangle> _triangles{};
         std::unique_ptr<IAccelerator> _innerBVH;
         AABB _overallAABB;

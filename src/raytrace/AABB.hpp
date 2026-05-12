@@ -8,6 +8,7 @@
 #pragma once
 #include "math/Ray.hpp"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace Raytracer {
@@ -26,10 +27,18 @@ namespace Raytracer {
         AABB(const math::Vec3d &mn, const math::Vec3d &mx) : min(mn), max(mx) {}
 
         bool hit(const math::Ray3d &ray, double tMin, double tMax) const {
+            constexpr double eps = 1e-8;
             for (int i = 0; i < 3; ++i) {
-                double invD = 1.0 / ray.direction.data[i][0];
-                double t0 = (min.data[i][0] - ray.origin.data[i][0]) * invD;
-                double t1 = (max.data[i][0] - ray.origin.data[i][0]) * invD;
+                double dir = ray.direction.data[i][0];
+                double origin = ray.origin.data[i][0];
+                if (std::abs(dir) < eps) {
+                    if (origin < min.data[i][0] || origin > max.data[i][0])
+                        return false;
+                    continue;
+                }
+                double invD = 1.0 / dir;
+                double t0 = (min.data[i][0] - origin) * invD;
+                double t1 = (max.data[i][0] - origin) * invD;
                 if (invD < 0.0)
                     std::swap(t0, t1);
                 tMin = std::max(t0, tMin);

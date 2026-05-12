@@ -3,7 +3,6 @@
 //
 
 #include "OBJShape.hpp"
-#include "raytrace/BVHNode.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -12,74 +11,50 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace Raytracer::plugin {
 
-    class TriangleBVHLeaf : public Raytracer::IAccelerator {
-    public:
-        TriangleBVHLeaf(const Raytracer::plugin::OBJTriangle *tri, const Raytracer::AABB &box)
-            : _tri(tri), _box(box) {}
+    std::optional<HitRecord> OBJShape::TriangleBVHLeaf::hit(const math::Ray3d &ray, double tMin,
+                                                              double tMax) const {
+        if (!_box.hit(ray, tMin, tMax))
+            return std::nullopt;
+        HitRecord rec;
+        if (!_tri->hit(ray, tMin, tMax, rec))
+            return std::nullopt;
+        return rec;
+    }
 
-        std::optional<Raytracer::HitRecord> hit(const Raytracer::math::Ray3d &ray, double tMin,
-                                                 double tMax) const override {
-            if (!_box.hit(ray, tMin, tMax))
-                return std::nullopt;
-            Raytracer::HitRecord rec;
-            if (!_tri->hit(ray, tMin, tMax, rec))
-                return std::nullopt;
-            return rec;
-        }
-
-    private:
-        const Raytracer::plugin::OBJTriangle *_tri;
-        Raytracer::AABB _box;
-    };
-
-    using Entry = std::pair<const Raytracer::plugin::OBJTriangle *, Raytracer::AABB>;
-
-    std::unique_ptr<Raytracer::IAccelerator> buildBVH(std::vector<Entry> &entries, std::size_t start,
-                                                       std::size_t end) {
+    std::unique_ptr<IAccelerator> OBJShape::_buildBVHTree(std::vector<BVHEntry> &entries,
+                                                           std::size_t start, std::size_t end) {
         std::size_t count = end - start;
 
-        Raytracer::AABB box = entries[start].second;
+        AABB box = entries[start].second;
         for (std::size_t i = start + 1; i < end; ++i)
-            box = Raytracer::AABB::surrounding(box, entries[i].second);
+            box = AABB::surrounding(box, entries[i].second);
 
         if (count == 1)
             return std::make_unique<TriangleBVHLeaf>(entries[start].first, entries[start].second);
 
         if (count == 2) {
             auto left = std::make_unique<TriangleBVHLeaf>(entries[start].first, entries[start].second);
-            auto right = std::make_unique<TriangleBVHLeaf>(entries[start + 1].first, entries[start + 1].second);
-            return std::make_unique<Raytracer::BVHNode>(std::move(left), std::move(right), box);
+            auto right =
+                std::make_unique<TriangleBVHLeaf>(entries[start + 1].first, entries[start + 1].second);
+            return std::make_unique<BVHNode>(std::move(left), std::move(right), box);
         }
 
         int axis = box.longestAxis();
-        std::sort(entries.begin() + static_cast<long>(start),
-                  entries.begin() + static_cast<long>(end),
-                  [axis](const Entry &a, const Entry &b) {
+        std::sort(entries.begin() + static_cast<long>(start), entries.begin() + static_cast<long>(end),
+                  [axis](const BVHEntry &a, const BVHEntry &b) {
                       return a.second.centroid().data[axis][0] < b.second.centroid().data[axis][0];
                   });
 
         std::size_t mid = start + count / 2;
-        auto left = buildBVH(entries, start, mid);
-        auto right = buildBVH(entries, mid, end);
-        return std::make_unique<Raytracer::BVHNode>(std::move(left), std::move(right), box);
+        auto left = _buildBVHTree(entries, start, mid);
+        auto right = _buildBVHTree(entries, mid, end);
+        return std::make_unique<BVHNode>(std::move(left), std::move(right), box);
     }
-
-} // namespace
-
-namespace Raytracer::plugin {
 
     bool OBJTriangle::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
-        // If ATriangle has a hit implementation, delegate to it. Otherwise, implement intersection here.
-        // return ATriangle::hit(ray, tMin, tMax, rec);
-        return false; // Placeholder
-    }
-
-    void OBJShape::bakeTransformation(const TransformMatrix &matrix) {
-        for (auto &tri : _triangles) {
-            tri.bakeTransformation(matrix);
-        }
+        return ATriangle::hit(ray, tMin, tMax, rec);
     }
 
     void OBJTriangle::bakeTransformation(const TransformMatrix &matrix) {
@@ -96,6 +71,12 @@ namespace Raytracer::plugin {
 
     OBJShape::OBJShape(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
+    }
+
+    void OBJShape::bakeTransformation(const TransformMatrix &matrix) {
+        for (auto &tri : _triangles)
+            tri.bakeTransformation(matrix);
+        _buildBVH();
     }
 
     void OBJShape::_loadOBJ(const std::string &path) {
@@ -133,7 +114,8 @@ namespace Raytracer::plugin {
                     indices.push_back(idx);
                 }
                 for (std::size_t i = 1; i + 1 < indices.size(); ++i)
-                    _triangles.emplace_back(vertices[indices[0]], vertices[indices[i]], vertices[indices[i + 1]]);
+                    _triangles.emplace_back(vertices[indices[0]], vertices[indices[i]],
+                                            vertices[indices[i + 1]]);
             }
         }
         _buildBVH();
@@ -143,7 +125,7 @@ namespace Raytracer::plugin {
         if (_triangles.empty())
             return;
 
-        std::vector<Entry> entries;
+        std::vector<BVHEntry> entries;
         entries.reserve(_triangles.size());
         _overallAABB = AABB{};
         for (const auto &tri : _triangles) {
@@ -153,7 +135,7 @@ namespace Raytracer::plugin {
             }
         }
         if (!entries.empty())
-            _innerBVH = buildBVH(entries, 0, entries.size());
+            _innerBVH = _buildBVHTree(entries, 0, entries.size());
     }
 
     bool OBJShape::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
