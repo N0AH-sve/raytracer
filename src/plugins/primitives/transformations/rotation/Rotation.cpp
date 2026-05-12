@@ -6,6 +6,8 @@
 */
 
 #include "Rotation.hpp"
+#include <cmath>
+#include <numbers>
 
 namespace Raytracer::plugin {
     Rotation::Rotation(data::LibData::Data<utils::RawValue> &data) {
@@ -17,9 +19,9 @@ namespace Raytracer::plugin {
         _rotation = {angleX, angleY, angleZ};
         TransformMatrix rotationMatrix = TransformMatrix::identity();
 
-        float radX = angleX * static_cast<float>(M_PI) / 180.0f;
-        float radY = angleY * static_cast<float>(M_PI) / 180.0f;
-        float radZ = angleZ * static_cast<float>(M_PI) / 180.0f;
+        float radX = angleX * static_cast<float>(std::numbers::pi) / 180.0f;
+        float radY = angleY * static_cast<float>(std::numbers::pi) / 180.0f;
+        float radZ = angleZ * static_cast<float>(std::numbers::pi) / 180.0f;
 
         TransformMatrix rotX = TransformMatrix::identity();
         rotX.data[1][1] = std::cos(radX);
