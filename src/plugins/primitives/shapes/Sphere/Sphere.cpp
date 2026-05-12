@@ -7,6 +7,7 @@
 
 #include "Sphere.hpp"
 #include "math/Matrix.hpp"
+#include "math/Ray.hpp"
 #include "parsing/LibData.hpp"
 #include <cmath>
 
@@ -39,6 +40,14 @@ namespace Raytracer::plugin {
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
         return true;
+    }
+
+    void Sphere::bakeTransformation(const TransformMatrix &matrix) {
+        AShape<Sphere>::bakeTransformation(matrix);
+
+        double scaleX = std::sqrt(matrix.at(0, 0) * matrix.at(0, 0) + matrix.at(1, 0) * matrix.at(1, 0) +
+                                  matrix.at(2, 0) * matrix.at(2, 0));
+        _radius *= scaleX;
     }
 
 } // namespace Raytracer::plugin

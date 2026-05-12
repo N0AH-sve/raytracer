@@ -15,6 +15,8 @@ namespace Raytracer::plugin {
         [[nodiscard]] double radius() const { return _radius; }
         [[nodiscard]] double cylinderRadius() const { return _cylinderRadius; }
 
+        void bakeTransformation(const TransformMatrix &matrix) override;
+
     private:
         [[nodiscard]] std::vector<double> solveQuadratic(double a, double b, double c) const;
         [[nodiscard]] std::vector<double> solveCubic(double a, double b, double c, double d) const;
