@@ -8,6 +8,8 @@
 #include "SFML.hpp"
 #include "exception/SFMLException.hpp"
 #include "font/font_data.h"
+#include <functional>
+#include <map>
 #include <memory>
 
 
@@ -33,11 +35,7 @@ namespace Raytracer::display {
     void SFML::run() {
         while (_window.isOpen()) {
             handleEvents();
-            _window.clear(sf::Color{30, 30, 30});
-            if (_currentWindow == MENU && _menu)
-                _menu->draw(_window);
-            if (_currentWindow == RENDER && _render)
-                _render->draw(_window);
+            draw();
             if (_currentWindow == MENU && _menu->isRendering()) {
                 _fileHandler = std::make_unique<utils::File>(_context.currentScene());
                 _context.setCamera(_fileHandler->camera());
@@ -52,6 +50,22 @@ namespace Raytracer::display {
             }
             _window.display();
         }
+    }
+
+    void SFML::draw() {
+        _window.clear(sf::Color{30, 30, 30});
+
+        const std::map<WindowType, std::function<void()>> drawHandlers = {
+            {MENU, [this]() {
+                _menu->draw(_window);
+            }},
+            {RENDER, [this]() {
+                _render->draw(_window);
+            }},
+        };
+        const auto it = drawHandlers.find(_currentWindow);
+        if (it != drawHandlers.end())
+            it->second();
     }
 
     void SFML::handleBaseEvents() {

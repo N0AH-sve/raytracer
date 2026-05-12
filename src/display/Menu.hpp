@@ -52,6 +52,9 @@ namespace Raytracer::display {
         void getSceneFiles();
         void moveSelection(int offset);
         void chooseSelectedScene();
+        void handleMouseWheelScrolled(const sf::Event &event);
+        void handleMouseButtonPressed(const sf::Event &event);
+        void handleKeyPressed(const sf::Event &event);
         bool isInsideSceneBox(const sf::Vector2f &position) const;
         bool isInsideRenderButton(const sf::Vector2f &position) const;
         std::size_t visibleSceneCount() const;

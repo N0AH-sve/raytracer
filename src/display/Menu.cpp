@@ -12,6 +12,8 @@
 #include <SFML/Window/Keyboard.hpp>
 #include <algorithm>
 #include <filesystem>
+#include <functional>
+#include "exception/SFMLException.hpp"
 #include <memory>
 
 namespace Raytracer::display {
@@ -55,6 +57,8 @@ namespace Raytracer::display {
     void Menu::getSceneFiles() {
         std::string scenesDir = "./scenes";
 
+        if (!std::filesystem::exists(scenesDir) || !std::filesystem::is_directory(scenesDir))
+            throw exception::SFMLException("Scenes directory not found: " + scenesDir);
         _sceneFiles.clear();
         _sceneFiles.push_back({_context.currentScene(), formatSceneName(_context.currentScene())});
         for (const auto &entry : std::filesystem::directory_iterator(scenesDir)) {
@@ -142,7 +146,7 @@ namespace Raytracer::display {
         if (_sceneFiles.empty())
             return;
         _chosenSceneIndex = _selectedSceneIndex;
-        _context.setcurrentScene(_sceneFiles[_selectedSceneIndex].path);
+        _context.setCurrentScene(_sceneFiles[_selectedSceneIndex].path);
         refreshSceneListObjects();
     }
 
@@ -160,14 +164,16 @@ namespace Raytracer::display {
                position.y >= height * 0.80f && position.y <= height * 0.99f;
     }
 
-    void Menu::handleEvents(const sf::Event &event) {
-        if (event.type == sf::Event::MouseWheelScrolled &&
-            isInsideSceneBox({static_cast<float>(event.mouseWheelScroll.x), static_cast<float>(event.mouseWheelScroll.y)})) {
+    void Menu::handleMouseWheelScrolled(const sf::Event &event) {
+        if (isInsideSceneBox({static_cast<float>(event.mouseWheelScroll.x), static_cast<float>(event.mouseWheelScroll.y)}))
             moveSelection(event.mouseWheelScroll.delta < 0 ? 1 : -1);
+    }
+
+    void Menu::handleMouseButtonPressed(const sf::Event &event) {
+        if (event.mouseButton.button != sf::Mouse::Left)
             return;
-        }
-        if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left &&
-            isInsideSceneBox({static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)})) {
+
+        if (isInsideSceneBox({static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)})) {
             const auto &height = _context.windowSize().second;
             const auto rowHeight = height * 0.09f;
             const auto clickedRow = static_cast<std::size_t>((event.mouseButton.y - height * 0.235f) / rowHeight);
@@ -178,19 +184,34 @@ namespace Raytracer::display {
             }
             return;
         }
-        if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left &&
-            isInsideRenderButton({static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)})) {
+        if (isInsideRenderButton({static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)})) {
             chooseSelectedScene();
             rendering = true;
         }
-        if (event.type != sf::Event::KeyPressed)
-            return;
-        if (event.key.code == sf::Keyboard::Enter)
-            chooseSelectedScene();
-        if (event.key.code == sf::Keyboard::Down)
-            moveSelection(1);
-        if (event.key.code == sf::Keyboard::Up)
-            moveSelection(-1);
+    }
+
+    void Menu::handleKeyPressed(const sf::Event &event) {
+        const std::map<sf::Keyboard::Key, std::function<void()>> keyHandlers = {
+            {sf::Keyboard::Enter, [this]() { chooseSelectedScene(); }},
+            {sf::Keyboard::Down, [this]() { moveSelection(1); }},
+            {sf::Keyboard::Up, [this]() { moveSelection(-1); }},
+        };
+        const auto it = keyHandlers.find(event.key.code);
+
+        if (it != keyHandlers.end())
+            it->second();
+    }
+
+    void Menu::handleEvents(const sf::Event &event) {
+        const std::map<sf::Event::EventType, std::function<void()>> eventHandlers = {
+            {sf::Event::MouseWheelScrolled, [this, &event]() { handleMouseWheelScrolled(event); }},
+            {sf::Event::MouseButtonPressed, [this, &event]() { handleMouseButtonPressed(event); }},
+            {sf::Event::KeyPressed, [this, &event]() { handleKeyPressed(event); }},
+        };
+        const auto it = eventHandlers.find(event.type);
+
+        if (it != eventHandlers.end())
+            it->second();
     }
 
     void Menu::draw(sf::RenderWindow &window) {

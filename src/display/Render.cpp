@@ -86,10 +86,8 @@ namespace Raytracer::display {
                 if (_windowClosed || _menu)
                     return;
             }
-            {
-                std::lock_guard<std::mutex> lock(_pendingMutex);
-                _pendingPixels.insert(_pendingPixels.end(), localUpdates.begin(), localUpdates.end());
-            }
+            std::lock_guard<std::mutex> lock(_pendingMutex);
+            _pendingPixels.insert(_pendingPixels.end(), localUpdates.begin(), localUpdates.end());
             _completedPixels.fetch_add(localUpdates.size());
         }
     }
@@ -116,10 +114,8 @@ namespace Raytracer::display {
     void Render::applyPendingPixels() {
         std::vector<PixelUpdate> updates;
 
-        {
-            std::lock_guard<std::mutex> lock(_pendingMutex);
-            updates.swap(_pendingPixels);
-        }
+        std::lock_guard<std::mutex> lock(_pendingMutex);
+        updates.swap(_pendingPixels);
 
         if (updates.empty())
             return;
@@ -157,9 +153,9 @@ namespace Raytracer::display {
         if (_width <= 0 || _height <= 0)
             return;
         const auto windowSize = window.getSize();
-        _sprite.setScale(static_cast<float>(windowSize.x - 400) / static_cast<float>(_width),
-                         static_cast<float>(windowSize.y - 200) / static_cast<float>(_height));
-        _sprite.setPosition(200.0f, 100.0f);
+        _sprite.setScale(static_cast<float>(windowSize.x * 0.8) / static_cast<float>(_width),
+                         static_cast<float>(windowSize.y * 0.8) / static_cast<float>(_height));
+        _sprite.setPosition(windowSize.x * 0.1, windowSize.y * 0.1);
     }
 
     void Render::handleEvents(const sf::Event &event) {
