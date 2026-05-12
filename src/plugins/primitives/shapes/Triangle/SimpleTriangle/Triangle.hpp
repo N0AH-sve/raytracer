@@ -11,6 +11,7 @@ namespace Raytracer::plugin {
         Triangle() = default;
 
         [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        [[nodiscard]] std::optional<AABB> boundingBox() const override { return ATriangle::boundingBox(); }
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {
