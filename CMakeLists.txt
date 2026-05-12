@@ -43,6 +43,9 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/raytrace/AIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/ClassicIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/PathIntegrator.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/LinearAccelerator.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/BVHLeaf.cpp
+    ${CMAKE_SOURCE_DIR}/src/raytrace/BVHAccelerator.cpp
 )
 
 enable_testing()

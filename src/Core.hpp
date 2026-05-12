@@ -23,14 +23,7 @@ namespace Raytracer {
 
     private:
         bool handleArgs();
-        void setupCamera();
-        void setupRenderer();
-        Camera::ObjectList getSceneObjects() const;
-        Camera::LightList getLights() const;
 
         std::string _arg;
-        std::unique_ptr<Camera> _camera;
-        std::unique_ptr<plugin::Plugins> _plugins;
-        std::vector<data::LibData> _libDataList;
     };
 } // namespace Raytracer

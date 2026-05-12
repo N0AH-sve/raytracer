@@ -7,24 +7,27 @@
 
 #pragma once
 #include "Render.hpp"
+#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
+#include "raytrace/IAccelerator.hpp"
 #include "raytrace/IIntegrator.hpp"
 #include "utils/Color.hpp"
 #include <memory>
 #include <random>
 #include <thread>
 #include <vector>
+#include "raytrace/BVHAccelerator.hpp"
 
 namespace Raytracer {
     class Camera {
     public:
-        using ObjectList = IIntegrator::ObjectList;
+        using ObjectList = std::vector<IObject *>;
         using LightList = IIntegrator::LightList;
 
-        Camera(plugin::OriginPOV &, plugin::Screen &, const ObjectList &, const LightList &);
+        Camera(plugin::OriginPOV &, plugin::Screen &, const BVHAccelerator &, const LightList &);
         ~Camera() = default;
 
         const plugin::OriginPOV &origin() const;
@@ -33,8 +36,6 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] const std::vector<Color> compute() const;
-        void render() const;
 
         void setIntegrator(std::unique_ptr<IIntegrator> integrator) {
             _integrator = std::move(integrator);
@@ -61,13 +62,12 @@ namespace Raytracer {
 
         void prepareFrame() const;
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
-        [[nodiscard]] Color computePixel(int x, int y, const ObjectList &objects,
-                                         const LightList &lights, std::mt19937 &rng) const;
+        [[nodiscard]] Color computePixel(int x, int y, std::mt19937 &rng) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
-        const ObjectList &_primitives;
         const LightList &_lights;
+        const IAccelerator &_accelerator;
         Render _renderer;
         std::unique_ptr<IIntegrator> _integrator;
         int _samplesPerPixel{1};

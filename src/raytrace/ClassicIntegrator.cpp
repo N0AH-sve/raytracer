@@ -12,17 +12,17 @@
 
 namespace Raytracer {
 
-    Color ClassicIntegrator::integrate(const math::Ray3d &ray, const ObjectList &objects,
+    Color ClassicIntegrator::integrate(const math::Ray3d &ray, const IAccelerator &accel,
                                        const LightList &lights, int depth, std::mt19937 &) const {
-        return shadeClassicRay(ray, objects, lights, depth);
+        return shadeClassicRay(ray, accel, lights, depth);
     }
 
     Color ClassicIntegrator::evalPhong(const math::Vec3d &point, const math::Vec3d &normal,
                                        const Color &matColor, const math::Vec3d &viewDir,
-                                       double shininess, const ObjectList &objects,
+                                       double shininess, const IAccelerator &accel,
                                        const LightList &lights) const {
         plugin::ILight::ShadowFn shadowFn = [&](const math::Vec3d &dir, double dist) {
-            return inShadow(point, dir, dist, objects);
+            return inShadow(point, dir, dist, accel);
         };
         Color result{0, 0, 0};
         for (auto *lightObj : lights) {
@@ -33,11 +33,11 @@ namespace Raytracer {
         return result;
     }
 
-    Color ClassicIntegrator::shadeClassicRay(const math::Ray3d &ray, const ObjectList &objects,
+    Color ClassicIntegrator::shadeClassicRay(const math::Ray3d &ray, const IAccelerator &accel,
                                               const LightList &lights, int depth) const {
         if (depth == 0)
             return Color{0, 0, 0};
-        auto hit = intersect(ray, objects);
+        auto hit = intersect(ray, accel);
         if (!hit)
             return Color{0, 0, 0};
         const auto *mat = hit->object->material();
@@ -47,10 +47,10 @@ namespace Raytracer {
         plugin::IMaterial::PhongFunc phong =
             [&](const math::Vec3d &point, const math::Vec3d &normal, const Color &matColor,
                 const math::Vec3d &viewDir, double shininess) {
-                return evalPhong(point, normal, matColor, viewDir, shininess, objects, lights);
+                return evalPhong(point, normal, matColor, viewDir, shininess, accel, lights);
             };
         plugin::IMaterial::TraceFunc trace = [&](const math::Ray3d &r) {
-            return shadeClassicRay(r, objects, lights, depth - 1);
+            return shadeClassicRay(r, accel, lights, depth - 1);
         };
         return mat->shadeClassic(ray, *hit, phong, trace);
     }
