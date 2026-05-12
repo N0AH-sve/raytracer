@@ -9,6 +9,7 @@
 #include "IObject.hpp"
 #include "plugins/primitives/materials/IMaterial.hpp"
 #include "plugins/primitives/shapes/IShape.hpp"
+#include "plugins/primitives/transformations/ITransformation.hpp"
 #include <memory>
 
 namespace Raytracer::plugin {
@@ -28,8 +29,14 @@ namespace Raytracer::plugin {
         const IMaterial *material() const { return _material.get(); }
         IShape *shape() { return _shape.get(); }
 
+        void setTransformation(std::unique_ptr<ITransformation> transformation) {
+            _transformation = std::move(transformation);
+        }
+        const ITransformation *transformation() const { return _transformation.get(); }
+
     private:
         std::unique_ptr<IMaterial> _material;
         std::unique_ptr<IShape> _shape;
+        std::unique_ptr<ITransformation> _transformation;
     };
 } // namespace Raytracer::plugin

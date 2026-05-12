@@ -5,12 +5,15 @@
 #include "utils/SpaceData.hpp"
 
 namespace Raytracer::plugin {
-    class Triangle : public AShape<Triangle>, public ATriangle {
+    class Triangle : public ATriangle, public AShape<Triangle> {
+
     public:
         explicit Triangle(data::LibData::Data<utils::RawValue> &data);
         Triangle() = default;
+        ~Triangle() = default;
 
         [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        void bakeTransformation(const TransformMatrix &matrix) override;
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {

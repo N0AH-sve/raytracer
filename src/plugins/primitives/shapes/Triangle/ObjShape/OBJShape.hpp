@@ -18,6 +18,9 @@ namespace Raytracer::plugin {
             _Bpoint = b;
             _Cpoint = c;
         }
+        ~OBJTriangle() override = default;
+        bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        void bakeTransformation(const TransformMatrix &matrix) override;
     };
 
     class OBJShape : public AShape<OBJShape> {
@@ -26,6 +29,7 @@ namespace Raytracer::plugin {
         OBJShape() = default;
 
         [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        void bakeTransformation(const TransformMatrix &matrix) override;
 
     private:
         std::vector<OBJTriangle> _triangles{};

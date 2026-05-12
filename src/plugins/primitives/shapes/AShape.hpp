@@ -27,8 +27,23 @@ namespace Raytracer::plugin {
         void setDir(const math::Matrix<double, 3, 1> &dir) { _dir = dir; }
         math::Matrix<double, 3, 1> pos() const { return _pos; }
         math::Matrix<double, 3, 1> dir() const { return _dir; }
+        void bakeBaseCoords(const TransformMatrix &matrix) {
+            bakePosition(matrix);
+            bakeDirection(matrix);
+        }
+        void bakeTransformation(const TransformMatrix &matrix) override { bakeBaseCoords(matrix); }
 
     private:
+        void bakePosition(const TransformMatrix &matrix) {
+            std::array<double, 3> coords = {_pos.at(0, 0), _pos.at(1, 0), _pos.at(2, 0)};
+            auto p4 = math::makePoint<double, 3>(coords);
+            _pos = math::transformPoint<double, 3>(matrix, p4).toVec3();
+        }
+
+        void bakeDirection(const TransformMatrix &matrix) {
+            _dir = math::transformDir<double, 3>(matrix, _dir).normalized();
+        }
+
         math::Matrix<double, 3, 1> _pos{{{{0.0}, {0.0}, {0.0}}}};
         math::Matrix<double, 3, 1> _dir{{{{0}, {1.0}, {0}}}};
     };

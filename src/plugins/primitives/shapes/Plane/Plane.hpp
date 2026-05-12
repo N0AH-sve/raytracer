@@ -16,6 +16,9 @@ namespace Raytracer::plugin {
 
     class Plane : public AShape<Plane> {
     public:
+        void bakeTransformation(const TransformMatrix &matrix) override;
+
+    public:
         Plane(data::LibData::Data<utils::RawValue> &data);
         Plane() = default;
         ~Plane() = default;
