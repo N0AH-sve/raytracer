@@ -12,6 +12,7 @@ namespace Raytracer::plugin {
         ~Torus() override = default;
 
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
+        std::optional<AABB> boundingBox() const override;
         [[nodiscard]] double radius() const { return _radius; }
         [[nodiscard]] double cylinderRadius() const { return _cylinderRadius; }
 
