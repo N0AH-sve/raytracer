@@ -20,5 +20,8 @@ namespace Raytracer::plugin {
 
         virtual bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const = 0;
         virtual std::optional<AABB> boundingBox() const { return std::nullopt; }
+
+        using TransformMatrix = Raytracer::math::Mat4d;
+        virtual void bakeTransformation(const TransformMatrix &matrix) = 0;
     };
 } // namespace Raytracer::plugin

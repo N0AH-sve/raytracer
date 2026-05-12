@@ -8,6 +8,9 @@ compile_commands.json
 .idea/
 CMakeFiles/
 CMakeCache.txt
+*.cmake
+Makefile
+render.ppm
 
 Testing/
 *.pdf

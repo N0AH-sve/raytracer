@@ -15,6 +15,9 @@
 namespace Raytracer::plugin {
     class Cylinder : public AShape<Cylinder> {
     public:
+        void bakeTransformation(const TransformMatrix &matrix) override;
+
+    public:
         Cylinder(data::LibData::Data<utils::RawValue> &data);
         Cylinder() = default;
         ~Cylinder() = default;

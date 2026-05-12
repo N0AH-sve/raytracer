@@ -7,6 +7,7 @@
 
 #include "Sphere.hpp"
 #include "math/Matrix.hpp"
+#include "math/Ray.hpp"
 #include "parsing/LibData.hpp"
 #include <cmath>
 
@@ -44,6 +45,14 @@ namespace Raytracer::plugin {
     std::optional<AABB> Sphere::boundingBox() const {
         auto r = math::makeVec<double, 3>({_radius, _radius, _radius});
         return AABB{pos() - r, pos() + r};
+    }
+
+    void Sphere::bakeTransformation(const TransformMatrix &matrix) {
+        AShape<Sphere>::bakeTransformation(matrix);
+
+        double scaleX = std::sqrt(matrix.at(0, 0) * matrix.at(0, 0) + matrix.at(1, 0) * matrix.at(1, 0) +
+                                  matrix.at(2, 0) * matrix.at(2, 0));
+        _radius *= scaleX;
     }
 
 } // namespace Raytracer::plugin

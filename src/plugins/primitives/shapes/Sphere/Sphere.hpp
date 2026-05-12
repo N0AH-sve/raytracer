@@ -10,6 +10,7 @@
 #include "plugins/primitives/shapes/AShape.hpp"
 #include "utils/FuncObject.hpp"
 #include "utils/SpaceData.hpp"
+#include "../../transformations/ITransformation.hpp"
 #include <map>
 
 namespace Raytracer::plugin {
@@ -22,6 +23,7 @@ namespace Raytracer::plugin {
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
         std::optional<AABB> boundingBox() const override;
         double radius() const { return _radius; }
+        void bakeTransformation(const TransformMatrix &matrix) override;
 
     protected:
     private:

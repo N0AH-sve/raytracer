@@ -10,6 +10,10 @@
 #include <cmath>
 
 namespace Raytracer::plugin {
+    void Cone::bakeTransformation(const TransformMatrix &matrix) {
+        AShape<Cone>::bakeTransformation(matrix);
+    }
+
     Cone::Cone(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

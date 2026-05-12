@@ -70,6 +70,30 @@ namespace {
 
 namespace Raytracer::plugin {
 
+    bool OBJTriangle::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
+        // If ATriangle has a hit implementation, delegate to it. Otherwise, implement intersection here.
+        // return ATriangle::hit(ray, tMin, tMax, rec);
+        return false; // Placeholder
+    }
+
+    void OBJShape::bakeTransformation(const TransformMatrix &matrix) {
+        for (auto &tri : _triangles) {
+            tri.bakeTransformation(matrix);
+        }
+    }
+
+    void OBJTriangle::bakeTransformation(const TransformMatrix &matrix) {
+        _Apoint = math::transformPoint<double, 3>(
+                      matrix, math::makePoint<double, 3>({_Apoint.at(0, 0), _Apoint.at(1, 0), _Apoint.at(2, 0)}))
+                      .toVec3();
+        _Bpoint = math::transformPoint<double, 3>(
+                      matrix, math::makePoint<double, 3>({_Bpoint.at(0, 0), _Bpoint.at(1, 0), _Bpoint.at(2, 0)}))
+                      .toVec3();
+        _Cpoint = math::transformPoint<double, 3>(
+                      matrix, math::makePoint<double, 3>({_Cpoint.at(0, 0), _Cpoint.at(1, 0), _Cpoint.at(2, 0)}))
+                      .toVec3();
+    }
+
     OBJShape::OBJShape(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }

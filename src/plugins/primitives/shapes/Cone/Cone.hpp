@@ -25,6 +25,8 @@ namespace Raytracer::plugin {
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
         std::optional<AABB> boundingBox() const override;
 
+        void bakeTransformation(const TransformMatrix &matrix) override;
+
     private:
         std::map<std::string, utils::FuncObject> _setters = {
             {"pos",

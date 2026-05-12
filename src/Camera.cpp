@@ -6,6 +6,11 @@
 */
 
 #include "Camera.hpp"
+#include "plugins/lights/ILight.hpp"
+#include "plugins/primitives/SceneObject.hpp"
+#include "plugins/primitives/materials/IMaterial.hpp"
+#include "plugins/primitives/transformations/ITransformation.hpp"
+#include "raytrace/HitRecord.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
 #include "raytrace/BVHAccelerator.hpp"
