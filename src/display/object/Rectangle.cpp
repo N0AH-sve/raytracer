@@ -13,4 +13,18 @@ namespace Raytracer::display {
         _shape.setPosition(position);
         _shape.setFillColor(color);
     }
+
+    void Rectangle::setTexture(const sf::Texture &texture) {
+        _texture = texture;
+        _shape.setTexture(&_texture);
+        _shape.setFillColor(sf::Color::White);
+    }
+
+    bool Rectangle::setTextureFromFile(const std::string &path) {
+        if (!_texture.loadFromFile(path))
+            return false;
+        _shape.setTexture(&_texture);
+        _shape.setFillColor(sf::Color::White);
+        return true;
+    }
 }

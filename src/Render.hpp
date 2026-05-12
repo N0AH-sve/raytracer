@@ -7,11 +7,7 @@
 
 #pragma once
 
-#include "exception/FailedRender.hpp"
 #include "utils/Color.hpp"
-#include <filesystem>
-#include <fstream>
-#include <iostream>
 #include <vector>
 
 namespace Raytracer {

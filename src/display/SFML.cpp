@@ -8,20 +8,26 @@
 #include "SFML.hpp"
 #include "exception/SFMLException.hpp"
 #include "font/font_data.h"
+#include <memory>
+
 
 namespace Raytracer::display {
-    SFML::SFML(std::string &scene, std::unique_ptr<Camera> camera) : _currentScene(std::move(scene)), _camera(std::move(camera)) {
+    SFML::SFML(std::string &scene) : _currentScene(std::move(scene)) {
         sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
 
         _window.create(desktop, "Raytracer");
-        _context.initContext({static_cast<float>(desktop.width), static_cast<float>(desktop.height)},
-            _currentScene, std::move(_camera));
+        _context.initContext({static_cast<float>(desktop.width), static_cast<float>(desktop.height)}, _currentScene, nullptr);
         if (!_font.loadFromMemory(assets_arial_ttf, assets_arial_ttf_len))
             throw Raytracer::exception::SFMLException("Failed to load font from memory");
         _menu = std::make_unique<Menu>(_context);
         _render = std::make_unique<Render>(_context);
         if (!_window.isOpen())
             throw Raytracer::exception::SFMLException("Failed to create SFML window");
+    }
+
+    SFML::~SFML() {
+        if (_render)
+            _render->reset();
     }
 
     void SFML::run() {
@@ -32,9 +38,17 @@ namespace Raytracer::display {
                 _menu->draw(_window);
             if (_currentWindow == RENDER && _render)
                 _render->draw(_window);
-            if (_menu->isRendering()) {
-                _currentWindow = RENDER;
+            if (_currentWindow == MENU && _menu->isRendering()) {
+                _fileHandler = std::make_unique<utils::File>(_context.currentScene());
+                _context.setCamera(_fileHandler->camera());
                 _render->createRender();
+                _currentWindow = RENDER;
+                _menu->setRendering(false);
+            }
+            if (_currentWindow == RENDER && _render->consumeMenuRequest()) {
+                _currentWindow = MENU;
+                _context.setCamera(nullptr);
+                _fileHandler.reset();
             }
             _window.display();
         }

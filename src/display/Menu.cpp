@@ -20,7 +20,7 @@ namespace Raytracer::display {
         const auto &[width, height] = _context.windowSize();
 
         _objects["raytracer"] = std::make_unique<Text>("Raytracer", sf::Vector2f{width * 0.37f, height * 0.02f}, Text::getSize({width, height}, 5), _context.font());
-        _objects["render"] = std::make_unique<Text>("Render", sf::Vector2f{width * 0.45f, height * 0.80f}, Text::getSize({width, height}, 3), _context.font());
+        _objects["04_render"] = std::make_unique<Text>("Render", sf::Vector2f{width * 0.45f, height * 0.80f}, Text::getSize({width, height}, 3), _context.font());
         refreshSceneListObjects();
     }
 
@@ -31,6 +31,11 @@ namespace Raytracer::display {
         sf::Vector2f{width * 0.45f, height * 0.19f}, sf::Color(50, 50, 50));
         recRender->setOutline(sf::Color::Red, 2);
         _objects["recRender"] = std::move(recRender);
+
+        std::unique_ptr<Rectangle> renderButton = std::make_unique<Rectangle>(sf::Vector2f{width * 0.12f, height * 0.07f},
+        sf::Vector2f{width * 0.44f, height * 0.80f}, sf::Color(70, 70, 70));
+        renderButton->setOutline(sf::Color(200, 200, 200), 2);
+        _objects["03_renderButton"] = std::move(renderButton);
 
         std::unique_ptr<Rectangle> sceneBox = std::make_unique<Rectangle>(sf::Vector2f{width * 0.34f, height * 0.52f},
         sf::Vector2f{width * 0.08f, height * 0.20f}, sf::Color(35, 35, 35, 230));
@@ -51,14 +56,14 @@ namespace Raytracer::display {
         std::string scenesDir = "./scenes";
 
         _sceneFiles.clear();
+        _sceneFiles.push_back({_context.currentScene(), formatSceneName(_context.currentScene())});
         for (const auto &entry : std::filesystem::directory_iterator(scenesDir)) {
             if (!entry.is_regular_file() || entry.path().extension() != ".cfg")
                 continue;
+            if (formatSceneName(entry.path().string()) == formatSceneName(_context.currentScene()))
+                continue;
             _sceneFiles.push_back({entry.path().string(), formatSceneName(entry.path().string())});
         }
-        std::sort(_sceneFiles.begin(), _sceneFiles.end(), [](const SceneFile &lhs, const SceneFile &rhs) {
-            return lhs.label < rhs.label;
-        });
         _selectedSceneIndex = 0;
         _chosenSceneIndex = 0;
         for (std::size_t i = 0; i < _sceneFiles.size(); ++i) {
@@ -114,8 +119,8 @@ namespace Raytracer::display {
         for (std::size_t i = 0; i < visibleCount; ++i) {
             const auto sceneIndex = _scrollOffset + i;
             _objects["sceneFile" + std::to_string(i)] = std::make_unique<Text>(_sceneFiles[sceneIndex].label,
-                sf::Vector2f{width * 0.11f, height * 0.245f + rowHeight * i},
-                Text::getSize({width, height}, 1.7), _context.font());
+                sf::Vector2f{width * 0.10f, height * 0.235f + rowHeight * i},
+                Text::getSize({width, height}, 2), _context.font());
         }
     }
 
@@ -175,6 +180,7 @@ namespace Raytracer::display {
         }
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left &&
             isInsideRenderButton({static_cast<float>(event.mouseButton.x), static_cast<float>(event.mouseButton.y)})) {
+            chooseSelectedScene();
             rendering = true;
         }
         if (event.type != sf::Event::KeyPressed)

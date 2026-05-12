@@ -40,6 +40,7 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/display/Render.cpp
     ${CMAKE_SOURCE_DIR}/src/display/object/Text.cpp
     ${CMAKE_SOURCE_DIR}/src/display/object/Rectangle.cpp
+    ${CMAKE_SOURCE_DIR}/src/utils/File.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/AIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/ClassicIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/PathIntegrator.cpp

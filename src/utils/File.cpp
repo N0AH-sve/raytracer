@@ -8,13 +8,14 @@
 #include "File.hpp"
 #include "raytrace/ClassicIntegrator.hpp"
 #include "exception/InvalidArgument.hpp"
+#include "raytrace/BVHAccelerator.hpp"
 #include "raytrace/PathIntegrator.hpp"
 #include "utils/FuncObject.hpp"
 #include <functional>
 #include <map>
 
 
-namespace Raytracer::display {
+namespace Raytracer::utils {
     File::File(const std::string &scene) {
         _plugins = std::make_unique<plugin::Plugins>("./plugins", scene, _libDataList);
         setupCamera();
@@ -39,7 +40,8 @@ namespace Raytracer::display {
         if (!origin || !screen)
             throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
 
-        _camera = std::make_shared<Camera>(*origin, *screen, getSceneObjects(), getLights());
+        _accelerator = std::make_unique<BVHAccelerator>(getSceneObjects());
+        _camera = std::make_shared<Camera>(*origin, *screen, *_accelerator, getLights());
     }
 
     void File::setupRenderer() {

@@ -6,20 +6,17 @@
 */
 
 #include "Camera.hpp"
-#include "plugins/lights/ILight.hpp"
-#include "plugins/primitives/SceneObject.hpp"
-#include "plugins/primitives/materials/IMaterial.hpp"
-#include "plugins/primitives/transformations/ITransformation.hpp"
-#include "raytrace/HitRecord.hpp"
+#include "exception/FailedRender.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
-#include "raytrace/BVHAccelerator.hpp"
+#include "raytrace/IAccelerator.hpp"
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace Raytracer {
-    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen, const BVHAccelerator &accel, const LightList &lights)
-        : _origin(origin), _screen(screen), _accelerator(accel), _lights(lights) {}
+    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen, const IAccelerator &accel, LightList lights)
+        : _origin(origin), _screen(screen), _accelerator(accel), _lights(std::move(lights)) {}
 
     const plugin::OriginPOV &Camera::origin() const {
         return _origin.get();
@@ -91,5 +88,37 @@ namespace Raytracer {
                          static_cast<uint8_t>(b / _samplesPerPixel)};
         }
         return _integrator->integrate(buildRay(x + 0.5, y + 0.5), _accelerator, _lights, _maxDepth, rng);
+    }
+
+    std::vector<Color> Camera::compute() const {
+        prepareFrame();
+        auto [width, height] = resolution();
+        std::vector<Color> pixels(static_cast<std::size_t>(width * height));
+
+        std::mt19937 masterRng{std::random_device{}()};
+        std::vector<std::thread> threads;
+        const auto threadCount = std::min<unsigned>(_threadCount, static_cast<unsigned>(std::max(1, height)));
+
+        threads.reserve(threadCount);
+        for (unsigned t = 0; t < threadCount; ++t) {
+            threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
+                for (int y = static_cast<int>(t); y < height; y += static_cast<int>(threadCount)) {
+                    for (int x = 0; x < width; ++x)
+                        pixels[y * width + x] = computePixel(x, y, rng);
+                }
+            });
+        }
+        for (auto &th : threads)
+            th.join();
+        return pixels;
+    }
+
+    void Camera::render() const {
+        auto pixels = compute();
+        auto [width, height] = resolution();
+
+        if (!_renderer.createPPM(pixels, width, height)) {
+            throw exception::FailedRender("Failed to render the scene.");
+        }
     }
 } // namespace Raytracer

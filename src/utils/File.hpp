@@ -9,10 +9,12 @@
 
 #include "Camera.hpp"
 #include <memory>
+#include <string>
 #include <vector>
 #include "plugins/Plugins.hpp"
+#include "raytrace/IAccelerator.hpp"
 
-namespace Raytracer::display {
+namespace Raytracer::utils {
     class File {
         public:
             File(const std::string &scene);
@@ -21,8 +23,9 @@ namespace Raytracer::display {
 
         protected:
         private:
-            std::shared_ptr<Camera> _camera;
             std::unique_ptr<plugin::Plugins> _plugins;
+            std::unique_ptr<IAccelerator> _accelerator;
+            std::shared_ptr<Camera> _camera;
             std::vector<data::LibData> _libDataList;
             void setupCamera();
             void setupRenderer();

@@ -26,6 +26,7 @@ namespace Raytracer::display {
         void handleEvents(const sf::Event &event);
         void draw(sf::RenderWindow &window);
         bool isRendering() const { return rendering; }
+        void setRendering(bool value) { rendering = value; }
 
     protected:
     private:

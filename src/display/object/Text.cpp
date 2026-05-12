@@ -9,10 +9,10 @@
 
 namespace Raytracer::display {
     Text::Text(std::string str, sf::Vector2f position, unsigned int size, const sf::Font &font) {
+        _text.setFont(font);
         _text.setString(str);
         _text.setCharacterSize(size);
         _text.setPosition(position);
-        _text.setFont(font);
     }
 
     int Text::getSize(sf::Vector2f windowSize, double size) {

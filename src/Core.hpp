@@ -6,12 +6,9 @@
 */
 
 #pragma once
-#include "Camera.hpp"
-#include "parsing/LibData.hpp"
-#include <memory>
 
-#include "plugins/Plugins.hpp"
 #include <string>
+#include <vector>
 
 namespace Raytracer {
     class Core {
@@ -23,7 +20,10 @@ namespace Raytracer {
 
     private:
         bool handleArgs();
+        void renderFile() const;
 
-        std::string _arg;
+        std::vector<std::string> _arg;
+        std::string _sceneFile;
+        bool _display{false};
     };
 } // namespace Raytracer
