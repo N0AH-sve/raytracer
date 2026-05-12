@@ -11,16 +11,16 @@
 
 namespace Raytracer {
 
-    Color PathIntegrator::integrate(const math::Ray3d &ray, const ObjectList &objects,
+    Color PathIntegrator::integrate(const math::Ray3d &ray, const IAccelerator &accel,
                                     const LightList &, int depth, std::mt19937 &rng) const {
-        return traceRay(ray, objects, depth, rng);
+        return traceRay(ray, accel, depth, rng);
     }
 
-    Color PathIntegrator::traceRay(const math::Ray3d &ray, const ObjectList &objects, int depth,
+    Color PathIntegrator::traceRay(const math::Ray3d &ray, const IAccelerator &accel, int depth,
                                     std::mt19937 &rng) const {
         if (depth == 0)
             return Color{0, 0, 0};
-        auto hit = intersect(ray, objects);
+        auto hit = intersect(ray, accel);
         if (!hit)
             return _backgroundColor;
         const auto *mat = hit->object->material();
@@ -29,7 +29,7 @@ namespace Raytracer {
         auto result = mat->scatter(ray, *hit, rng);
         if (!result.didScatter)
             return result.emitted;
-        return result.emitted + result.attenuation * traceRay(result.scattered, objects, depth - 1, rng);
+        return result.emitted + result.attenuation * traceRay(result.scattered, accel, depth - 1, rng);
     }
 
 } // namespace Raytracer

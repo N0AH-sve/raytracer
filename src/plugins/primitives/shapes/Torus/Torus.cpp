@@ -153,4 +153,10 @@ namespace Raytracer::plugin {
         return true;
     }
 
+    std::optional<AABB> Torus::boundingBox() const {
+        double outer = _radius + _cylinderRadius;
+        auto ext = math::makeVec<double, 3>({outer, _cylinderRadius, outer});
+        return AABB{pos() - ext, pos() + ext};
+    }
+
 } // namespace Raytracer::plugin

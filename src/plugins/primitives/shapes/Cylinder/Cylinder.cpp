@@ -69,4 +69,13 @@ namespace Raytracer::plugin {
         return true;
     }
 
+    std::optional<AABB> Cylinder::boundingBox() const {
+        auto p = pos();
+        auto r = math::makeVec<double, 3>({_radius, 0.0, _radius});
+        math::Vec3d minPt = p - r;
+        math::Vec3d maxPt = p + r;
+        maxPt.data[1][0] = p.data[1][0] + _height;
+        return AABB{minPt, maxPt};
+    }
+
 } // namespace Raytracer::plugin

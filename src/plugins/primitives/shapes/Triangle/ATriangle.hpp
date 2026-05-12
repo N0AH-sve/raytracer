@@ -4,11 +4,13 @@
 #include "plugins/primitives/shapes/IShape.hpp"
 
 namespace Raytracer::plugin {
-    class ATriangle : public IShape {
+    class ATriangle : virtual public IShape {
     public:
         ATriangle() = default;
+        [[nodiscard]] bool hit(const math::Ray3d &ray, double tMin, double tMax,
+                               HitRecord &rec) const override;
+        [[nodiscard]] std::optional<AABB> boundingBox() const override;
         virtual ~ATriangle() noexcept = default;
-        bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
         virtual void bakeTransformation(const TransformMatrix &matrix) override = 0;
 
     protected:

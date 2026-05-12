@@ -13,6 +13,7 @@
 #include "raytrace/HitRecord.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
+#include "raytrace/BVHAccelerator.hpp"
 #include <cmath>
 #include <numbers>
 
@@ -72,7 +73,7 @@ namespace Raytracer {
         return math::Ray3d(_frame.origin, dir);
     }
 
-    Color Camera::computePixel(int x, int y, const ObjectList &objects, const LightList &lights,
+    Color Camera::computePixel(int x, int y, const IAccelerator &accel, const LightList &lights,
                                 std::mt19937 &rng) const {
         if (!_integrator)
             throw std::runtime_error("No integrator set for the camera.");
@@ -81,7 +82,7 @@ namespace Raytracer {
             double r = 0, g = 0, b = 0;
             for (int s = 0; s < _samplesPerPixel; ++s) {
                 auto c = _integrator->integrate(buildRay(x + jitter(rng), y + jitter(rng)),
-                                                objects, lights, _maxDepth, rng);
+                                                accel, lights, _maxDepth, rng);
                 r += c.r();
                 g += c.g();
                 b += c.b();
@@ -90,7 +91,7 @@ namespace Raytracer {
                          static_cast<uint8_t>(g / _samplesPerPixel),
                          static_cast<uint8_t>(b / _samplesPerPixel)};
         }
-        return _integrator->integrate(buildRay(x + 0.5, y + 0.5), objects, lights, _maxDepth, rng);
+        return _integrator->integrate(buildRay(x + 0.5, y + 0.5), accel, lights, _maxDepth, rng);
     }
 
     const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
@@ -98,9 +99,11 @@ namespace Raytracer {
         auto [width, height] = resolution();
         std::vector<Color> pixels(static_cast<std::size_t>(width * height));
 
+        BVHAccelerator accel(objects);
+
         std::mt19937 masterRng{std::random_device{}()};
         std::vector<std::thread> threads;
-        if (_numThreads < height * width)
+        if (_numThreads < static_cast<unsigned>(height * width))
             threads.reserve(_numThreads);
         else
             threads.reserve(static_cast<std::size_t>(height));
@@ -109,7 +112,7 @@ namespace Raytracer {
             threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
                 for (int y = static_cast<int>(t); y < height; y += static_cast<int>(_numThreads)) {
                     for (int x = 0; x < width; ++x)
-                        pixels[y * width + x] = computePixel(x, y, objects, lights, rng);
+                        pixels[y * width + x] = computePixel(x, y, accel, lights, rng);
                 }
             });
         }
