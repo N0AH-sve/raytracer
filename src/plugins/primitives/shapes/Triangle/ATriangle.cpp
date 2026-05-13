@@ -43,6 +43,8 @@ namespace Raytracer::plugin {
             return false;
         rec.t = t;
         rec.point = ray.at(t).toVec3();
+        rec.u = u;
+        rec.v = v;
         math::Vec3d outwardNormal = edge1.cross(edge2).normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
