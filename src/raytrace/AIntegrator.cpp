@@ -6,6 +6,7 @@
 */
 
 #include "raytrace/AIntegrator.hpp"
+#include <cmath>
 #include <limits>
 
 namespace Raytracer {

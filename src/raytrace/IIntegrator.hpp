@@ -16,6 +16,7 @@
 namespace Raytracer {
     class IIntegrator {
     public:
+        using ObjectList = std::vector<IObject *>;
         using LightList = std::vector<IObject *>;
 
         virtual ~IIntegrator() = default;

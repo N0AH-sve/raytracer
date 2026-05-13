@@ -6,6 +6,7 @@ add_executable(${NAME}
 target_link_libraries(${NAME} PRIVATE
     dl
     config++
+    ${SFML_LIBRARIES}
 )
 
 target_include_directories(${NAME} PRIVATE
