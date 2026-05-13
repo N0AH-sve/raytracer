@@ -32,18 +32,12 @@ namespace Raytracer::plugin {
         auto pos_x = oc.data[0][0];
         auto pos_y = oc.data[1][0];
         auto pos_z = oc.data[2][0];
+        constexpr double epsilon = 0.001;
 
         auto a = dir_x * dir_x + dir_z * dir_z;
         auto b = 2.0 * (pos_x * dir_x + pos_z * dir_z);
         auto c = pos_x * pos_x + pos_z * pos_z - _radius * _radius;
         auto discriminant = b * b - 4.0 * a * c;
-
-        if (std::abs(a) < 0.001 || discriminant < 0.0)
-            return false;
-
-        auto sqrtD = std::sqrt(discriminant);
-        auto t1 = (-b - sqrtD) / (2.0 * a);
-        auto t2 = (-b + sqrtD) / (2.0 * a);
 
         auto inRange = [&](double t) {
             if (t <= tMin || t >= tMax)
@@ -52,18 +46,51 @@ namespace Raytracer::plugin {
             return y >= 0.0 && y <= _height;
         };
 
-        double t = -1.0;
-        if (inRange(t1))
-            t = t1;
-        else if (inRange(t2))
-            t = t2;
-        else
+        double closestT = tMax;
+        math::Vec3d outwardNormal;
+        bool hitAny = false;
+
+        auto setSideCandidate = [&](double candidate) {
+            if (inRange(candidate) && candidate < closestT) {
+                closestT = candidate;
+                auto point = ray.at(candidate).toVec3();
+                auto local = point - pos();
+                outwardNormal = math::makeVec<double, 3>({local.data[0][0], 0.0, local.data[2][0]}).normalized();
+                hitAny = true;
+            }
+        };
+
+        if (std::abs(a) >= epsilon && discriminant >= 0.0) {
+            auto sqrtD = std::sqrt(discriminant);
+            auto t1 = (-b - sqrtD) / (2.0 * a);
+            auto t2 = (-b + sqrtD) / (2.0 * a);
+            setSideCandidate(t1);
+            setSideCandidate(t2);
+        }
+
+        auto setCapCandidate = [&](double y, const math::Vec3d &normal) {
+            if (std::abs(dir_y) < epsilon)
+                return;
+            double candidate = (y - pos_y) / dir_y;
+            if (candidate <= tMin || candidate >= closestT)
+                return;
+            auto x = pos_x + candidate * dir_x;
+            auto z = pos_z + candidate * dir_z;
+            if (x * x + z * z <= _radius * _radius) {
+                closestT = candidate;
+                outwardNormal = normal;
+                hitAny = true;
+            }
+        };
+
+        setCapCandidate(0.0, math::makeVec<double, 3>({0.0, -1.0, 0.0}));
+        setCapCandidate(_height, math::makeVec<double, 3>({0.0, 1.0, 0.0}));
+
+        if (!hitAny)
             return false;
 
-        rec.t = t;
-        rec.point = ray.at(t).toVec3();
-        auto local = rec.point - pos();
-        auto outwardNormal = math::makeVec<double, 3>({local.data[0][0], 0.0, local.data[2][0]}).normalized();
+        rec.t = closestT;
+        rec.point = ray.at(closestT).toVec3();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
         return true;

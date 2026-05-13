@@ -21,6 +21,7 @@ namespace Raytracer::plugin {
     bool Cone::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
         auto axis = dir().normalized();
         auto oc = ray.origin.toVec3() - pos();
+        constexpr double epsilon = 0.001;
 
         double k2 = (_radius / _height) * (_radius / _height);
         double dir_axis = ray.direction.dot(axis);
@@ -42,28 +43,55 @@ namespace Raytracer::plugin {
             return y >= 0.0 && y <= _height;
         };
 
-        double t = -1.0;
-        if (std::abs(a) < 0.001) {
-            if (std::abs(b) >= 0.001) {
+        double closestT = tMax;
+        bool hitSide = false;
+        bool hitBase = false;
+
+        auto setSideCandidate = [&](double candidate) {
+            if (inRange(candidate) && candidate < closestT) {
+                closestT = candidate;
+                hitSide = true;
+                hitBase = false;
+            }
+        };
+
+        if (std::abs(a) < epsilon) {
+            if (std::abs(b) >= epsilon) {
                 double candidate = -c / b;
-                if (inRange(candidate))
-                    t = candidate;
+                setSideCandidate(candidate);
             }
         } else if (discriminant >= 0.0) {
             auto sqrtD = std::sqrt(discriminant);
             auto t1 = (-b - sqrtD) / (2.0 * a);
             auto t2 = (-b + sqrtD) / (2.0 * a);
-            if (inRange(t1))
-                t = t1;
-            else if (inRange(t2))
-                t = t2;
+            setSideCandidate(t1);
+            setSideCandidate(t2);
         }
 
-        if (t < 0.0)
+        if (std::abs(dir_axis) >= epsilon) {
+            double baseT = -oc_axis / dir_axis;
+            if (baseT > tMin && baseT < closestT) {
+                auto local = oc + ray.direction * baseT;
+                auto radial = local - axis * local.dot(axis);
+                if (radial.lengthSquared() <= _radius * _radius) {
+                    closestT = baseT;
+                    hitSide = false;
+                    hitBase = true;
+                }
+            }
+        }
+
+        if (!hitSide && !hitBase)
             return false;
 
-        rec.t = t;
-        rec.point = ray.at(t).toVec3();
+        rec.t = closestT;
+        rec.point = ray.at(closestT).toVec3();
+        if (hitBase) {
+            auto outwardNormal = -axis;
+            rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
+            rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+            return true;
+        }
         auto local = rec.point - pos();
         auto y = local.dot(axis);
         auto localPerp = local - axis * y;
