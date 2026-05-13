@@ -34,5 +34,6 @@ namespace Raytracer::plugin {
             return Color{0, 0, 0};
         }
         virtual Color emitted() const { return Color{0, 0, 0}; }
+        virtual double castsShadow() const { return 1.0; }
     };
 } // namespace Raytracer::plugin

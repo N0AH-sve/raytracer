@@ -23,7 +23,7 @@ namespace Raytracer::plugin {
 
     class ILight : public AObject {
     public:
-        using ShadowFn = std::function<bool(const math::Vec3d &dir, double dist)>;
+        using ShadowFn = std::function<double(const math::Vec3d &dir, double dist)>;
 
         virtual ~ILight() = default;
 

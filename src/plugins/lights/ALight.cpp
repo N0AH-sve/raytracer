@@ -73,9 +73,10 @@ namespace Raytracer::plugin {
                            double shininess, const ShadowFn &shadowFn) const {
         Color result = ambientTerm(point, normal, matColor, shadowFn);
         auto s = sample(point);
-        if (s.valid && castsShadows() && shadowFn(s.direction, s.distance))
+        double shadowFactor = (s.valid && castsShadows()) ? shadowFn(s.direction, s.distance) : 0.0;
+        if (shadowFactor >= 1.0)
             return result;
-        return result + shade(s, normal, matColor, viewDir, shininess);
+        return result + shade(s, normal, matColor, viewDir, shininess) * (1.0 - shadowFactor);
     }
 
 } // namespace Raytracer::plugin

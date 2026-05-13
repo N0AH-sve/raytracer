@@ -19,7 +19,7 @@ namespace Raytracer {
     protected:
         [[nodiscard]] std::optional<HitRecord> intersect(const math::Ray3d &ray,
                                                           const IAccelerator &accel) const;
-        [[nodiscard]] bool inShadow(const math::Vec3d &point, const math::Vec3d &dir,
-                                    double distance, const IAccelerator &accel) const;
+        [[nodiscard]] double inShadow(const math::Vec3d &point, const math::Vec3d &dir,
+                                      double distance, const IAccelerator &accel) const;
     };
 } // namespace Raytracer

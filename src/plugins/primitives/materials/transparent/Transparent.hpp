@@ -18,6 +18,7 @@ namespace Raytracer::plugin {
         ~Transparent() = default;
 
         Color color() const override { return _inner ? _inner->color() : Color{255, 255, 255}; }
+        double castsShadow() const override { return _opacity; }
 
         ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec,
                               std::mt19937 &rng) const override;

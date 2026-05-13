@@ -18,6 +18,7 @@ namespace Raytracer::plugin {
         ~Refraction() = default;
 
         Color color() const override { return _inner ? _inner->color() : Color{255, 255, 255}; }
+        double castsShadow() const override { return 0.0; }
 
         ScatterResult scatter(const math::Ray3d &in, const HitRecord &rec,
                               std::mt19937 &rng) const override;
