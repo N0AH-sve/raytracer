@@ -17,6 +17,8 @@ namespace Raytracer {
         double t{0.0};
         math::Vec3d point{};
         math::Vec3d normal{};
+        double u{0.0};
+        double v{0.0};
         bool frontFace{false};
         plugin::SceneObject *object{nullptr};
 
