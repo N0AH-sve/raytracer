@@ -9,7 +9,9 @@
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "parsing/LibData.hpp"
+#include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace Raytracer::plugin {
     Sphere::Sphere(data::LibData::Data<utils::RawValue> &data) {
@@ -39,6 +41,8 @@ namespace Raytracer::plugin {
         auto outwardNormal = (rec.point - pos()).normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        rec.u = 0.5 + std::atan2(outwardNormal.data[2][0], outwardNormal.data[0][0]) / (2.0 * std::numbers::pi);
+        rec.v = 0.5 - std::asin(std::clamp(outwardNormal.data[1][0], -1.0, 1.0)) / std::numbers::pi;
         return true;
     }
 
