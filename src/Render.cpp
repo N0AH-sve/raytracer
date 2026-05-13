@@ -6,6 +6,10 @@
 */
 
 #include "Render.hpp"
+#include "utils/Color.hpp"
+#include <filesystem>
+#include <fstream>
+#include <iostream>
 
 namespace Raytracer {
     bool Render::createPPM(const std::vector<Color> &pixels, std::size_t width, std::size_t height) const {

@@ -6,20 +6,17 @@
 */
 
 #include "Camera.hpp"
-#include "plugins/lights/ILight.hpp"
-#include "plugins/primitives/SceneObject.hpp"
-#include "plugins/primitives/materials/IMaterial.hpp"
-#include "plugins/primitives/transformations/ITransformation.hpp"
-#include "raytrace/HitRecord.hpp"
+#include "exception/FailedRender.hpp"
 #include "plugins/camera/OriginPOV.hpp"
 #include "plugins/camera/Screen.hpp"
-#include "raytrace/BVHAccelerator.hpp"
+#include "raytrace/IAccelerator.hpp"
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace Raytracer {
-    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen)
-        : _origin(origin), _screen(screen) {}
+    Camera::Camera(plugin::OriginPOV &origin, plugin::Screen &screen, const IAccelerator &accel, LightList lights)
+        : _origin(origin), _screen(screen), _accelerator(accel), _lights(std::move(lights)) {}
 
     const plugin::OriginPOV &Camera::origin() const {
         return _origin.get();
@@ -30,6 +27,8 @@ namespace Raytracer {
     }
 
     std::pair<int, int> Camera::resolution() const {
+        if (_resolutionOverride)
+            return *_resolutionOverride;
         return screen().resolution();
     }
 
@@ -73,8 +72,7 @@ namespace Raytracer {
         return math::Ray3d(_frame.origin, dir);
     }
 
-    Color Camera::computePixel(int x, int y, const IAccelerator &accel, const LightList &lights,
-                                std::mt19937 &rng) const {
+    Color Camera::computePixel(int x, int y, std::mt19937 &rng) const {
         if (!_integrator)
             throw std::runtime_error("No integrator set for the camera.");
         if (_samplesPerPixel > 1) {
@@ -82,7 +80,7 @@ namespace Raytracer {
             double r = 0, g = 0, b = 0;
             for (int s = 0; s < _samplesPerPixel; ++s) {
                 auto c = _integrator->integrate(buildRay(x + jitter(rng), y + jitter(rng)),
-                                                accel, lights, _maxDepth, rng);
+                                                _accelerator, _lights, _maxDepth, rng);
                 r += c.r();
                 g += c.g();
                 b += c.b();
@@ -91,28 +89,24 @@ namespace Raytracer {
                          static_cast<uint8_t>(g / _samplesPerPixel),
                          static_cast<uint8_t>(b / _samplesPerPixel)};
         }
-        return _integrator->integrate(buildRay(x + 0.5, y + 0.5), accel, lights, _maxDepth, rng);
+        return _integrator->integrate(buildRay(x + 0.5, y + 0.5), _accelerator, _lights, _maxDepth, rng);
     }
 
-    const std::vector<Color> Camera::compute(const ObjectList &objects, const LightList &lights) const {
+    std::vector<Color> Camera::compute() const {
         prepareFrame();
         auto [width, height] = resolution();
         std::vector<Color> pixels(static_cast<std::size_t>(width * height));
 
-        BVHAccelerator accel(objects);
-
         std::mt19937 masterRng{std::random_device{}()};
         std::vector<std::thread> threads;
-        if (_numThreads < static_cast<unsigned>(height * width))
-            threads.reserve(_numThreads);
-        else
-            threads.reserve(static_cast<std::size_t>(height));
+        const auto threadCount = std::min<unsigned>(_threadCount, static_cast<unsigned>(std::max(1, height)));
 
-        for (unsigned t = 0; t < _numThreads; ++t) {
+        threads.reserve(threadCount);
+        for (unsigned t = 0; t < threadCount; ++t) {
             threads.emplace_back([&, t, rng = std::mt19937{masterRng()}]() mutable {
-                for (int y = static_cast<int>(t); y < height; y += static_cast<int>(_numThreads)) {
+                for (int y = static_cast<int>(t); y < height; y += static_cast<int>(threadCount)) {
                     for (int x = 0; x < width; ++x)
-                        pixels[y * width + x] = computePixel(x, y, accel, lights, rng);
+                        pixels[y * width + x] = computePixel(x, y, rng);
                 }
             });
         }
@@ -121,8 +115,8 @@ namespace Raytracer {
         return pixels;
     }
 
-    void Camera::render(const ObjectList &objects, const LightList &lights) const {
-        auto pixels = compute(objects, lights);
+    void Camera::render() const {
+        auto pixels = compute();
         auto [width, height] = resolution();
 
         if (!_renderer.createPPM(pixels, width, height)) {

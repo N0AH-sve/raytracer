@@ -9,6 +9,7 @@ project(
 )
 
 option(ENABLE_COVERAGE "Enable coverage reporting" OFF)
+find_package(SFML 2 COMPONENTS graphics window system REQUIRED)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,6 +17,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_SHARED_LIBRARY_PREFIX "")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+set(SFML_LIBRARIES
+    sfml-graphics
+    sfml-window
+    sfml-system
+)
 
 # Common sources shared across the main binary, plugins, and tests
 set(COMMON_SOURCES
@@ -28,6 +35,12 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/src/Render.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/Plugins.cpp
     ${CMAKE_SOURCE_DIR}/src/utils/Color.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/SFML.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/Menu.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/Render.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/object/Text.cpp
+    ${CMAKE_SOURCE_DIR}/src/display/object/Rectangle.cpp
+    ${CMAKE_SOURCE_DIR}/src/utils/File.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/AIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/ClassicIntegrator.cpp
     ${CMAKE_SOURCE_DIR}/src/raytrace/PathIntegrator.cpp

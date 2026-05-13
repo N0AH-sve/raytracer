@@ -6,9 +6,7 @@
 */
 
 #pragma once
-#include "IObject.hpp"
 #include "Render.hpp"
-#include "exception/FailedRender.hpp"
 #include "math/Matrix.hpp"
 #include "math/Ray.hpp"
 #include "plugins/camera/OriginPOV.hpp"
@@ -16,7 +14,9 @@
 #include "raytrace/IAccelerator.hpp"
 #include "raytrace/IIntegrator.hpp"
 #include "utils/Color.hpp"
+#include <algorithm>
 #include <memory>
+#include <optional>
 #include <random>
 #include <thread>
 #include <vector>
@@ -27,7 +27,7 @@ namespace Raytracer {
         using ObjectList = std::vector<IObject *>;
         using LightList = IIntegrator::LightList;
 
-        Camera(plugin::OriginPOV &, plugin::Screen &);
+        Camera(plugin::OriginPOV &, plugin::Screen &, const IAccelerator &, LightList);
         ~Camera() = default;
 
         const plugin::OriginPOV &origin() const;
@@ -36,8 +36,6 @@ namespace Raytracer {
         [[nodiscard]] std::pair<int, int> resolution() const;
         [[nodiscard]] math::Matrix<double, 3, 1> rotation() const;
         [[nodiscard]] double fov() const;
-        [[nodiscard]] const std::vector<Color> compute(const ObjectList &, const LightList &) const;
-        void render(const ObjectList &, const LightList &) const;
 
         void setIntegrator(std::unique_ptr<IIntegrator> integrator) {
             _integrator = std::move(integrator);
@@ -48,7 +46,22 @@ namespace Raytracer {
             _samplesPerPixel = n;
         }
         void setMaxDepth(int d) { _maxDepth = d; }
-        void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
+        void setThreadCount(unsigned n) { _threadCount = std::max(1u, n); }
+        unsigned threadCount() const { return _threadCount; }
+        void setResolution(int width, int height) {
+            _resolutionOverride = {std::max(1, width), std::max(1, height)};
+        }
+        void clearResolutionOverride() { _resolutionOverride.reset(); }
+
+        Render renderer() const { return _renderer; }
+        void prepareFrame() const;
+        [[nodiscard]] Color computePixel(int x, int y, std::mt19937 &rng) const;
+        [[nodiscard]] std::vector<Color> compute() const;
+        void render() const;
+
+        const LightList &lights() const { return _lights; }
+        const IAccelerator &accelerator() const { return _accelerator; }
+        unsigned threads() const { return _threadCount; }
 
     private:
         struct CameraFrame {
@@ -60,18 +73,18 @@ namespace Raytracer {
             int height{0};
         };
 
-        void prepareFrame() const;
         [[nodiscard]] math::Ray3d buildRay(double x, double y) const;
-        [[nodiscard]] Color computePixel(int x, int y, const IAccelerator &accel,
-                                         const LightList &lights, std::mt19937 &rng) const;
 
         std::reference_wrapper<plugin::OriginPOV> _origin;
         std::reference_wrapper<plugin::Screen> _screen;
+        const IAccelerator &_accelerator;
+        LightList _lights;
         Render _renderer;
         std::unique_ptr<IIntegrator> _integrator;
         int _samplesPerPixel{1};
         int _maxDepth{10};
-        unsigned _numThreads{std::max(1u, std::thread::hardware_concurrency())};
+        unsigned _threadCount{std::max(1u, std::thread::hardware_concurrency())};
+        std::optional<std::pair<int, int>> _resolutionOverride;
         mutable CameraFrame _frame;
     };
 } // namespace Raytracer

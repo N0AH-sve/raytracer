@@ -7,148 +7,60 @@
 
 #include "Core.hpp"
 #include "exception/InvalidArgument.hpp"
-#include "raytrace/ClassicIntegrator.hpp"
-#include "raytrace/PathIntegrator.hpp"
-#include "utils/FuncObject.hpp"
+#include "utils/File.hpp"
 #include <filesystem>
-#include <functional>
 #include <iostream>
-#include <map>
 #include <string>
+#include "display/SFML.hpp"
 
 namespace Raytracer {
     Core::Core(int ac, const char **av) {
-        if (ac == 2) {
-            _arg = std::string(av[1]);
-        }
+        for (int i = 1; i < ac; i++)
+            _arg.emplace_back(av[i]);
+        if (_arg.size() > 2)
+            throw exception::InvalidArgument("Too many arguments provided");
     }
 
     bool Core::handleArgs() {
-        std::string helpMsg = "USAGE: ./raytracer <SCENE_FILE>\n\tSCENE_FILE: scene configuration";
+        std::string helpMsg = "USAGE: ./raytracer [-d] <SCENE_FILE>\n\t-d: display mode with SFML\n\tSCENE_FILE: scene configuration";
 
-        if (_arg.empty()) {
+        if (_arg.empty())
             throw exception::InvalidArgument(helpMsg);
-        } else if (_arg == "--help") {
+        else if (_arg[0] == "--help") {
             std::cout << helpMsg << std::endl;
             return false;
-        } else if (!std::filesystem::exists(_arg)) {
-            throw exception::InvalidArgument("File does not exist: " + _arg);
+        } else if (_arg[0] == "-d") {
+            if (_arg.size() != 2)
+                throw exception::InvalidArgument(helpMsg);
+            _display = true;
+            _sceneFile = _arg[1];
+        } else {
+            if (_arg.size() != 1)
+                throw exception::InvalidArgument(helpMsg);
+            _sceneFile = _arg[0];
         }
+
+        if (!std::filesystem::exists(_sceneFile))
+            throw exception::InvalidArgument("File does not exist: " + _sceneFile);
         return true;
     }
 
-    void Core::setupCamera() {
-        plugin::OriginPOV *origin = nullptr;
-        plugin::Screen *screen = nullptr;
+    void Core::renderFile() const {
+        utils::File file(_sceneFile);
 
-        for (auto &[name, info] : _plugins->pluginInfos()) {
-            if (name == "camera") {
-                for (const auto &obj : info.objects) {
-                    if (auto ptr = dynamic_cast<plugin::OriginPOV *>(obj.get())) {
-                        origin = ptr;
-                    } else if (auto ptr = dynamic_cast<plugin::Screen *>(obj.get())) {
-                        screen = ptr;
-                    }
-                }
-            }
-        }
-        if (!origin || !screen)
-            throw exception::InvalidArgument("Camera setup failed: missing OriginPOV or Screen");
-
-        _camera = std::make_unique<Camera>(*origin, *screen);
-    }
-
-    void Core::setupRenderer() {
-        const data::LibData::Data<utils::RawValue> *rendererData = nullptr;
-        for (const auto &libData : _libDataList) {
-            if (libData.data().name == "renderer") {
-                rendererData = &libData.data();
-                break;
-            }
-        }
-        if (!rendererData) {
-            _camera->setIntegrator(std::make_unique<ClassicIntegrator>());
-            return;
-        }
-
-        std::string mode;
-        Color background{255, 255, 255};
-        int samples = -1, depth = -1, threads = -1;
-
-        std::map<std::string, utils::FuncObject> parsers = {
-            {"mode", [&](const data::LibData::Data<utils::RawValue> &d) {
-                if (std::holds_alternative<std::string>(d.value))
-                    mode = std::get<std::string>(d.value);
-            }},
-            {"background", [&](const data::LibData::Data<utils::RawValue> &d) {
-                background.setColor(d);
-            }},
-            {"samples", [&](const data::LibData::Data<utils::RawValue> &d) {
-                if (std::holds_alternative<int>(d.value))
-                    samples = std::get<int>(d.value);
-            }},
-            {"depth", [&](const data::LibData::Data<utils::RawValue> &d) {
-                if (std::holds_alternative<int>(d.value))
-                    depth = std::get<int>(d.value);
-            }},
-            {"threads", [&](const data::LibData::Data<utils::RawValue> &d) {
-                if (std::holds_alternative<int>(d.value))
-                    threads = std::get<int>(d.value);
-            }},
-        };
-        utils::applySetters(*rendererData, parsers);
-
-        const std::map<std::string, std::function<std::unique_ptr<IIntegrator>()>> integrators = {
-            {"classic", [&]() {
-                return std::make_unique<ClassicIntegrator>();
-            }},
-            {"pathtracer", [&]() {
-                auto path = std::make_unique<PathIntegrator>();
-                path->setBackgroundColor(background);
-                return path;
-            }},
-        };
-
-        auto it = integrators.find(mode);
-        _camera->setIntegrator(it != integrators.end() ? it->second()
-                                                        : std::make_unique<ClassicIntegrator>());
-
-        if (samples > 0)
-            _camera->setSamplesPerPixel(samples);
-        if (depth > 0)
-            _camera->setMaxDepth(depth);
-        if (threads > 0)
-            _camera->setThreadCount(static_cast<unsigned>(threads));
-    }
-
-    Camera::ObjectList Core::getSceneObjects() const {
-        Camera::ObjectList objects;
-        auto it = _plugins->pluginInfos().find("primitives");
-        if (it != _plugins->pluginInfos().end()) {
-            for (const auto &uptr : it->second.objects)
-                objects.push_back(uptr.get());
-        }
-        return objects;
-    }
-
-    Camera::LightList Core::getLights() const {
-        Camera::LightList lights;
-        auto it = _plugins->pluginInfos().find("lights");
-        if (it != _plugins->pluginInfos().end()) {
-            for (const auto &uptr : it->second.objects)
-                lights.push_back(uptr.get());
-        }
-        return lights;
+        if (!file.camera())
+            throw exception::InvalidArgument("Camera setup failed.");
+        file.camera()->render();
     }
 
     int Core::run() {
         try {
             if (!handleArgs())
                 return 0;
-            _plugins = std::make_unique<plugin::Plugins>("./plugins", _arg, _libDataList);
-            setupCamera();
-            setupRenderer();
-            _camera->render(getSceneObjects(), getLights());
+            if (_display)
+                display::SFML(_sceneFile).run();
+            else
+                renderFile();
         } catch (const std::exception &e) {
             std::cerr << "Error: " << e.what() << std::endl;
             return 84;
