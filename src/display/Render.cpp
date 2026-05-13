@@ -171,10 +171,16 @@ namespace Raytracer::display {
     void Render::updateSpriteScale(sf::RenderWindow &window) {
         if (_width <= 0 || _height <= 0)
             return;
-        const auto windowSize = window.getSize();
-        _sprite.setScale(static_cast<float>(windowSize.x * _deltaTextureX) / static_cast<float>(_width),
-                            static_cast<float>(windowSize.y * _deltaTextureY) / static_cast<float>(_height));
-        _sprite.setPosition(windowSize.x * _posTextureX, windowSize.y * _posTextureY);
+        (void)window;
+        const auto &[width, height] = _context.windowSize();
+        if (_useFixedTextureSize) {
+            _sprite.setScale(_textureDisplayWidth / static_cast<float>(_width),
+                             _textureDisplayHeight / static_cast<float>(_height));
+        } else {
+            _sprite.setScale(width * static_cast<float>(_deltaTextureX) / static_cast<float>(_width),
+                             height * static_cast<float>(_deltaTextureY) / static_cast<float>(_height));
+        }
+        _sprite.setPosition(width * static_cast<float>(_posTextureX), height * static_cast<float>(_posTextureY));
     }
 
     void Render::handleEvents(const sf::Event &event) {
