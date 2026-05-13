@@ -31,6 +31,7 @@ namespace Raytracer::display {
         void createRender();
         void setupRenderer();
         void reset();
+        void stopRender();
         bool consumeMenuRequest();
 
         void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
@@ -42,11 +43,11 @@ namespace Raytracer::display {
             Color color;
         };
 
-        void startRender(Camera &camera);
+        void startRender(std::shared_ptr<Camera> camera);
         void joinWorkers();
         void applyPendingPixels();
         void updateSpriteScale(sf::RenderWindow &window);
-        void jobThread(Camera &camera, unsigned threadIndex, unsigned threadCount, std::mt19937 rng);
+        void jobThread(const std::shared_ptr<Camera> &camera, unsigned threadIndex, unsigned threadCount, std::mt19937 rng);
         void createRectangles();
 
         unsigned _numThreads{std::max(1u, std::thread::hardware_concurrency())};
@@ -67,5 +68,6 @@ namespace Raytracer::display {
         bool _ppmWritten{false};
         std::atomic<bool> _menu{false};
         std::atomic<bool> _windowClosed{false};
+        std::shared_ptr<Camera> _activeCamera;
     };
 }

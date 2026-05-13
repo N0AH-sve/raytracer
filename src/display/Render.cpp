@@ -13,6 +13,7 @@
 #include <random>
 #include <thread>
 #include <vector>
+#include "exception/SFMLException.hpp"
 #include "object/Rectangle.hpp"
 
 namespace Raytracer::display {
@@ -21,7 +22,7 @@ namespace Raytracer::display {
     }
 
     Render::~Render() {
-        joinWorkers();
+        stopRender();
     }
 
     void Render::createRectangles() {
@@ -44,6 +45,7 @@ namespace Raytracer::display {
     void Render::reset() {
         joinWorkers();
         _workers.clear();
+        _activeCamera.reset();
 
         std::lock_guard<std::mutex> lock(_pendingMutex);
         _pendingPixels.clear();
@@ -63,24 +65,37 @@ namespace Raytracer::display {
         _hasTexture = true;
     }
 
+    void Render::stopRender() {
+        _windowClosed = true;
+        _menu = true;
+        joinWorkers();
+
+        std::lock_guard<std::mutex> lock(_pendingMutex);
+        _pendingPixels.clear();
+
+        _isRendering = false;
+        _completedPixels = 0;
+        _activeCamera.reset();
+    }
+
     void Render::createRender() {
-        auto camera = _context.camera();
-        if (!camera || _isRendering)
-            return;
+        auto camera = _context.cameraPtr();
+        if (!camera)
+            throw exception::SFMLException("No camera found in context for rendering");
         _menu = false;
         _windowClosed = false;
         _numThreads = camera->threadCount();
         joinWorkers();
-        startRender(*camera);
+        startRender(std::move(camera));
     }
 
-    void Render::jobThread(Camera &camera, unsigned threadIndex, unsigned threadCount, std::mt19937 rng) {
+    void Render::jobThread(const std::shared_ptr<Camera> &camera, unsigned threadIndex, unsigned threadCount, std::mt19937 rng) {
         std::vector<PixelUpdate> localUpdates;
         localUpdates.reserve(static_cast<std::size_t>(_width));
         for (int y = static_cast<int>(threadIndex); y < _height; y += static_cast<int>(threadCount)) {
             localUpdates.clear();
             for (int x = 0; x < _width; ++x) {
-                const auto color = camera.computePixel(x, y, rng);
+                const auto color = camera->computePixel(x, y, rng);
                 _renderedPixels[static_cast<std::size_t>(y * _width + x)] = color;
                 localUpdates.push_back({x, y, color});
                 if (_windowClosed || _menu)
@@ -92,12 +107,13 @@ namespace Raytracer::display {
         }
     }
 
-    void Render::startRender(Camera &camera) {
-        camera.prepareFrame();
-        auto [width, height] = camera.resolution();
+    void Render::startRender(std::shared_ptr<Camera> camera) {
+        camera->prepareFrame();
+        auto [width, height] = camera->resolution();
         _width = width;
         _height = height;
         reset();
+        _activeCamera = std::move(camera);
         _isRendering = true;
 
         std::mt19937 masterRng{std::random_device{}()};
@@ -105,7 +121,7 @@ namespace Raytracer::display {
         _workers.reserve(threadCount);
 
         for (unsigned t = 0; t < threadCount; t++) {
-            _workers.emplace_back([this, &camera, t, threadCount, rng = std::mt19937{masterRng()}]() mutable {
+            _workers.emplace_back([this, camera = _activeCamera, t, threadCount, rng = std::mt19937{masterRng()}]() mutable {
                 jobThread(camera, t, threadCount, rng);
             });
         }
@@ -143,9 +159,10 @@ namespace Raytracer::display {
             _isRendering = false;
         }
         if (!_isRendering && !_ppmWritten) {
-            if (auto camera = _context.camera())
-                camera->renderer().createPPM(_renderedPixels, static_cast<std::size_t>(_width), static_cast<std::size_t>(_height));
+            if (_activeCamera)
+                _activeCamera->renderer().createPPM(_renderedPixels, static_cast<std::size_t>(_width), static_cast<std::size_t>(_height));
             _ppmWritten = true;
+            _activeCamera.reset();
         }
     }
 

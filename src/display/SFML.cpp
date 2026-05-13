@@ -28,13 +28,14 @@ namespace Raytracer::display {
     }
 
     SFML::~SFML() {
-        if (_render)
-            _render->reset();
+        stopActiveRender();
     }
 
     void SFML::run() {
         while (_window.isOpen()) {
             handleEvents();
+            if (!_window.isOpen())
+                break;
             draw();
             if (_currentWindow == MENU && _menu->isRendering()) {
                 _fileHandler = std::make_unique<utils::File>(_context.currentScene());
@@ -45,8 +46,7 @@ namespace Raytracer::display {
             }
             if (_currentWindow == RENDER && _render->consumeMenuRequest()) {
                 _currentWindow = MENU;
-                _context.setCamera(nullptr);
-                _fileHandler.reset();
+                stopActiveRender();
             }
             _window.display();
         }
@@ -69,12 +69,16 @@ namespace Raytracer::display {
     }
 
     void SFML::handleBaseEvents() {
-        if (_event.type == sf::Event::Closed)
+        if (_event.type == sf::Event::Closed) {
+            stopActiveRender();
             _window.close();
+        }
         if (_event.type == sf::Event::Resized)
             _context.setWindowSize(static_cast<float>(_event.size.width), static_cast<float>(_event.size.height));
-        if (_event.type == sf::Event::KeyPressed && _event.key.code == sf::Keyboard::Escape)
+        if (_event.type == sf::Event::KeyPressed && _event.key.code == sf::Keyboard::Escape) {
+            stopActiveRender();
             _window.close();
+        }
     }
 
     void SFML::handleEvents() {
@@ -85,5 +89,12 @@ namespace Raytracer::display {
             if (_currentWindow == RENDER && _render)
                 _render->handleEvents(_event);
         }
+    }
+
+    void SFML::stopActiveRender() {
+        if (_render)
+            _render->stopRender();
+        _context.setCamera(nullptr);
+        _fileHandler.reset();
     }
 }

@@ -31,7 +31,7 @@ namespace Raytracer::display {
             _currentScene = std::move(currentScene);
             _camera = std::move(camera);
         }
-        Camera *camera() const { return _camera.get(); }
+        std::shared_ptr<Camera> cameraPtr() const { return _camera; }
 
     private:
         const sf::Font &_font;

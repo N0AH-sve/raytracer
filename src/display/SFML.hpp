@@ -45,5 +45,6 @@ namespace Raytracer::display {
         void handleBaseEvents();
         void handleEvents();
         void draw();
+        void stopActiveRender();
     };
 }
