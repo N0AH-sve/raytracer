@@ -7,6 +7,8 @@
 
 #include "Cylinder.hpp"
 #include "math/Ray.hpp"
+#include <cmath>
+#include <numbers>
 
 namespace Raytracer::plugin {
     void Cylinder::bakeTransformation(const TransformMatrix &matrix) {
@@ -93,6 +95,14 @@ namespace Raytracer::plugin {
         rec.point = ray.at(closestT).toVec3();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        auto local = rec.point - pos();
+        if (std::abs(outwardNormal.data[1][0]) > 0.5) {
+            rec.u = local.data[0][0] / _radius * 0.5 + 0.5;
+            rec.v = local.data[2][0] / _radius * 0.5 + 0.5;
+        } else {
+            rec.u = 0.5 + std::atan2(local.data[2][0], local.data[0][0]) / (2.0 * std::numbers::pi);
+            rec.v = local.data[1][0] / _height;
+        }
         return true;
     }
 
