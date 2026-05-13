@@ -34,6 +34,7 @@ namespace Raytracer::display {
 
         sf::RenderWindow _window;
         sf::Event _event;
+        sf::View _letterboxView;
         sf::Font _font;
         std::string _currentScene;
         DisplayContext _context{_font, _currentScene};
@@ -48,5 +49,7 @@ namespace Raytracer::display {
         void stopActiveRender();
         void startMenuPreview();
         void startFullRender();
+        void updateLetterboxView();
+        sf::Event mapEventToLetterbox(const sf::Event &event) const;
     };
 }
