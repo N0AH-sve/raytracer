@@ -151,6 +151,11 @@ namespace Raytracer::plugin {
         auto outwardNormal = normalVec.normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        double phi   = std::atan2(hitZ, hitX);
+        double radial = std::sqrt(hitX * hitX + hitZ * hitZ);
+        double theta = std::atan2(hitY, radial - _radius);
+        rec.u = phi   / (2.0 * std::numbers::pi) + 0.5;
+        rec.v = theta / (2.0 * std::numbers::pi) + 0.5;
         return true;
     }
 
