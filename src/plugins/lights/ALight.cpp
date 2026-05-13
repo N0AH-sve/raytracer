@@ -71,7 +71,7 @@ namespace Raytracer::plugin {
     Color ALight::evaluate(const math::Vec3d &point, const math::Vec3d &normal,
                            const Color &matColor, const math::Vec3d &viewDir,
                            double shininess, const ShadowFn &shadowFn) const {
-        Color result = ambient(matColor);
+        Color result = ambientTerm(point, normal, matColor, shadowFn);
         auto s = sample(point);
         if (s.valid && castsShadows() && shadowFn(s.direction, s.distance))
             return result;

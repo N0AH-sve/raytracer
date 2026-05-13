@@ -4,6 +4,7 @@
 
 #include "LightFactory.hpp"
 #include "LightType/AmbientLight.hpp"
+#include "LightType/AmbientOcclusionLight.hpp"
 #include "LightType/CircleSpotLight.hpp"
 #include "LightType/DirectionalLight.hpp"
 #include "LightType/PointLight.hpp"
@@ -16,6 +17,12 @@ namespace Raytracer::plugin {
         };
         _creators["ambient"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<AmbientLight>(data);
+        };
+        _creators["ambient_occlusion"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
+            return std::make_unique<AmbientOcclusionLight>(data);
+        };
+        _creators["ao"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
+            return std::make_unique<AmbientOcclusionLight>(data);
         };
         _creators["directional_light"] = [](data::LibData::Data<utils::RawValue> &data) -> std::unique_ptr<ILight> {
             return std::make_unique<DirectionalLight>(data);

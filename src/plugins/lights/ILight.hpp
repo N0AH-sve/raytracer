@@ -39,6 +39,11 @@ namespace Raytracer::plugin {
 
         // Phong ambient - constant
         virtual Color ambient(const Color &matColor) const { return {0, 0, 0}; }
+        // Override to replace the ambient term
+        virtual Color ambientTerm(const math::Vec3d &, const math::Vec3d &,
+                                  const Color &matColor, const ShadowFn &) const {
+            return ambient(matColor);
+        }
         // Phong diffuse - Lambert: kd * (N·L) * matColor
         virtual Color diffuse(const math::Vec3d &point, const math::Vec3d &normal,
                               const Color &matColor) const { return {0, 0, 0}; }
