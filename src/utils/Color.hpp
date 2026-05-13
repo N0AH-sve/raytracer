@@ -7,7 +7,6 @@
 
 #pragma once
 #include "parsing/LibData.hpp"
-#include "utils/FuncObject.hpp"
 #include <algorithm>
 #include <cstdint>
 
@@ -77,22 +76,6 @@ namespace Raytracer {
         }
 
     private:
-        std::unordered_map<std::string, utils::FuncObject> _colorMap = {
-            {"r",
-             [this](const data::LibData::Data<utils::RawValue> &data) {
-                 setColor_r(static_cast<uint8_t>(std::get<int>(data.value)));
-             }},
-            {"g",
-             [this](const data::LibData::Data<utils::RawValue> &data) {
-                 setColor_g(static_cast<uint8_t>(std::get<int>(data.value)));
-             }},
-            {"b",
-             [this](const data::LibData::Data<utils::RawValue> &data) {
-                 setColor_b(static_cast<uint8_t>(std::get<int>(data.value)));
-             }},
-            {"a", [this](const data::LibData::Data<utils::RawValue> &data) {
-                 setColor_a(static_cast<uint8_t>(std::get<int>(data.value)));
-             }}};
         uint8_t _r = 0;
         uint8_t _g = 0;
         uint8_t _b = 0;

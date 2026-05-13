@@ -33,6 +33,15 @@ namespace Raytracer::display {
         void reset();
         void stopRender();
         bool consumeMenuRequest();
+        void setTexturePositionDelta(double posX, double posY, double deltaX, double deltaY) {
+            _useFixedTextureSize = false;
+            _posTextureX = std::clamp(posX, 0.0, 1.0);
+            _posTextureY = std::clamp(posY, 0.0, 1.0);
+            _deltaTextureX = std::clamp(deltaX, 0.0, 1.0);
+            _deltaTextureY = std::clamp(deltaY, 0.0, 1.0);
+        }
+        void setControlsVisible(bool visible) { _showControls = visible; }
+        void setPpmOutputEnabled(bool enabled) { _writePpmOnComplete = enabled; }
 
         void setThreadCount(unsigned n) { _numThreads = std::max(1u, n); }
     protected:
@@ -62,10 +71,19 @@ namespace Raytracer::display {
         sf::Texture _texture;
         sf::Sprite _sprite;
         std::map<std::string, std::unique_ptr<IObject>> _objects;
+        double _posTextureX{0.45};
+        double _posTextureY{0.19};
+        double _deltaTextureX{0.48};
+        double _deltaTextureY{0.54};
+        bool _useFixedTextureSize{false};
+        float _textureDisplayWidth{192.0f};
+        float _textureDisplayHeight{108.0f};
         int _width{0};
         int _height{0};
         bool _hasTexture{false};
         bool _ppmWritten{false};
+        bool _showControls{true};
+        bool _writePpmOnComplete{true};
         std::atomic<bool> _menu{false};
         std::atomic<bool> _windowClosed{false};
         std::shared_ptr<Camera> _activeCamera;

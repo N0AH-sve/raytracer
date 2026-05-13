@@ -27,6 +27,8 @@ namespace Raytracer {
     }
 
     std::pair<int, int> Camera::resolution() const {
+        if (_resolutionOverride)
+            return *_resolutionOverride;
         return screen().resolution();
     }
 

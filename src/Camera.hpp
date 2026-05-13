@@ -16,6 +16,7 @@
 #include "utils/Color.hpp"
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <random>
 #include <thread>
 #include <vector>
@@ -47,6 +48,10 @@ namespace Raytracer {
         void setMaxDepth(int d) { _maxDepth = d; }
         void setThreadCount(unsigned n) { _threadCount = std::max(1u, n); }
         unsigned threadCount() const { return _threadCount; }
+        void setResolution(int width, int height) {
+            _resolutionOverride = {std::max(1, width), std::max(1, height)};
+        }
+        void clearResolutionOverride() { _resolutionOverride.reset(); }
 
         Render renderer() const { return _renderer; }
         void prepareFrame() const;
@@ -79,6 +84,7 @@ namespace Raytracer {
         int _samplesPerPixel{1};
         int _maxDepth{10};
         unsigned _threadCount{std::max(1u, std::thread::hardware_concurrency())};
+        std::optional<std::pair<int, int>> _resolutionOverride;
         mutable CameraFrame _frame;
     };
 } // namespace Raytracer

@@ -15,6 +15,7 @@
 #include <functional>
 #include "exception/SFMLException.hpp"
 #include <memory>
+#include "utils/File.hpp"
 
 namespace Raytracer::display {
 
@@ -66,6 +67,11 @@ namespace Raytracer::display {
                 continue;
             if (formatSceneName(entry.path().string()) == formatSceneName(_context.currentScene()))
                 continue;
+            try {
+                utils::File file(entry.path().string());
+            } catch (const std::exception &) {
+                continue;
+            }
             _sceneFiles.push_back({entry.path().string(), formatSceneName(entry.path().string())});
         }
         _selectedSceneIndex = 0;
@@ -147,6 +153,7 @@ namespace Raytracer::display {
             return;
         _chosenSceneIndex = _selectedSceneIndex;
         _context.setCurrentScene(_sceneFiles[_selectedSceneIndex].path);
+        _previewRequested = true;
         refreshSceneListObjects();
     }
 

@@ -12,6 +12,7 @@
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Window/Event.hpp>
+#include <atomic>
 #include <cstddef>
 #include <map>
 #include <memory>
@@ -27,6 +28,7 @@ namespace Raytracer::display {
         void draw(sf::RenderWindow &window);
         bool isRendering() const { return rendering; }
         void setRendering(bool value) { rendering = value; }
+        bool consumePreviewRequest() { return _previewRequested.exchange(false); }
 
     protected:
     private:
@@ -38,6 +40,7 @@ namespace Raytracer::display {
         static constexpr std::size_t VISIBLE_SCENE_COUNT = 5;
 
         bool rendering{false};
+        std::atomic<bool> _previewRequested{true};
         DisplayContext &_context;
         std::map<std::string, std::unique_ptr<IObject>> _objects;
         std::vector<SceneFile> _sceneFiles;

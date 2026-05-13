@@ -21,8 +21,8 @@ namespace Raytracer::display {
         _context.initContext({static_cast<float>(desktop.width), static_cast<float>(desktop.height)}, _currentScene, nullptr);
         if (!_font.loadFromMemory(assets_arial_ttf, assets_arial_ttf_len))
             throw Raytracer::exception::SFMLException("Failed to load font from memory");
-        _menu = std::make_unique<Menu>(_context);
         _render = std::make_unique<Render>(_context);
+        _menu = std::make_unique<Menu>(_context);
         if (!_window.isOpen())
             throw Raytracer::exception::SFMLException("Failed to create SFML window");
     }
@@ -36,18 +36,19 @@ namespace Raytracer::display {
             handleEvents();
             if (!_window.isOpen())
                 break;
-            draw();
-            if (_currentWindow == MENU && _menu->isRendering()) {
-                _fileHandler = std::make_unique<utils::File>(_context.currentScene());
-                _context.setCamera(_fileHandler->camera());
-                _render->createRender();
-                _currentWindow = RENDER;
-                _menu->setRendering(false);
-            }
             if (_currentWindow == RENDER && _render->consumeMenuRequest()) {
                 _currentWindow = MENU;
                 stopActiveRender();
+                startMenuPreview();
             }
+            if (_currentWindow == MENU && _menu->isRendering()) {
+                startFullRender();
+                _currentWindow = RENDER;
+                _menu->setRendering(false);
+            } else if (_currentWindow == MENU && _menu->consumePreviewRequest()) {
+                startMenuPreview();
+            }
+            draw();
             _window.display();
         }
     }
@@ -58,6 +59,7 @@ namespace Raytracer::display {
         const std::map<WindowType, std::function<void()>> drawHandlers = {
             {MENU, [this]() {
                 _menu->draw(_window);
+                _render->draw(_window);
             }},
             {RENDER, [this]() {
                 _render->draw(_window);
@@ -96,5 +98,29 @@ namespace Raytracer::display {
             _render->stopRender();
         _context.setCamera(nullptr);
         _fileHandler.reset();
+    }
+
+    void SFML::startMenuPreview() {
+        stopActiveRender();
+        _fileHandler = std::make_unique<utils::File>(_context.currentScene());
+        auto camera = _fileHandler->camera();
+        camera->setResolution(250, 140);
+        _context.setCamera(camera);
+        _render->setControlsVisible(false);
+        _render->setPpmOutputEnabled(false);
+        _render->setTexturePositionDelta(0.47, 0.21, 0.49, 0.56);
+        _render->createRender();
+    }
+
+    void SFML::startFullRender() {
+        stopActiveRender();
+        _fileHandler = std::make_unique<utils::File>(_context.currentScene());
+        auto camera = _fileHandler->camera();
+        camera->clearResolutionOverride();
+        _context.setCamera(camera);
+        _render->setControlsVisible(true);
+        _render->setPpmOutputEnabled(true);
+        _render->setTexturePositionDelta(0.1, 0.1, 0.8, 0.8);
+        _render->createRender();
     }
 }

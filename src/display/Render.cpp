@@ -146,8 +146,10 @@ namespace Raytracer::display {
     }
 
     void Render::draw(sf::RenderWindow &window) {
-        for (const auto &object : _objects) {
-            object.second->draw(window);
+        if (_showControls) {
+            for (const auto &object : _objects) {
+                object.second->draw(window);
+            }
         }
         applyPendingPixels();
         if (!_hasTexture)
@@ -159,7 +161,7 @@ namespace Raytracer::display {
             _isRendering = false;
         }
         if (!_isRendering && !_ppmWritten) {
-            if (_activeCamera)
+            if (_writePpmOnComplete && _activeCamera)
                 _activeCamera->renderer().createPPM(_renderedPixels, static_cast<std::size_t>(_width), static_cast<std::size_t>(_height));
             _ppmWritten = true;
             _activeCamera.reset();
@@ -170,9 +172,9 @@ namespace Raytracer::display {
         if (_width <= 0 || _height <= 0)
             return;
         const auto windowSize = window.getSize();
-        _sprite.setScale(static_cast<float>(windowSize.x * 0.8) / static_cast<float>(_width),
-                         static_cast<float>(windowSize.y * 0.8) / static_cast<float>(_height));
-        _sprite.setPosition(windowSize.x * 0.1, windowSize.y * 0.1);
+        _sprite.setScale(static_cast<float>(windowSize.x * _deltaTextureX) / static_cast<float>(_width),
+                            static_cast<float>(windowSize.y * _deltaTextureY) / static_cast<float>(_height));
+        _sprite.setPosition(windowSize.x * _posTextureX, windowSize.y * _posTextureY);
     }
 
     void Render::handleEvents(const sf::Event &event) {
