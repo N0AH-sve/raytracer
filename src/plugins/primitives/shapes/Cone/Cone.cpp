@@ -8,6 +8,7 @@
 #include "Cone.hpp"
 #include "math/Ray.hpp"
 #include <cmath>
+#include <numbers>
 
 namespace Raytracer::plugin {
     void Cone::bakeTransformation(const TransformMatrix &matrix) {
@@ -86,10 +87,20 @@ namespace Raytracer::plugin {
 
         rec.t = closestT;
         rec.point = ray.at(closestT).toVec3();
+
+        math::Vec3d ref = (std::abs(axis.data[0][0]) < 0.9)
+            ? math::makeVec<double, 3>({1.0, 0.0, 0.0})
+            : math::makeVec<double, 3>({0.0, 1.0, 0.0});
+        auto tangent   = axis.cross(ref).normalized();
+        auto bitangent = axis.cross(tangent);
+
         if (hitBase) {
             auto outwardNormal = -axis;
             rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
             rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+            auto localPerp = (rec.point - pos()) - axis * (rec.point - pos()).dot(axis);
+            rec.u = localPerp.dot(tangent)   / _radius * 0.5 + 0.5;
+            rec.v = localPerp.dot(bitangent) / _radius * 0.5 + 0.5;
             return true;
         }
         auto local = rec.point - pos();
@@ -98,6 +109,8 @@ namespace Raytracer::plugin {
         auto outwardNormal = (localPerp + axis * (k2 * (_height - y))).normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        rec.u = 0.5 + std::atan2(localPerp.dot(bitangent), localPerp.dot(tangent)) / (2.0 * std::numbers::pi);
+        rec.v = y / _height;
         return true;
     }
 
