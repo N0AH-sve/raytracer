@@ -21,7 +21,8 @@ namespace Raytracer::display {
         ~DisplayContext() = default;
 
         const sf::Font &font() const { return _font; }
-        const std::pair<float, float> &windowSize() const { return _windowSize; }
+        const std::pair<float, float> &windowSize() const { return _layoutSize; }
+        const std::pair<float, float> &actualWindowSize() const { return _windowSize; }
         void setWindowSize(float width, float height) { _windowSize = {width, height}; }
         void setCurrentScene(std::string scene) { _currentScene = std::move(scene); }
         void setCamera(std::shared_ptr<Camera> camera) { _camera = std::move(camera); }
@@ -36,6 +37,7 @@ namespace Raytracer::display {
     private:
         const sf::Font &_font;
         std::pair<float, float> _windowSize{0.0f, 0.0f};
+        std::pair<float, float> _layoutSize{1920.0f, 1080.0f};
         std::string &_currentScene;
         std::shared_ptr<Camera> _camera;
     };
