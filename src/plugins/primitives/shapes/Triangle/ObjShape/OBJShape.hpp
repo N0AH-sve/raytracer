@@ -15,16 +15,29 @@
 namespace Raytracer::plugin {
     class OBJTriangle : public ATriangle {
     public:
+        using UV = std::array<double, 2>;
+
         OBJTriangle(const math::Matrix<double, 3, 1> &a,
                     const math::Matrix<double, 3, 1> &b,
-                    const math::Matrix<double, 3, 1> &c) {
+                    const math::Matrix<double, 3, 1> &c,
+                    UV uvA = {0.0, 0.0},
+                    UV uvB = {0.0, 0.0},
+                    UV uvC = {0.0, 0.0}) {
             _Apoint = a;
             _Bpoint = b;
             _Cpoint = c;
+            _uvA = uvA;
+            _uvB = uvB;
+            _uvC = uvC;
         }
         ~OBJTriangle() override = default;
         bool hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const override;
         void bakeTransformation(const TransformMatrix &matrix) override;
+
+    private:
+        UV _uvA{0.0, 0.0};
+        UV _uvB{0.0, 0.0};
+        UV _uvC{0.0, 0.0};
     };
 
     class OBJShape : public AShape<OBJShape> {

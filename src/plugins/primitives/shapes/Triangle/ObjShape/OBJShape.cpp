@@ -54,7 +54,12 @@ namespace Raytracer::plugin {
     }
 
     bool OBJTriangle::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
-        return ATriangle::hit(ray, tMin, tMax, rec);
+        if (!ATriangle::hit(ray, tMin, tMax, rec))
+            return false;
+        double bu = rec.u, bv = rec.v, bw = 1.0 - bu - bv;
+        rec.u = bw * _uvA[0] + bu * _uvB[0] + bv * _uvC[0];
+        rec.v = bw * _uvA[1] + bu * _uvB[1] + bv * _uvC[1];
+        return true;
     }
 
     void OBJTriangle::bakeTransformation(const TransformMatrix &matrix) {
@@ -83,14 +88,18 @@ namespace Raytracer::plugin {
         std::ifstream file(path);
         if (!file.is_open())
             throw std::runtime_error("OBJShape: cannot open file: " + path);
+
         std::vector<math::Matrix<double, 3, 1>> vertices;
+        std::vector<OBJTriangle::UV> texcoords;
         std::string line;
+
         while (std::getline(file, line)) {
             if (line.empty() || line[0] == '#')
                 continue;
             std::istringstream ss(line);
             std::string token;
             ss >> token;
+
             if (token == "v") {
                 double x = 0, y = 0, z = 0;
                 ss >> x >> y >> z;
@@ -101,21 +110,51 @@ namespace Raytracer::plugin {
                 vertices.push_back(v);
                 continue;
             }
+
+            if (token == "vt") {
+                double u = 0, v = 0;
+                ss >> u >> v;
+                texcoords.push_back({u, v});
+                continue;
+            }
+
             if (token == "f") {
-                std::vector<std::size_t> indices;
+                std::vector<std::size_t> vIdx;
+                std::vector<int> vtIdx;
                 std::string faceToken;
+
                 while (ss >> faceToken) {
-                    const std::string indexStr = faceToken.substr(0, faceToken.find('/'));
-                    const int rawIndex = std::stoi(indexStr);
-                    const std::size_t idx =
-                        rawIndex > 0
-                            ? static_cast<std::size_t>(rawIndex - 1)
-                            : static_cast<std::size_t>(static_cast<int>(vertices.size()) + rawIndex);
-                    indices.push_back(idx);
+                    std::size_t s1 = faceToken.find('/');
+                    int rawV = std::stoi(faceToken.substr(0, s1));
+                    vIdx.push_back(rawV > 0
+                        ? static_cast<std::size_t>(rawV - 1)
+                        : static_cast<std::size_t>(static_cast<int>(vertices.size()) + rawV));
+
+                    int vt = -1;
+                    if (s1 != std::string::npos) {
+                        std::size_t s2 = faceToken.find('/', s1 + 1);
+                        std::string vtStr = faceToken.substr(s1 + 1,
+                            s2 == std::string::npos ? std::string::npos : s2 - s1 - 1);
+                        if (!vtStr.empty()) {
+                            int rawVt = std::stoi(vtStr);
+                            vt = rawVt > 0
+                                ? rawVt - 1
+                                : static_cast<int>(texcoords.size()) + rawVt;
+                        }
+                    }
+                    vtIdx.push_back(vt);
                 }
-                for (std::size_t i = 1; i + 1 < indices.size(); ++i)
-                    _triangles.emplace_back(vertices[indices[0]], vertices[indices[i]],
-                                            vertices[indices[i + 1]]);
+
+                auto getUV = [&](int idx) -> OBJTriangle::UV {
+                    if (idx >= 0 && static_cast<std::size_t>(idx) < texcoords.size())
+                        return texcoords[static_cast<std::size_t>(idx)];
+                    return {0.0, 0.0};
+                };
+
+                for (std::size_t i = 1; i + 1 < vIdx.size(); ++i)
+                    _triangles.emplace_back(
+                        vertices[vIdx[0]], vertices[vIdx[i]], vertices[vIdx[i + 1]],
+                        getUV(vtIdx[0]), getUV(vtIdx[i]), getUV(vtIdx[i + 1]));
             }
         }
         _buildBVH();

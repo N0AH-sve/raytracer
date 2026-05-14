@@ -31,6 +31,10 @@ namespace Raytracer::plugin {
         outwardNormal.data[idx][0] = 1.0;
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        std::size_t u_idx = (idx + 1) % 3;
+        std::size_t v_idx = (idx + 2) % 3;
+        rec.u = rec.point.data[u_idx][0];
+        rec.v = rec.point.data[v_idx][0];
         return true;
     }
 } // namespace Raytracer::plugin

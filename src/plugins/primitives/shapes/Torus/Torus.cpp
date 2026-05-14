@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <numbers>
 
 namespace Raytracer::plugin {
     void Torus::bakeTransformation(const TransformMatrix &matrix) {
@@ -47,8 +48,8 @@ namespace Raytracer::plugin {
             double phi = std::acos(-q / (2.0 * r));
             double s = 2.0 * std::pow(r, 1.0 / 3.0);
             return {s * std::cos(phi / 3.0) - A / 3.0,
-                    s * std::cos((phi + 2.0 * M_PI) / 3.0) - A / 3.0,
-                    s * std::cos((phi + 4.0 * M_PI) / 3.0) - A / 3.0};
+                    s * std::cos((phi + 2.0 * std::numbers::pi) / 3.0) - A / 3.0,
+                    s * std::cos((phi + 4.0 * std::numbers::pi) / 3.0) - A / 3.0};
         }
     }
 
@@ -150,6 +151,11 @@ namespace Raytracer::plugin {
         auto outwardNormal = normalVec.normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
+        double phi   = std::atan2(hitZ, hitX);
+        double radial = std::sqrt(hitX * hitX + hitZ * hitZ);
+        double theta = std::atan2(hitY, radial - _radius);
+        rec.u = phi   / (2.0 * std::numbers::pi) + 0.5;
+        rec.v = theta / (2.0 * std::numbers::pi) + 0.5;
         return true;
     }
 
