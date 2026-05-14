@@ -1,14 +1,14 @@
 /*
 ** EPITECH PROJECT, 2026
-** Raytracer
+** raytracer
 ** File description:
-** MetallicEntry
+** RefractionEntry
 */
 
-#include "Metallic.hpp"
+#include "Refraction.hpp"
 
 extern "C" {
 Raytracer::plugin::IPlugin *myEntryPoint() {
-    return new Raytracer::plugin::Metallic();
+    return new Raytracer::plugin::Refraction();
 }
 }

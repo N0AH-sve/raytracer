@@ -63,7 +63,7 @@ namespace Raytracer::plugin {
         int unoccluded = 0;
         for (int i = 0; i < _samples; ++i) {
             math::Vec3d dir = cosineWeightedHemisphere(normal, rng);
-            if (!shadowFn(dir, _radius))
+            if (shadowFn(dir, _radius) < 1.0)
                 unoccluded++;
         }
         double ao = static_cast<double>(unoccluded) / static_cast<double>(_samples);

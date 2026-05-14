@@ -1,3 +1,5 @@
 add_subdirectory(flat_color)
-add_subdirectory(metallic)
+add_subdirectory(reflection)
 add_subdirectory(specular)
+add_subdirectory(transparent)
+add_subdirectory(refraction)
