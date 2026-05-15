@@ -19,10 +19,13 @@ namespace Raytracer::plugin {
     }
 
     bool Sphere::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
-        math::Vec3d oc = ray.origin.toVec3() - pos();
-        auto a = ray.direction.dot(ray.direction);
-        auto b = 2.0 * oc.dot(ray.direction);
-        auto c = oc.dot(oc) - _radius * _radius;
+        auto worldToLocal = this->getInverseTransform();
+        math::Ray3d localRay = ray.transformed(worldToLocal);
+
+        math::Vec3d oc = localRay.origin.toVec3();
+        auto a = localRay.direction.dot(localRay.direction);
+        auto b = 2.0 * oc.dot(localRay.direction);
+        auto c = oc.dot(oc) - 1.0;
         auto discriminant = b * b - 4.0 * a * c;
 
         if (discriminant < 0.0 || a == 0.0)
@@ -38,11 +41,28 @@ namespace Raytracer::plugin {
 
         rec.t = t;
         rec.point = ray.at(t).toVec3();
-        auto outwardNormal = (rec.point - pos()).normalized();
+
+        math::Vec3d localNormal = localRay.at(t).toVec3().normalized();
+        math::Mat4d normalMatrix = worldToLocal.transpose();
+        math::Matrix<double, 4, 1> n4;
+        n4.at(0, 0) = localNormal.at(0, 0);
+        n4.at(1, 0) = localNormal.at(1, 0);
+        n4.at(2, 0) = localNormal.at(2, 0);
+        n4.at(3, 0) = 0.0;
+
+        math::Matrix<double, 4, 1> worldNormal4 = normalMatrix * n4;
+        math::Vec3d outwardNormal;
+        outwardNormal.at(0, 0) = worldNormal4.at(0, 0);
+        outwardNormal.at(1, 0) = worldNormal4.at(1, 0);
+        outwardNormal.at(2, 0) = worldNormal4.at(2, 0);
+        outwardNormal = outwardNormal.normalized();
+
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
-        rec.u = 0.5 + std::atan2(outwardNormal.data[2][0], outwardNormal.data[0][0]) / (2.0 * std::numbers::pi);
-        rec.v = 0.5 - std::asin(std::clamp(outwardNormal.data[1][0], -1.0, 1.0)) / std::numbers::pi;
+
+        rec.u = 0.5 + std::atan2(localNormal.at(2, 0), localNormal.at(0, 0)) / (2.0 * std::numbers::pi);
+        rec.v = 0.5 - std::asin(std::clamp(localNormal.at(1, 0), -1.0, 1.0)) / std::numbers::pi;
+
         return true;
     }
 

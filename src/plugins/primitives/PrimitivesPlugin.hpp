@@ -18,6 +18,8 @@
 namespace Raytracer::plugin {
     class PrimitivesPlugin : public IPlugin {
     public:
+        using TransformMatrix = math::Mat4d;
+
         PrimitivesPlugin() = default;
         ~PrimitivesPlugin() = default;
         std::vector<std::unique_ptr<Raytracer::IObject>> create(data::LibData &_libData) override;

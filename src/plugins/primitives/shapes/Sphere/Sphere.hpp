@@ -10,7 +10,6 @@
 #include "plugins/primitives/shapes/AShape.hpp"
 #include "utils/FuncObject.hpp"
 #include "utils/SpaceData.hpp"
-#include "../../transformations/ITransformation.hpp"
 #include <map>
 
 namespace Raytracer::plugin {

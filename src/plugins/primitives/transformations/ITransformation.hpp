@@ -10,9 +10,6 @@
 #include "IObject.hpp"
 
 namespace Raytracer::plugin {
-
-    using TransformMatrix = Raytracer::math::Mat4d;
-
     class ITransformation : public Raytracer::IObject {
     public:
         ITransformation() = default;
