@@ -18,30 +18,30 @@ namespace Raytracer::plugin {
     Cone::Cone(data::LibData::Data<utils::RawValue> &data) {
         utils::applySetters(data, _setters);
     }
-
     bool Cone::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
-        auto axis = dir().normalized();
-        auto oc = ray.origin.toVec3() - pos();
+        auto worldToLocal = this->getInverseTransform();
+        math::Ray3d localRay = ray.transformed(worldToLocal);
+
+        math::Vec3d oc = localRay.origin.toVec3();
         constexpr double epsilon = 0.001;
 
-        double k2 = (_radius / _height) * (_radius / _height);
-        double dir_axis = ray.direction.dot(axis);
-        double oc_axis = oc.dot(axis);
+        double k2 = 1.0;
+        double dir_axis = localRay.direction.at(1, 0);
+        double oc_axis = oc.at(1, 0);
 
-        auto dir_perp = ray.direction - axis * dir_axis;
-        auto oc_perp = oc - axis * oc_axis;
-
-        double h_minus_y = _height - oc_axis;
-        double a = dir_perp.dot(dir_perp) - k2 * dir_axis * dir_axis;
-        double b = 2.0 * (oc_perp.dot(dir_perp) + k2 * h_minus_y * dir_axis);
-        double c = oc_perp.dot(oc_perp) - k2 * h_minus_y * h_minus_y;
+        double h_minus_y = 1.0 - oc_axis;
+        double a = localRay.direction.at(0, 0) * localRay.direction.at(0, 0) +
+                   localRay.direction.at(2, 0) * localRay.direction.at(2, 0) - k2 * dir_axis * dir_axis;
+        double b = 2.0 * (oc.at(0, 0) * localRay.direction.at(0, 0) + oc.at(2, 0) * localRay.direction.at(2, 0) +
+                          k2 * h_minus_y * dir_axis);
+        double c = oc.at(0, 0) * oc.at(0, 0) + oc.at(2, 0) * oc.at(2, 0) - k2 * h_minus_y * h_minus_y;
         double discriminant = b * b - 4.0 * a * c;
 
         auto inRange = [&](double t) {
             if (t <= tMin || t >= tMax)
                 return false;
             double y = oc_axis + t * dir_axis;
-            return y >= 0.0 && y <= _height;
+            return y >= 0.0 && y <= 1.0;
         };
 
         double closestT = tMax;
@@ -63,18 +63,15 @@ namespace Raytracer::plugin {
             }
         } else if (discriminant >= 0.0) {
             auto sqrtD = std::sqrt(discriminant);
-            auto t1 = (-b - sqrtD) / (2.0 * a);
-            auto t2 = (-b + sqrtD) / (2.0 * a);
-            setSideCandidate(t1);
-            setSideCandidate(t2);
+            setSideCandidate((-b - sqrtD) / (2.0 * a));
+            setSideCandidate((-b + sqrtD) / (2.0 * a));
         }
 
         if (std::abs(dir_axis) >= epsilon) {
             double baseT = -oc_axis / dir_axis;
             if (baseT > tMin && baseT < closestT) {
-                auto local = oc + ray.direction * baseT;
-                auto radial = local - axis * local.dot(axis);
-                if (radial.lengthSquared() <= _radius * _radius) {
+                auto pLocal = oc + localRay.direction * baseT;
+                if (pLocal.at(0, 0) * pLocal.at(0, 0) + pLocal.at(2, 0) * pLocal.at(2, 0) <= 1.0) {
                     closestT = baseT;
                     hitSide = false;
                     hitBase = true;
@@ -82,35 +79,32 @@ namespace Raytracer::plugin {
             }
         }
 
-        if (!hitSide && !hitBase)
+        if (closestT == tMax)
             return false;
 
         rec.t = closestT;
         rec.point = ray.at(closestT).toVec3();
 
-        math::Vec3d ref = (std::abs(axis.data[0][0]) < 0.9)
-            ? math::makeVec<double, 3>({1.0, 0.0, 0.0})
-            : math::makeVec<double, 3>({0.0, 1.0, 0.0});
-        auto tangent   = axis.cross(ref).normalized();
-        auto bitangent = axis.cross(tangent);
-
+        math::Vec3d localNormal;
         if (hitBase) {
-            auto outwardNormal = -axis;
-            rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
-            rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
-            auto localPerp = (rec.point - pos()) - axis * (rec.point - pos()).dot(axis);
-            rec.u = localPerp.dot(tangent)   / _radius * 0.5 + 0.5;
-            rec.v = localPerp.dot(bitangent) / _radius * 0.5 + 0.5;
-            return true;
+            localNormal = math::makeVec<double, 3>({0.0, -1.0, 0.0});
+        } else {
+            math::Vec3d pLocal = oc + localRay.direction * closestT;
+            double r = std::sqrt(pLocal.at(0, 0) * pLocal.at(0, 0) + pLocal.at(2, 0) * pLocal.at(2, 0));
+            localNormal = math::makeVec<double, 3>({pLocal.at(0, 0), r, pLocal.at(2, 0)}).normalized();
         }
-        auto local = rec.point - pos();
-        auto y = local.dot(axis);
-        auto localPerp = local - axis * y;
-        auto outwardNormal = (localPerp + axis * (k2 * (_height - y))).normalized();
+
+        math::Mat4d normalMatrix = worldToLocal.transpose();
+        math::Matrix<double, 4, 1> n4;
+        n4.at(0, 0) = localNormal.at(0, 0);
+        n4.at(1, 0) = localNormal.at(1, 0);
+        n4.at(2, 0) = localNormal.at(2, 0);
+        n4.at(3, 0) = 0.0;
+
+        math::Vec3d outwardNormal = (normalMatrix * n4).toVec3().normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
-        rec.u = 0.5 + std::atan2(localPerp.dot(bitangent), localPerp.dot(tangent)) / (2.0 * std::numbers::pi);
-        rec.v = y / _height;
+
         return true;
     }
 
