@@ -29,12 +29,11 @@ namespace Raytracer::plugin {
         double dir_axis = localRay.direction.at(1, 0);
         double oc_axis = oc.at(1, 0);
 
-        double h_minus_y = 1.0 - oc_axis;
         double a = localRay.direction.at(0, 0) * localRay.direction.at(0, 0) +
                    localRay.direction.at(2, 0) * localRay.direction.at(2, 0) - k2 * dir_axis * dir_axis;
-        double b = 2.0 * (oc.at(0, 0) * localRay.direction.at(0, 0) + oc.at(2, 0) * localRay.direction.at(2, 0) +
-                          k2 * h_minus_y * dir_axis);
-        double c = oc.at(0, 0) * oc.at(0, 0) + oc.at(2, 0) * oc.at(2, 0) - k2 * h_minus_y * h_minus_y;
+        double b = 2.0 * (oc.at(0, 0) * localRay.direction.at(0, 0) + oc.at(2, 0) * localRay.direction.at(2, 0) -
+                          k2 * oc_axis * dir_axis);
+        double c = oc.at(0, 0) * oc.at(0, 0) + oc.at(2, 0) * oc.at(2, 0) - k2 * oc_axis * oc_axis;
         double discriminant = b * b - 4.0 * a * c;
 
         auto inRange = [&](double t) {
@@ -68,7 +67,7 @@ namespace Raytracer::plugin {
         }
 
         if (std::abs(dir_axis) >= epsilon) {
-            double baseT = -oc_axis / dir_axis;
+            double baseT = (1.0 - oc_axis) / dir_axis;
             if (baseT > tMin && baseT < closestT) {
                 auto pLocal = oc + localRay.direction * baseT;
                 if (pLocal.at(0, 0) * pLocal.at(0, 0) + pLocal.at(2, 0) * pLocal.at(2, 0) <= 1.0) {
@@ -87,7 +86,7 @@ namespace Raytracer::plugin {
 
         math::Vec3d localNormal;
         if (hitBase) {
-            localNormal = math::makeVec<double, 3>({0.0, -1.0, 0.0});
+            localNormal = math::makeVec<double, 3>({0.0, 1.0, 0.0});
         } else {
             math::Vec3d pLocal = oc + localRay.direction * closestT;
             double r = std::sqrt(pLocal.at(0, 0) * pLocal.at(0, 0) + pLocal.at(2, 0) * pLocal.at(2, 0));

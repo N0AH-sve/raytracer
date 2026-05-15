@@ -44,18 +44,14 @@ namespace Raytracer::plugin {
 
         math::Vec3d localNormal = localRay.at(t).toVec3().normalized();
         math::Mat4d normalMatrix = worldToLocal.transpose();
+
         math::Matrix<double, 4, 1> n4;
         n4.at(0, 0) = localNormal.at(0, 0);
         n4.at(1, 0) = localNormal.at(1, 0);
         n4.at(2, 0) = localNormal.at(2, 0);
         n4.at(3, 0) = 0.0;
 
-        math::Matrix<double, 4, 1> worldNormal4 = normalMatrix * n4;
-        math::Vec3d outwardNormal;
-        outwardNormal.at(0, 0) = worldNormal4.at(0, 0);
-        outwardNormal.at(1, 0) = worldNormal4.at(1, 0);
-        outwardNormal.at(2, 0) = worldNormal4.at(2, 0);
-        outwardNormal = outwardNormal.normalized();
+        math::Vec3d outwardNormal = (normalMatrix * n4).toVec3().normalized();
 
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
