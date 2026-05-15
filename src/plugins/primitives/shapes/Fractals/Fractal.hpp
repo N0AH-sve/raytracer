@@ -43,6 +43,8 @@ namespace Raytracer::plugin {
                 }},
             {"radius", [this](const data::LibData::Data<utils::RawValue> &data) {
                     _radius = std::get<double>(data.value);
+                    if (_radius <= 0.0)
+                        _radius = 1.0;
                 }},
             {"bailout", [this](const data::LibData::Data<utils::RawValue> &data) {
                     _bailout = std::get<double>(data.value);
