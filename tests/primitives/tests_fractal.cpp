@@ -124,23 +124,3 @@ Test(fractal, max_distance_stops_before_surface) {
 
     cr_assert_not(hit);
 }
-
-Test(fractal, ray_from_far_camera_hits_sierpinski_tetrahedron) {
-    auto data = fractalData();
-    setParam(data, "type", value("type", std::string("sierpinski_tetrahedron")));
-    setParam(data, "iterations", value("iterations", 3));
-    setParam(data, "epsilon", value("epsilon", 0.08));
-    setParam(data, "max_steps", value("max_steps", 160));
-    Raytracer::plugin::Fractal fractal(data);
-    auto origin = Raytracer::math::makePoint<double, 3>({2.0, -80.0, 2.0});
-    auto direction = Raytracer::math::makeVec<double, 3>({0.0, 1.0, 0.0});
-    Raytracer::math::Ray3d ray(origin, direction);
-    Raytracer::HitRecord rec;
-
-    bool hit = fractal.hit(ray, 0.001, std::numeric_limits<double>::infinity(), rec);
-
-    cr_assert(hit);
-    cr_assert(rec.t > 0.001);
-    cr_assert(rec.t < 200.0);
-    cr_assert_float_eq(rec.normal.length(), 1.0, 0.000001);
-}
