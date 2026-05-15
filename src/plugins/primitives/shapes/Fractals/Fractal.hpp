@@ -27,6 +27,9 @@ namespace Raytracer::plugin {
     protected:
     private:
         double mandelbulb(const math::Vec3d &point) const;
+        double sierpinski(const math::Vec3d &point) const;
+        double sierpinskiRecursive(const math::Vec3d &point, std::size_t depth) const;
+        static double tetrahedron(const math::Vec3d &point);
         double distanceEstimator(const math::Vec3d &point) const;
         bool intersectBounds(const math::Ray3d &ray, double tMin, double tMax,
                              double &entry, double &exit) const;
@@ -53,11 +56,17 @@ namespace Raytracer::plugin {
             {"max_steps", [this](const data::LibData::Data<utils::RawValue> &data) {
                     _maxSteps = static_cast<std::size_t>(std::get<int>(data.value));
                 }},
+            {"epsilon", [this](const data::LibData::Data<utils::RawValue> &data) {
+                    _epsilon = std::get<double>(data.value);
+                }},
             {"type", [this](const data::LibData::Data<utils::RawValue> &data) {
                 _fractalType = std::get<std::string>(data.value);
             }},
             {"power", [this](const data::LibData::Data<utils::RawValue> &data) {
                 _power = std::get<double>(data.value);
+            }},
+            {"scale", [this](const data::LibData::Data<utils::RawValue> &data) {
+                _scale = std::get<double>(data.value);
             }},
         };
         std::string _fractalType = "mandelbulb";
@@ -67,7 +76,7 @@ namespace Raytracer::plugin {
         double _maxDistance = 100.0;
         std::size_t _maxSteps = 100;
         double _epsilon = 1e-8;
-        double _normalEpsilon = -1.0;
         double _power = 8.0;
+        double _scale = 2.0;
     };
 }

@@ -8,7 +8,9 @@
 #include "Fractal.hpp"
 #include "math/Ray.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 #include <optional>
 
 namespace Raytracer::plugin {
@@ -51,12 +53,49 @@ namespace Raytracer::plugin {
         return 0.5 * std::log(r) * r / dr;
     }
 
+    double Fractal::tetrahedron(const math::Vec3d &point) {
+        const double x = point.data[0][0];
+        const double y = point.data[1][0];
+        const double z = point.data[2][0];
+        const double plane = std::max(
+            std::max(-x - y - z, x + y - z),
+            std::max(-x + y + z, x - y + z));
+
+        return (plane - 1.0) / std::sqrt(3.0);
+    }
+
+    double Fractal::sierpinskiRecursive(const math::Vec3d &point, std::size_t depth) const {
+        if (depth == 0)
+            return tetrahedron(point);
+
+        const std::array<math::Vec3d, 4> vertices = {
+            math::makeVec<double, 3>({1.0, 1.0, 1.0}),
+            math::makeVec<double, 3>({-1.0, -1.0, 1.0}),
+            math::makeVec<double, 3>({-1.0, 1.0, -1.0}),
+            math::makeVec<double, 3>({1.0, -1.0, -1.0}),
+        };
+        const double scale = std::max(_scale, 1.0001);
+        double nearest = std::numeric_limits<double>::infinity();
+
+        for (const auto &vertex : vertices) {
+            math::Vec3d childPoint = vertex + (point - vertex) * scale;
+            nearest = std::min(nearest, sierpinskiRecursive(childPoint, depth - 1) / scale);
+        }
+        return nearest;
+    }
+
+    double Fractal::sierpinski(const math::Vec3d &point) const {
+        return sierpinskiRecursive(point, _maxIter);
+    }
+
     double Fractal::distanceEstimator(const math::Vec3d &point) const {
         math::Vec3d localPoint = (point - pos()) / _radius;
 
         if (_fractalType == "mandelbulb")
             return mandelbulb(localPoint) * _radius;
-        return 0.0;
+        if (_fractalType == "sierpinski")
+            return sierpinski(localPoint) * _radius;
+        return std::numeric_limits<double>::infinity();
     }
 
     bool Fractal::intersectBounds(const math::Ray3d &ray, double tMin, double tMax,
@@ -90,7 +129,7 @@ namespace Raytracer::plugin {
     }
 
     math::Vec3d Fractal::estimateNormal(const math::Vec3d &point) const {
-        const double eps = _normalEpsilon > 0.0 ? _normalEpsilon : std::max({_radius * 0.001, _epsilon * 4.0, 1e-5});
+        const double eps = _epsilon * 4.0;
         const math::Vec3d ex = math::makeVec<double, 3>({eps, 0.0, 0.0});
         const math::Vec3d ey = math::makeVec<double, 3>({0.0, eps, 0.0});
         const math::Vec3d ez = math::makeVec<double, 3>({0.0, 0.0, eps});
@@ -111,17 +150,18 @@ namespace Raytracer::plugin {
         if (!intersectBounds(ray, tMin, tMax, boundsEntry, boundsExit))
             return false;
         const double maxT = std::min({tMax, boundsExit, _maxDistance});
+        double t = boundsEntry;
 
         for (std::size_t i = 0; i < _maxSteps; ++i) {
-            math::Vec3d point = ray.at(boundsEntry).toVec3();
+            math::Vec3d point = ray.at(t).toVec3();
             double distance = distanceEstimator(point);
 
-            if (!std::isfinite(distance) || boundsEntry > maxT)
+            if (!std::isfinite(distance) || t > maxT)
                 return false;
             if (distance < _epsilon) {
                 math::Vec3d outwardNormal = estimateNormal(point);
 
-                rec.t = boundsEntry;
+                rec.t = t;
                 rec.point = point;
                 rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
                 rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
@@ -129,7 +169,7 @@ namespace Raytracer::plugin {
                 rec.v = 0.0;
                 return true;
             }
-            boundsEntry += std::max(distance, _epsilon);
+            t += std::max(distance, _epsilon);
         }
         return false;
     }
