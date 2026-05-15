@@ -22,19 +22,20 @@ namespace Raytracer::plugin {
 
     private:
         std::map<std::string, utils::FuncObject> _setters = {
-            {"x", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<double>(data.value))
-                    _rotation[0] = std::get<double>(data.value);
-            }},
-            {"y", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<double>(data.value))
-                    _rotation[1] = std::get<double>(data.value);
-            }},
+            {"x",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<double>(data.value))
+                     _rotation[0] = std::get<double>(data.value);
+             }},
+            {"y",
+             [this](const data::LibData::Data<utils::RawValue> &data) {
+                 if (std::holds_alternative<double>(data.value))
+                     _rotation[1] = std::get<double>(data.value);
+             }},
             {"z", [this](const data::LibData::Data<utils::RawValue> &data) {
-                if (std::holds_alternative<double>(data.value))
-                    _rotation[2] = std::get<double>(data.value);
-            }}
-        };
+                 if (std::holds_alternative<double>(data.value))
+                     _rotation[2] = std::get<double>(data.value);
+             }}};
         std::array<float, 3> _rotation{0, 0, 0};
     };
 
