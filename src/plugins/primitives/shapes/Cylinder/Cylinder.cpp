@@ -1,25 +1,12 @@
-/*
-** EPITECH PROJECT, 2026
-** G-OOP-400-NAN-4-1-raytracer-2
-** File description:
-** Cylinder
-*/
-
 #include "Cylinder.hpp"
 #include "math/Ray.hpp"
 #include <cmath>
+#include <limits>
 #include <numbers>
 
 namespace Raytracer::plugin {
     void Cylinder::bakeTransformation(const TransformMatrix &matrix) {
         AShape<Cylinder>::bakeTransformation(matrix);
-        double scaleX = std::sqrt(matrix.at(0, 0) * matrix.at(0, 0) + matrix.at(1, 0) * matrix.at(1, 0) +
-                                  matrix.at(2, 0) * matrix.at(2, 0));
-        double scaleY = std::sqrt(matrix.at(0, 1) * matrix.at(0, 1) + matrix.at(1, 1) * matrix.at(1, 1) +
-                                  matrix.at(2, 1) * matrix.at(2, 1));
-
-        _radius *= scaleX;
-        _height *= scaleY;
     }
 
     Cylinder::Cylinder(data::LibData::Data<utils::RawValue> &data) {
@@ -41,14 +28,14 @@ namespace Raytracer::plugin {
 
         auto a = dir_x * dir_x + dir_z * dir_z;
         auto b = 2.0 * (pos_x * dir_x + pos_z * dir_z);
-        auto c = pos_x * pos_x + pos_z * pos_z - 1.0;
+        auto c = pos_x * pos_x + pos_z * pos_z - (_radius * _radius);
         auto discriminant = b * b - 4.0 * a * c;
 
         auto inRange = [&](double t) {
             if (t <= tMin || t >= tMax)
                 return false;
             double y = pos_y + t * dir_y;
-            return y >= 0.0 && y <= 1.0;
+            return y >= 0.0 && y <= _height;
         };
 
         double closestT = tMax;
@@ -76,16 +63,16 @@ namespace Raytracer::plugin {
             double t0 = (0.0 - pos_y) / dir_y;
             if (t0 > tMin && t0 < closestT) {
                 auto p = oc + localRay.direction * t0;
-                if (p.at(0, 0) * p.at(0, 0) + p.at(2, 0) * p.at(2, 0) <= 1.0) {
+                if (p.at(0, 0) * p.at(0, 0) + p.at(2, 0) * p.at(2, 0) <= (_radius * _radius) + epsilon) {
                     closestT = t0;
                     localNormal = math::makeVec<double, 3>({0.0, -1.0, 0.0});
                     hitAny = true;
                 }
             }
-            double t1 = (1.0 - pos_y) / dir_y;
+            double t1 = (_height - pos_y) / dir_y;
             if (t1 > tMin && t1 < closestT) {
                 auto p = oc + localRay.direction * t1;
-                if (p.at(0, 0) * p.at(0, 0) + p.at(2, 0) * p.at(2, 0) <= 1.0) {
+                if (p.at(0, 0) * p.at(0, 0) + p.at(2, 0) * p.at(2, 0) <= (_radius * _radius) + epsilon) {
                     closestT = t1;
                     localNormal = math::makeVec<double, 3>({0.0, 1.0, 0.0});
                     hitAny = true;
@@ -114,12 +101,31 @@ namespace Raytracer::plugin {
     }
 
     std::optional<AABB> Cylinder::boundingBox() const {
-        auto p = pos();
-        auto r = math::makeVec<double, 3>({_radius, 0.0, _radius});
-        math::Vec3d minPt = p - r;
-        math::Vec3d maxPt = p + r;
-        maxPt.data[1][0] = p.data[1][0] + _height;
-        return AABB{minPt, maxPt};
+        math::Vec3d localMin = math::makeVec<double, 3>({-_radius, 0.0, -_radius});
+        math::Vec3d localMax = math::makeVec<double, 3>({_radius, _height, _radius});
+
+        auto modelMatrix = this->getTransformation();
+        double inf = std::numeric_limits<double>::infinity();
+        math::Vec3d worldMin = math::makeVec<double, 3>({inf, inf, inf});
+        math::Vec3d worldMax = math::makeVec<double, 3>({-inf, -inf, -inf});
+
+        for (int i = 0; i < 8; ++i) {
+            math::Matrix<double, 4, 1> corner4;
+            corner4.at(0, 0) = (i & 1) ? localMax.at(0, 0) : localMin.at(0, 0);
+            corner4.at(1, 0) = (i & 2) ? localMax.at(1, 0) : localMin.at(1, 0);
+            corner4.at(2, 0) = (i & 4) ? localMax.at(2, 0) : localMin.at(2, 0);
+            corner4.at(3, 0) = 1.0;
+
+            math::Vec3d worldCorner = (modelMatrix * corner4).toVec3();
+
+            for (int j = 0; j < 3; ++j) {
+                if (worldCorner.at(j, 0) < worldMin.at(j, 0))
+                    worldMin.at(j, 0) = worldCorner.at(j, 0);
+                if (worldCorner.at(j, 0) > worldMax.at(j, 0))
+                    worldMax.at(j, 0) = worldCorner.at(j, 0);
+            }
+        }
+        return AABB{worldMin, worldMax};
     }
 
 } // namespace Raytracer::plugin
