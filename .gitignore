@@ -16,3 +16,4 @@ Testing/
 *.pdf
 render.ppm
 *.gcov
+unit_tests
