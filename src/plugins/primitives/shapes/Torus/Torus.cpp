@@ -5,8 +5,8 @@
 #include "Torus.hpp"
 #include <algorithm>
 #include <cmath>
-#include <vector>
 #include <numbers>
+#include <vector>
 
 namespace Raytracer::plugin {
     void Torus::bakeTransformation(const TransformMatrix &matrix) {
@@ -15,7 +15,6 @@ namespace Raytracer::plugin {
 
     std::vector<double> Torus::solveQuadratic(double a, double b, double c) const {
         double disc = b * b - 4.0 * a * c;
-
         if (disc < 0)
             return {};
         if (disc == 0)
@@ -27,19 +26,13 @@ namespace Raytracer::plugin {
     std::vector<double> Torus::solveCubic(double a, double b, double c, double d) const {
         if (std::abs(a) < 1e-10)
             return solveQuadratic(b, c, d);
-
-        double A = b / a;
-        double B = c / a;
-        double C = d / a;
+        double A = b / a, B = c / a, C = d / a;
         double p = B - (A * A) / 3.0;
         double q = (2.0 * A * A * A) / 27.0 - (A * B) / 3.0 + C;
         double disc = (q * q) / 4.0 + (p * p * p) / 27.0;
-
         if (disc > 0) {
             double sqrtD = std::sqrt(disc);
-            double u = std::cbrt(-q / 2.0 + sqrtD);
-            double v = std::cbrt(-q / 2.0 - sqrtD);
-            return {u + v - A / 3.0};
+            return {std::cbrt(-q / 2.0 + sqrtD) + std::cbrt(-q / 2.0 - sqrtD) - A / 3.0};
         } else if (disc == 0) {
             double u = std::cbrt(-q / 2.0);
             return {2.0 * u - A / 3.0, -u - A / 3.0};
@@ -56,31 +49,20 @@ namespace Raytracer::plugin {
     std::vector<double> Torus::solveQuartic(double a, double b, double c, double d, double e) const {
         if (std::abs(a) < 1e-10)
             return solveCubic(b, c, d, e);
-
-        double A = b / a;
-        double B = c / a;
-        double C = d / a;
-        double D = e / a;
-        // t^4 + pt^2 + qt + r = 0  (via t = x - A/4)
+        double A = b / a, B = c / a, C = d / a, D = e / a;
         double p = B - (3.0 * A * A) / 8.0;
         double q = (A * A * A) / 8.0 - (A * B) / 2.0 + C;
         double r = (-3.0 * A * A * A * A) / 256.0 + (A * A * B) / 16.0 - (A * C) / 4.0 + D;
-
         std::vector<double> results;
-
         if (std::abs(q) < 1e-8) {
             for (double root : solveQuadratic(1.0, p, r)) {
                 if (root >= 0.0) {
-                    double sq = std::sqrt(root);
-                    results.push_back(sq);
-                    results.push_back(-sq);
+                    results.push_back(std::sqrt(root));
+                    results.push_back(-std::sqrt(root));
                 }
             }
         } else {
-            // n^3 + 2p*n^2 + (p^2-4r)*n - q^2 = 0
-            // n = m^2 où (t^2 + mt + alpha)(t^2 - mt + beta) = tes deux quadratiques à résoudre
             auto cubicRoots = solveCubic(1.0, 2.0 * p, p * p - 4.0 * r, -q * q);
-            // Choisit la plus grande racine réelle positive
             double n = 0.0;
             for (double root : cubicRoots)
                 if (root > n)
@@ -88,14 +70,12 @@ namespace Raytracer::plugin {
             double m = std::sqrt(n);
             if (m < 1e-10)
                 return {};
-            double halfSum = (n + p) / 2.0;
-            double halfDiff = q / (2.0 * m);
+            double halfSum = (n + p) / 2.0, halfDiff = q / (2.0 * m);
             for (double t : solveQuadratic(1.0, m, halfSum - halfDiff))
                 results.push_back(t);
             for (double t : solveQuadratic(1.0, -m, halfSum + halfDiff))
                 results.push_back(t);
         }
-
         for (double &root : results)
             root -= A / 4.0;
         return results;
@@ -106,27 +86,27 @@ namespace Raytracer::plugin {
     }
 
     bool Torus::hit(const math::Ray3d &ray, double tMin, double tMax, HitRecord &rec) const {
-        auto OX = ray.origin.data[0][0] - pos().data[0][0];
-        auto OY = ray.origin.data[1][0] - pos().data[1][0];
-        auto OZ = ray.origin.data[2][0] - pos().data[2][0];
-        auto DX = ray.direction.data[0][0];
-        auto DY = ray.direction.data[1][0];
-        auto DZ = ray.direction.data[2][0];
+        auto worldToLocal = this->getInverseTransform();
+        math::Ray3d localRay = ray.transformed(worldToLocal);
+
+        double OX = localRay.origin.at(0, 0), OY = localRay.origin.at(1, 0), OZ = localRay.origin.at(2, 0);
+        double DX = localRay.direction.at(0, 0), DY = localRay.direction.at(1, 0), DZ = localRay.direction.at(2, 0);
+
         double sum_d2 = DX * DX + DY * DY + DZ * DZ;
         double sum_od = OX * DX + OY * DY + OZ * DZ;
         double sum_o2 = OX * OX + OY * OY + OZ * OZ;
-        double R2 = _radius * _radius;
-        double r2 = _cylinderRadius * _cylinderRadius;
+        double R2 = _radius * _radius, r2 = _cylinderRadius * _cylinderRadius;
         double k = sum_o2 - R2 - r2;
+
         double a = sum_d2 * sum_d2;
         double b = 4.0 * sum_d2 * sum_od;
         double c = 2.0 * sum_d2 * k + 4.0 * sum_od * sum_od + 4.0 * R2 * DY * DY;
         double d = 4.0 * k * sum_od + 8.0 * R2 * OY * DY;
         double e = k * k + 4.0 * R2 * OY * OY - 4.0 * R2 * r2;
+
         std::vector<double> roots = solveQuartic(a, b, c, d, e);
         double nearestT = tMax;
         bool hitAnything = false;
-
         for (double t : roots) {
             if (t > tMin && t < nearestT) {
                 nearestT = t;
@@ -135,34 +115,56 @@ namespace Raytracer::plugin {
         }
         if (!hitAnything)
             return false;
+
         rec.t = nearestT;
-        auto impactPoint = ray.at(rec.t);
-        rec.point.data[0][0] = impactPoint.data[0][0];
-        rec.point.data[1][0] = impactPoint.data[1][0];
-        rec.point.data[2][0] = impactPoint.data[2][0];
-        double hitX = rec.point.data[0][0] - pos().data[0][0];
-        double hitY = rec.point.data[1][0] - pos().data[1][0];
-        double hitZ = rec.point.data[2][0] - pos().data[2][0];
-        double paramK = hitX * hitX + hitY * hitY + hitZ * hitZ - (R2 + r2);
-        math::Vec3d normalVec;
-        normalVec.data[0][0] = 4.0 * hitX * paramK;
-        normalVec.data[1][0] = 4.0 * hitY * (paramK + 2.0 * R2);
-        normalVec.data[2][0] = 4.0 * hitZ * paramK;
-        auto outwardNormal = normalVec.normalized();
+        rec.point = ray.at(nearestT).toVec3();
+
+        math::Vec3d localHit = localRay.at(nearestT).toVec3();
+        double hX = localHit.at(0, 0), hY = localHit.at(1, 0), hZ = localHit.at(2, 0);
+        double paramK = hX * hX + hY * hY + hZ * hZ - (R2 + r2);
+
+        math::Vec3d localNormal;
+        localNormal.at(0, 0) = 4.0 * hX * paramK;
+        localNormal.at(1, 0) = 4.0 * hY * (paramK + 2.0 * R2);
+        localNormal.at(2, 0) = 4.0 * hZ * paramK;
+
+        math::Mat4d normalMatrix = worldToLocal.transpose();
+        math::Matrix<double, 4, 1> n4;
+        n4.at(0, 0) = localNormal.at(0, 0);
+        n4.at(1, 0) = localNormal.at(1, 0);
+        n4.at(2, 0) = localNormal.at(2, 0);
+        n4.at(3, 0) = 0.0;
+
+        math::Vec3d outwardNormal = (normalMatrix * n4).toVec3().normalized();
         rec.frontFace = ray.direction.dot(outwardNormal) < 0.0;
         rec.normal = rec.frontFace ? outwardNormal : -outwardNormal;
-        double phi   = std::atan2(hitZ, hitX);
-        double radial = std::sqrt(hitX * hitX + hitZ * hitZ);
-        double theta = std::atan2(hitY, radial - _radius);
-        rec.u = phi   / (2.0 * std::numbers::pi) + 0.5;
-        rec.v = theta / (2.0 * std::numbers::pi) + 0.5;
+
         return true;
     }
 
     std::optional<AABB> Torus::boundingBox() const {
         double outer = _radius + _cylinderRadius;
-        auto ext = math::makeVec<double, 3>({outer, _cylinderRadius, outer});
-        return AABB{pos() - ext, pos() + ext};
-    }
+        math::Vec3d localMin = math::makeVec<double, 3>({-outer, -_cylinderRadius, -outer});
+        math::Vec3d localMax = math::makeVec<double, 3>({outer, _cylinderRadius, outer});
+        auto modelMatrix = this->getTransformation();
+        double inf = std::numeric_limits<double>::infinity();
+        math::Vec3d worldMin = math::makeVec<double, 3>({inf, inf, inf}),
+                    worldMax = math::makeVec<double, 3>({-inf, -inf, -inf});
 
+        for (int i = 0; i < 8; ++i) {
+            math::Matrix<double, 4, 1> corner4;
+            corner4.at(0, 0) = (i & 1) ? localMax.at(0, 0) : localMin.at(0, 0);
+            corner4.at(1, 0) = (i & 2) ? localMax.at(1, 0) : localMin.at(1, 0);
+            corner4.at(2, 0) = (i & 4) ? localMax.at(2, 0) : localMin.at(2, 0);
+            corner4.at(3, 0) = 1.0;
+            math::Vec3d worldCorner = (modelMatrix * corner4).toVec3();
+            for (int j = 0; j < 3; ++j) {
+                if (worldCorner.at(j, 0) < worldMin.at(j, 0))
+                    worldMin.at(j, 0) = worldCorner.at(j, 0);
+                if (worldCorner.at(j, 0) > worldMax.at(j, 0))
+                    worldMax.at(j, 0) = worldCorner.at(j, 0);
+            }
+        }
+        return AABB{worldMin, worldMax};
+    }
 } // namespace Raytracer::plugin
