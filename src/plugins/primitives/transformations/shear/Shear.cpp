@@ -8,19 +8,20 @@
 #include "Shear.hpp"
 
 namespace Raytracer::plugin {
-    Shear::Shear(float shearXY, float shearXZ, float shearYX, float shearYZ, float shearZX, float shearZY) {
-        setShear(shearXY, shearXZ, shearYX, shearYZ, shearZX, shearZY);
+    Shear::Shear(data::LibData::Data<utils::RawValue> &data) {
+        utils::applySetters(data, _setters);
+        setShear(_shear[0], _shear[1], _shear[2], _shear[3], _shear[4], _shear[5]);
     }
 
     void Shear::setShear(float shearXY, float shearXZ, float shearYX, float shearYZ, float shearZX, float shearZY) {
         _shear = {shearXY, shearXZ, shearYX, shearYZ, shearZX, shearZY};
         TransformMatrix shearMatrix = TransformMatrix::identity();
-        shearMatrix.data[0][1] = shearXY;
-        shearMatrix.data[0][2] = shearXZ;
-        shearMatrix.data[1][0] = shearYX;
-        shearMatrix.data[1][2] = shearYZ;
-        shearMatrix.data[2][0] = shearZX;
-        shearMatrix.data[2][1] = shearZY;
+        shearMatrix.at(0, 1) = shearXY;
+        shearMatrix.at(0, 2) = shearXZ;
+        shearMatrix.at(1, 0) = shearYX;
+        shearMatrix.at(1, 2) = shearYZ;
+        shearMatrix.at(2, 0) = shearZX;
+        shearMatrix.at(2, 1) = shearZY;
         setMatrix(shearMatrix);
     }
 

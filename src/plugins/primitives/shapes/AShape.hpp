@@ -6,6 +6,7 @@
 */
 
 #pragma once
+#include "../transformations/ATransformation.hpp"
 #include "IShape.hpp"
 #include "math/Matrix.hpp"
 #include "plugins/IPlugin.hpp"
@@ -27,11 +28,18 @@ namespace Raytracer::plugin {
         void setDir(const math::Matrix<double, 3, 1> &dir) { _dir = dir; }
         math::Matrix<double, 3, 1> pos() const { return _pos; }
         math::Matrix<double, 3, 1> dir() const { return _dir; }
+        TransformMatrix getTransformation() const { return _trans; }
+        TransformMatrix getInverseTransform() const { return _invTrans; }
+
         void bakeBaseCoords(const TransformMatrix &matrix) {
             bakePosition(matrix);
             bakeDirection(matrix);
         }
-        void bakeTransformation(const TransformMatrix &matrix) override { bakeBaseCoords(matrix); }
+        void bakeTransformation(const TransformMatrix &matrix) override {
+            _trans = matrix * _trans;
+            _invTrans = _trans.inverse();
+            bakeBaseCoords(matrix);
+        }
 
     private:
         void bakePosition(const TransformMatrix &matrix) {
@@ -46,5 +54,7 @@ namespace Raytracer::plugin {
 
         math::Matrix<double, 3, 1> _pos{{{{0.0}, {0.0}, {0.0}}}};
         math::Matrix<double, 3, 1> _dir{{{{0}, {1.0}, {0}}}};
+        TransformMatrix _trans{TransformMatrix::identity()};
+        TransformMatrix _invTrans{TransformMatrix::identity()};
     };
 } // namespace Raytracer::plugin

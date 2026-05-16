@@ -6,12 +6,14 @@
 */
 
 #pragma once
+#include "math/Matrix.hpp"
 
 namespace Raytracer {
     class IObject {
     public:
         virtual ~IObject() = default;
 
+        using TransformMatrix = math::Mat4d;
     protected:
     private:
     };
