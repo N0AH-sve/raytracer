@@ -26,7 +26,9 @@ namespace Raytracer::plugin {
     std::vector<double> Torus::solveCubic(double a, double b, double c, double d) const {
         if (std::abs(a) < 1e-10)
             return solveQuadratic(b, c, d);
-        double A = b / a, B = c / a, C = d / a;
+        double A = b / a;
+        double B = c / a;
+        double C = d / a;
         double p = B - (A * A) / 3.0;
         double q = (2.0 * A * A * A) / 27.0 - (A * B) / 3.0 + C;
         double disc = (q * q) / 4.0 + (p * p * p) / 27.0;
@@ -49,7 +51,10 @@ namespace Raytracer::plugin {
     std::vector<double> Torus::solveQuartic(double a, double b, double c, double d, double e) const {
         if (std::abs(a) < 1e-10)
             return solveCubic(b, c, d, e);
-        double A = b / a, B = c / a, C = d / a, D = e / a;
+        double A = b / a;
+        double B = c / a;
+        double C = d / a;
+        double D = e / a;
         double p = B - (3.0 * A * A) / 8.0;
         double q = (A * A * A) / 8.0 - (A * B) / 2.0 + C;
         double r = (-3.0 * A * A * A * A) / 256.0 + (A * A * B) / 16.0 - (A * C) / 4.0 + D;
@@ -89,13 +94,18 @@ namespace Raytracer::plugin {
         auto worldToLocal = this->getInverseTransform();
         math::Ray3d localRay = ray.transformed(worldToLocal);
 
-        double OX = localRay.origin.at(0, 0), OY = localRay.origin.at(1, 0), OZ = localRay.origin.at(2, 0);
-        double DX = localRay.direction.at(0, 0), DY = localRay.direction.at(1, 0), DZ = localRay.direction.at(2, 0);
+        double OX = localRay.origin.at(0, 0);
+        double OY = localRay.origin.at(1, 0);
+        double OZ = localRay.origin.at(2, 0);
+        double DX = localRay.direction.at(0, 0);
+        double DY = localRay.direction.at(1, 0);
+        double DZ = localRay.direction.at(2, 0);
 
         double sum_d2 = DX * DX + DY * DY + DZ * DZ;
         double sum_od = OX * DX + OY * DY + OZ * DZ;
         double sum_o2 = OX * OX + OY * OY + OZ * OZ;
-        double R2 = _radius * _radius, r2 = _cylinderRadius * _cylinderRadius;
+        double R2 = _radius * _radius;
+        double r2 = _cylinderRadius * _cylinderRadius;
         double k = sum_o2 - R2 - r2;
 
         double a = sum_d2 * sum_d2;
