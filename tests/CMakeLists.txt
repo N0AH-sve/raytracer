@@ -9,6 +9,7 @@ add_executable(unit_tests
     ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_cone.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_sphere.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_cylinder.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/primitives/tests_fractal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests_plugins.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests_plugins_import.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests_camera.cpp
@@ -20,6 +21,7 @@ add_executable(unit_tests
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Sphere/Sphere.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Cone/Cone.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Cylinder/Cylinder.cpp
+    ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Fractals/Fractal.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/materials/flat_color/FlatColor.cpp
 )
 
@@ -43,6 +45,7 @@ if(ENABLE_COVERAGE)
         raytracer_spheres
         raytracer_cones
         raytracer_cylinders
+        raytracer_fractals
     )
         target_compile_options(${target} PRIVATE --coverage -O0 -g)
         target_link_options(${target} PRIVATE --coverage)
