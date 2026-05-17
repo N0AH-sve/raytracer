@@ -17,6 +17,7 @@
 namespace Raytracer::plugin {
     std::vector<std::unique_ptr<IObject>> PrimitivesPlugin::create(data::LibData &_libData) {
         std::vector<std::unique_ptr<IObject>> objects;
+        Models models;
         for (auto &param : _libData.data().parameters) {
             for (auto &object : param.parameters) {
                 std::unique_ptr<SceneObject> sceneObject = std::make_unique<SceneObject>();
@@ -27,7 +28,7 @@ namespace Raytracer::plugin {
                 _ShapePlugin.createObjectsFromLibDataAs(param.name, objectLibData);
                 sceneObject->setShape(std::move(_ShapePlugin.pluginInfos().at(param.name).objects.back()));
                 createMaterialsFromLibData(objectLibData, sceneObject);
-                createTransformationsFromLibData(objectLibData, sceneObject);
+                createTransformationsFromLibData(objectLibData, sceneObject, models);
                 objects.push_back(std::move(sceneObject));
             }
         }
@@ -65,7 +66,8 @@ namespace Raytracer::plugin {
     }
 
     void PrimitivesPlugin::createTransformationsFromLibData(data::LibData libData,
-                                                            std::unique_ptr<SceneObject> &sceneObject) {
+                                                            std::unique_ptr<SceneObject> &sceneObject,
+                                                            Models &models) {
         TransformMatrix combined = TransformMatrix::identity();
         bool hasAny = false;
         for (auto &param : libData.data().parameters) {
@@ -73,20 +75,40 @@ namespace Raytracer::plugin {
                 continue;
             for (auto &transParam : param.parameters) {
                 if (_TransformationPlugin.pluginInfos().find(transParam.name) ==
-                    _TransformationPlugin.pluginInfos().end())
+                        _TransformationPlugin.pluginInfos().end() &&
+                    !models.handleIfModel(transParam, combined)) {
+                    TransformMatrix blockMatrix = TransformMatrix::identity();
+                    for (auto &inner : transParam.parameters) {
+                        if (models.handleIfModel(inner, blockMatrix))
+                            continue;
+                        if (_TransformationPlugin.pluginInfos().find(inner.name) ==
+                            _TransformationPlugin.pluginInfos().end())
+                            continue;
+                        data::LibData lib;
+                        lib.setData(inner);
+                        _TransformationPlugin.createObjectsFromLibDataAs(inner.name, lib);
+                        auto &obj = _TransformationPlugin.pluginInfos().at(inner.name).objects.back();
+                        if (auto *t = dynamic_cast<ITransformation *>(obj.get())) {
+                            blockMatrix = t->getMatrix() * blockMatrix;
+                            hasAny = true;
+                        }
+                    }
+                    combined = blockMatrix * combined;
                     continue;
-                data::LibData transformationLibData;
-                transformationLibData.setData(transParam);
-                _TransformationPlugin.createObjectsFromLibDataAs(transParam.name, transformationLibData);
-                auto &transObject = _TransformationPlugin.pluginInfos().at(transParam.name).objects.back();
-                if (auto *t = dynamic_cast<ITransformation *>(transObject.get())) {
+                }
+                if (models.handleIfModel(transParam, combined))
+                    continue;
+                data::LibData lib;
+                lib.setData(transParam);
+                _TransformationPlugin.createObjectsFromLibDataAs(transParam.name, lib);
+                auto &obj = _TransformationPlugin.pluginInfos().at(transParam.name).objects.back();
+                if (auto *t = dynamic_cast<ITransformation *>(obj.get())) {
                     combined = t->getMatrix() * combined;
                     hasAny = true;
                 }
             }
         }
-        if (hasAny && sceneObject->shape()) {
+        if (hasAny && sceneObject->shape())
             sceneObject->shape()->bakeTransformation(combined);
-        }
     }
 } // namespace Raytracer::plugin

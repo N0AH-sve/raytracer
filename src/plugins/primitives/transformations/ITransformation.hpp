@@ -6,8 +6,9 @@
 */
 
 #pragma once
-#include "math/Matrix.hpp"
 #include "IObject.hpp"
+#include "ModelSceneGraph/Models.hpp"
+#include "math/Matrix.hpp"
 
 namespace Raytracer::plugin {
     class ITransformation : public Raytracer::IObject {
