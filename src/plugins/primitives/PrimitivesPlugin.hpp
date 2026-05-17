@@ -11,7 +11,6 @@
 #include "plugins/Plugins.hpp"
 #include "plugins/primitives/SceneObject.hpp"
 #include "plugins/primitives/transformations/ITransformation.hpp"
-#include "plugins/primitives/transformations/matrix/MatrixTransformation.hpp"
 #include <memory>
 #include <vector>
 
@@ -26,7 +25,9 @@ namespace Raytracer::plugin {
 
     private:
         void createMaterialsFromLibData(data::LibData libData, std::unique_ptr<SceneObject> &sceneObject);
-        void createTransformationsFromLibData(data::LibData libData, std::unique_ptr<SceneObject> &sceneObject);
+        void createTransformationsFromLibData(data::LibData libData,
+                                              std::unique_ptr<SceneObject> &sceneObject,
+                                              Models &models);
         Plugins _ShapePlugin{"./plugins/shapes"};
         Plugins _MaterialPlugin{"./plugins/materials"};
         Plugins _TransformationPlugin{"./plugins/transformations"};
