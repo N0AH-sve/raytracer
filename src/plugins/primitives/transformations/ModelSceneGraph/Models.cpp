@@ -12,7 +12,7 @@ namespace Raytracer::plugin {
         return param;
     }
 
-    void Models::updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string name) {
+    void Models::updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string &name) {
         auto it = _modelMatrices.find(name);
         if (it != _modelMatrices.end()) {
             currentMatrix = it->second * currentMatrix;
