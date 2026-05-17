@@ -20,7 +20,7 @@ namespace Raytracer::plugin {
         Models() = default;
 
         const std::string_view &getParam() const;
-        void updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string name);
+        void updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string &name);
         bool handleIfModel(data::LibData::Data<Raytracer::utils::RawValue> &data, TransformMatrix &currentMatrix);
 
     private:

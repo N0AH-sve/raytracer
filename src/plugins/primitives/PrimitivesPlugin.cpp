@@ -74,9 +74,10 @@ namespace Raytracer::plugin {
             if (param.name != "transformation")
                 continue;
             for (auto &transParam : param.parameters) {
+                if (models.handleIfModel(transParam, combined))
+                    continue;
                 if (_TransformationPlugin.pluginInfos().find(transParam.name) ==
-                        _TransformationPlugin.pluginInfos().end() &&
-                    !models.handleIfModel(transParam, combined)) {
+                    _TransformationPlugin.pluginInfos().end()) {
                     TransformMatrix blockMatrix = TransformMatrix::identity();
                     for (auto &inner : transParam.parameters) {
                         if (models.handleIfModel(inner, blockMatrix))
@@ -96,8 +97,6 @@ namespace Raytracer::plugin {
                     combined = blockMatrix * combined;
                     continue;
                 }
-                if (models.handleIfModel(transParam, combined))
-                    continue;
                 data::LibData lib;
                 lib.setData(transParam);
                 _TransformationPlugin.createObjectsFromLibDataAs(transParam.name, lib);
