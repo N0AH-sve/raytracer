@@ -22,7 +22,13 @@ namespace Raytracer::plugin {
         auto worldToLocal = this->getInverseTransform();
         math::Ray3d localRay = ray.transformed(worldToLocal);
 
-        math::Vec3d localPos = pos();
+        const auto center = pos();
+        const auto centerPoint = math::makePoint<double, 3>({
+            center.at(0, 0),
+            center.at(1, 0),
+            center.at(2, 0),
+        });
+        math::Vec3d localPos = math::transformPoint<double, 3>(worldToLocal, centerPoint).toVec3();
         math::Vec3d oc = localRay.origin.toVec3() - localPos;
 
         auto a = localRay.direction.dot(localRay.direction);
@@ -67,10 +73,18 @@ namespace Raytracer::plugin {
     }
 
     std::optional<AABB> Sphere::boundingBox() const {
-        math::Vec3d minLocal = pos() - math::makeVec<double, 3>({_radius, _radius, _radius});
-        math::Vec3d maxLocal = pos() + math::makeVec<double, 3>({_radius, _radius, _radius});
-
         auto modelMatrix = this->getTransformation();
+        auto worldToLocal = this->getInverseTransform();
+        const auto center = pos();
+        const auto centerPoint = math::makePoint<double, 3>({
+            center.at(0, 0),
+            center.at(1, 0),
+            center.at(2, 0),
+        });
+        math::Vec3d localPos = math::transformPoint<double, 3>(worldToLocal, centerPoint).toVec3();
+        math::Vec3d minLocal = localPos - math::makeVec<double, 3>({_radius, _radius, _radius});
+        math::Vec3d maxLocal = localPos + math::makeVec<double, 3>({_radius, _radius, _radius});
+
         double inf = std::numeric_limits<double>::infinity();
         math::Vec3d worldMin = math::makeVec<double, 3>({inf, inf, inf});
         math::Vec3d worldMax = math::makeVec<double, 3>({-inf, -inf, -inf});

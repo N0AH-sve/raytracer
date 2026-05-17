@@ -38,6 +38,9 @@ Test(cylinder, cylinder_parameters) {
     cr_assert_eq(cylinder->pos().data[0][0], 100.0);
     cr_assert_eq(cylinder->pos().data[1][0], 0.0);
     cr_assert_eq(cylinder->pos().data[2][0], 100.0);
+    cr_assert_float_eq(cylinder->getInverseTransform().data[0][3], -100.0, 0.000001);
+    cr_assert_float_eq(cylinder->getInverseTransform().data[1][3], 0.0, 0.000001);
+    cr_assert_float_eq(cylinder->getInverseTransform().data[2][3], -100.0, 0.000001);
     cr_assert_eq(material->color().r(), 255);
     cr_assert_eq(material->color().g(), 64);
     cr_assert_eq(material->color().b(), 255);
@@ -52,7 +55,7 @@ Test(cylinder, cylinder_hit) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -68,7 +71,7 @@ Test(cylinder, cylinder_hit_near_epsilon_limit) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.001}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -84,7 +87,7 @@ Test(cylinder, cylinder_hit_bottom_cap) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{100.0}, {-30.0}, {100.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({100.0, -30.0, 100.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{0.0}, {1.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -105,7 +108,7 @@ Test(cylinder, cylinder_hit_top_cap) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{100.0}, {70.0}, {100.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({100.0, 70.0, 100.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{0.0}, {-1.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -126,7 +129,7 @@ Test(cylinder, cylinder_normal) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(0).get());
     auto cylinder = dynamic_cast<Raytracer::plugin::Cylinder *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {100.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
