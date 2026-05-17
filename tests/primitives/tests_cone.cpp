@@ -52,7 +52,7 @@ Test(cone, cone_hit) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(2).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -69,7 +69,7 @@ Test(cone, cone_hit_near_epsilon_limit) {
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(2).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
 
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{9000.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -85,7 +85,7 @@ Test(cone, cone_hit_base) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(2).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {-40.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, -40.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{0.0}, {1.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;
@@ -106,7 +106,7 @@ Test(cone, cone_get_normal) {
     auto primitives = plugin.create(libData.at(1));
     auto so = dynamic_cast<Raytracer::plugin::SceneObject *>(primitives.at(2).get());
     auto cone = dynamic_cast<Raytracer::plugin::Cone *>(so->shape());
-    auto Point = Raytracer::math::Matrix<double, 4, 1>{{{{0.0}, {0.0}, {0.0}}}};
+    auto Point = Raytracer::math::makePoint<double, 3>({0.0, 0.0, 0.0});
     auto Direction = Raytracer::math::Matrix<double, 3, 1>{{{{100.0}, {0.0}, {0.0}}}};
     Raytracer::math::Ray3d ray(Point, Direction);
     Raytracer::HitRecord rec;

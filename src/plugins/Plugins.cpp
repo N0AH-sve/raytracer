@@ -52,8 +52,14 @@ namespace Raytracer::plugin {
     void Plugins::createObjectsFromLibDataAs(std::string name, data::LibData libData) {
         for (auto &pluginInfo : _pluginInfos) {
             if (pluginInfo.first == name) {
-                auto objects = pluginInfo.second.plugin->create(libData);
-                pluginInfo.second.objects = std::move(objects);
+                try {
+                    auto objects = pluginInfo.second.plugin->create(libData);
+                    pluginInfo.second.objects = std::move(objects);
+                } catch (const std::exception &e) {
+                    throw exception::InvalidFile("Invalid configuration for '" + name + "': " + e.what());
+                } catch (...) {
+                    throw exception::InvalidFile("Invalid configuration for '" + name + "': unknown plugin error");
+                }
                 break;
             }
         }
@@ -67,10 +73,16 @@ namespace Raytracer::plugin {
         for (auto &pluginInfo : _pluginInfos) {
             if (pluginInfo.first != libData.data().name)
                 continue;
-            auto objects = pluginInfo.second.plugin->create(libData);
-            pluginInfo.second.objects.insert(pluginInfo.second.objects.end(),
-                                             std::make_move_iterator(objects.begin()),
-                                             std::make_move_iterator(objects.end()));
+            try {
+                auto objects = pluginInfo.second.plugin->create(libData);
+                pluginInfo.second.objects.insert(pluginInfo.second.objects.end(),
+                                                 std::make_move_iterator(objects.begin()),
+                                                 std::make_move_iterator(objects.end()));
+            } catch (const std::exception &e) {
+                throw exception::InvalidFile("Invalid configuration for '" + libData.data().name + "': " + e.what());
+            } catch (...) {
+                throw exception::InvalidFile("Invalid configuration for '" + libData.data().name + "': unknown plugin error");
+            }
             break;
         }
     }
