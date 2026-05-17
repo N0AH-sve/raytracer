@@ -19,25 +19,9 @@ namespace Raytracer::plugin {
 
         Models() = default;
 
-        const std::string_view &getParam() const { return param; }
-        void updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string name) {
-            auto it = _modelMatrices.find(name);
-            if (it != _modelMatrices.end()) {
-                currentMatrix = it->second * currentMatrix;
-            } else {
-                _modelMatrices[name] = currentMatrix;
-            }
-        }
-        bool handleIfModel(data::LibData::Data<Raytracer::utils::RawValue> &data, TransformMatrix &currentMatrix) {
-            if (data.name == param) {
-                if (auto modelName = std::get_if<std::string>(&data.value)) {
-                    updateMatrixFromModels(currentMatrix, *modelName);
-                    return true;
-                }
-                return false;
-            }
-            return false;
-        }
+        const std::string_view &getParam() const;
+        void updateMatrixFromModels(TransformMatrix &currentMatrix, const std::string name);
+        bool handleIfModel(data::LibData::Data<Raytracer::utils::RawValue> &data, TransformMatrix &currentMatrix);
 
     private:
         std::map<std::string, TransformMatrix> _modelMatrices;

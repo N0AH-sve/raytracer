@@ -23,6 +23,7 @@ add_executable(unit_tests
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Cylinder/Cylinder.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/shapes/Fractals/Fractal.cpp
     ${CMAKE_SOURCE_DIR}/src/plugins/primitives/materials/flat_color/FlatColor.cpp
+    ${CMAKE_SOURCE_DIR}/src/plugins/primitives/transformations/ModelSceneGraph/Models.cpp
 )
 
 target_include_directories(unit_tests PRIVATE
